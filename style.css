@@ -1,0 +1,244 @@
+/* Anime Party — shared layout + one distinct skin per game (body[data-theme]). */
+:root{
+  --bg:#0e0b1e; --bgimg:none; --panel:#1a1534; --panel2:#251e48; --text:#f4f0ff; --muted:#a9a0cc; --line:#3a3168;
+  --accent:#ff4fa3; --accent2:#7c5cff; --onaccent:#fff;
+  --good:#22c55e; --part:#f59e0b; --bad:#ef4444; --celltext:#fff;
+  --radius:14px; --cellr:10px; --bw:2px;
+  --font:system-ui,-apple-system,"Segoe UI",sans-serif; --head:system-ui,sans-serif; --logo:system-ui,sans-serif;
+  --topbar:rgba(0,0,0,.35); --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:var(--font);color:var(--text);min-height:100vh;background:var(--bgimg),var(--bg);background-attachment:fixed}
+a{color:var(--accent)}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--topbar);border-bottom:var(--bw) solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text)!important;font-weight:900;font-size:18px;letter-spacing:.3px}
+.brand .mark{font-size:22px}
+.topnav{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.topnav a{font-size:13px;font-weight:700;text-decoration:none;color:var(--muted)!important;padding:6px 10px;border-radius:999px}
+.topnav a:hover{color:var(--text)!important}
+.topnav a.active{background:var(--accent);color:var(--onaccent)!important}
+.iconbtn{background:var(--panel);border:var(--bw) solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px}
+
+/* banner (drop images/<game>/banner.jpg in to show art) */
+.banner{height:200px;margin:14px 0 0;border-radius:var(--radius);border:var(--bw) solid var(--line);overflow:hidden;position:relative;
+  background:var(--banner-img,none) center/cover no-repeat, var(--banner-fallback);box-shadow:var(--shadow);display:flex;align-items:flex-end;justify-content:center}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.55))}
+.gamehead{text-align:center;position:relative;z-index:1;padding:0 12px 16px}
+.kicker{font-weight:900;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#fff;opacity:.85;margin-bottom:6px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.logo{font-family:var(--logo);font-size:clamp(42px,8vw,74px);line-height:1;margin:0;color:var(--accent)}
+.sub{color:#fff;margin:8px 0 0;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+
+/* mode tabs */
+.modes{display:flex;justify-content:center;gap:10px;margin:18px 0 8px;flex-wrap:wrap}
+.mode{background:var(--panel);border:var(--bw) solid var(--line);border-radius:999px;padding:9px 18px;font-weight:800;display:flex;gap:8px;align-items:center;font-family:var(--head)}
+.mode.active{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.mode .done{color:var(--good)} .mode.active .done{color:inherit}
+.playtype{display:flex;margin:8px auto 0;background:var(--panel);border:var(--bw) solid var(--line);border-radius:999px;width:max-content;padding:4px}
+.playtype button{background:none;border:0;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13px;color:var(--muted)}
+.playtype button.active{background:var(--accent2);color:var(--onaccent)}
+
+/* panels */
+.card{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.prompt{max-width:660px;margin:18px auto;text-align:center}
+.prompt h2{margin:0 0 6px;font-family:var(--head);font-size:22px}
+.prompt p{margin:0;color:var(--muted)}
+.hints{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.hint{background:var(--panel2);border:var(--bw) dashed var(--line);color:var(--muted);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+.hint.ready{border-style:solid;border-color:var(--accent);color:var(--text)}
+.hint.open{background:var(--accent);color:var(--onaccent);border-style:solid;border-color:var(--accent)}
+.hint-out{margin-top:10px}
+.emoji-big{font-size:clamp(34px,8vw,54px);letter-spacing:8px;margin:8px 0}
+.emoji-big .hidden{filter:grayscale(1);opacity:.35}
+
+/* search */
+.search{position:relative;max-width:540px;margin:14px auto}
+.search form{display:flex;gap:8px}
+.search input{flex:1;font:600 17px var(--font);padding:13px 16px;border-radius:12px;border:var(--bw) solid var(--line);background:var(--panel);color:var(--text);outline:none}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{border-color:var(--accent)}
+.search .go{background:var(--accent);border:0;color:var(--onaccent);font-weight:900;border-radius:12px;padding:0 20px;font-size:16px;font-family:var(--head)}
+.suggest{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--panel);border:var(--bw) solid var(--line);border-radius:12px;z-index:30;max-height:360px;overflow-y:auto;box-shadow:var(--shadow)}
+.suggest div{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;font-weight:700}
+.suggest div.sel,.suggest div:hover{background:var(--panel2)}
+.suggest small{color:var(--muted);font-weight:500}
+.ava{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;flex:0 0 auto;position:relative;overflow:hidden;text-shadow:0 1px 2px #0008}
+.ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.counter{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-top:4px}
+
+/* classic grid */
+.gridwrap{overflow-x:auto;margin:10px auto 0;padding:4px 2px 10px}
+.grid{display:grid;gap:7px;min-width:max-content;margin:0 auto}
+.grid .h{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:center;padding:4px 2px;border-bottom:3px solid var(--accent);align-self:end;max-width:100px;font-family:var(--head)}
+.cell{width:100px;min-height:80px;border-radius:var(--cellr);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:800;padding:6px;line-height:1.2;position:relative;
+  color:var(--celltext);border:var(--bw) solid rgba(0,0,0,.35);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);word-break:break-word;animation:flip .5s both}
+.cell.name{background:var(--panel2);color:var(--text);flex-direction:column;gap:4px;font-size:12px;border-color:var(--line)}
+.cell.name .ava{width:50px;height:50px;font-size:16px}
+.cell.good{background:var(--good)} .cell.part{background:var(--part)} .cell.bad{background:var(--bad)}
+.cell .arr{position:absolute;inset:0;display:grid;place-items:center;font-size:58px;opacity:.2;pointer-events:none}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:14px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+/* emoji list */
+.glist{max-width:540px;margin:10px auto;display:flex;flex-direction:column;gap:6px}
+.gitem{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--cellr);font-weight:800;animation:flip .4s both;color:var(--celltext)}
+.gitem.good{background:var(--good)} .gitem.bad{background:var(--bad)}
+
+/* win */
+.win{max-width:660px;margin:18px auto;text-align:center;border-color:var(--good)}
+.win h2{margin:4px 0;font-family:var(--logo);font-size:34px;color:var(--accent)}
+.win .ans{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0;font-family:var(--head);font-size:24px;font-weight:900}
+.win .ans .ava{width:120px;height:120px;font-size:44px;border-radius:var(--radius)}
+.btnrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--accent);color:var(--onaccent);border:0;border-radius:10px;padding:10px 16px;font-weight:900;font-family:var(--head)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:var(--bw) solid var(--line)}
+.countdown{font-family:var(--head);font-size:30px;font-weight:900;margin:6px 0}
+.yesterday{text-align:center;color:var(--muted);font-size:14px;margin:18px 0}
+.yesterday b{color:var(--text)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.open{display:flex}
+.modal .card{max-width:540px;width:100%;max-height:88vh;overflow:auto;position:relative}
+.modal h3{margin-top:0;font-family:var(--head)}
+.modal .x{position:absolute;top:10px;right:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:10px 0}
+.stats b{display:block;font-size:26px;font-family:var(--head)}
+.stats span{font-size:12px;color:var(--muted)}
+.dist{display:flex;flex-direction:column;gap:4px}
+.dist div{display:flex;align-items:center;gap:6px;font-size:13px}
+.dist .bar{background:var(--accent);color:var(--onaccent);font-weight:800;padding:2px 6px;border-radius:4px;min-width:22px;text-align:right}
+
+/* footer */
+.others{margin:36px auto 10px;max-width:940px}
+.others h4{text-align:center;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:12px}
+.minis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mini{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text)!important;background:var(--panel);border:var(--bw) solid var(--line);padding:8px 12px;border-radius:12px;font-weight:800}
+.mini small{color:var(--muted);font-weight:500}
+.mini:hover{border-color:var(--accent)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 16px 40px;line-height:1.6}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:800;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1}
+
+/* ================= SKINS ================= */
+
+/* All Anime — neon Tokyo night, comic halftone, manga lettering */
+body[data-theme="anime"]{
+  --bg:#0c0a1d; --bgimg:radial-gradient(circle at 1px 1px,rgba(255,46,136,.22) 1.2px,transparent 1.6px) 0 0/14px 14px;
+  --panel:#16123a; --panel2:#211a52; --line:#ff2e88; --text:#fff; --muted:#b7b0e0; --accent:#ff2e88; --accent2:#00e5ff; --onaccent:#fff;
+  --logo:"Bangers",Impact,sans-serif; --head:"Bangers",Impact,sans-serif; --radius:4px; --cellr:4px; --bw:3px;
+  --shadow:6px 6px 0 #00e5ff; --banner-fallback:repeating-conic-gradient(from 0deg at 50% 120%,#ff2e88 0 4deg,#16123a 4deg 10deg);
+}
+body[data-theme="anime"] .logo{color:#fff;text-shadow:4px 4px 0 #ff2e88,8px 8px 0 #00e5ff;letter-spacing:3px}
+body[data-theme="anime"] .prompt h2,body[data-theme="anime"] .mode,body[data-theme="anime"] .btn{letter-spacing:1px}
+body[data-theme="anime"] .cell{transform:skew(-4deg)}
+
+/* Naruto — ninja scroll paper, brush lettering, orange & ink */
+body[data-theme="naruto"]{
+  --bg:#efe0bd; --bgimg:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.55),transparent 50%),repeating-linear-gradient(90deg,rgba(120,80,30,.05) 0 2px,transparent 2px 9px);
+  --panel:#fbf2dc; --panel2:#f1e2bf; --line:#3b2714; --text:#2a1a0c; --muted:#7a5a3a; --accent:#f26b0f; --accent2:#2a1a0c; --onaccent:#fff;
+  --good:#3f9b3a; --part:#e8a317; --bad:#c0392b; --topbar:rgba(42,26,12,.92);
+  --logo:"Kaushan Script",cursive; --head:"Kaushan Script",cursive; --radius:6px; --cellr:4px; --bw:2px;
+  --shadow:0 6px 0 rgba(59,39,20,.35); --banner-fallback:radial-gradient(circle at 50% 130%,#ffb347 0 30%,#f26b0f 31% 45%,#2a1a0c 46%);
+}
+body[data-theme="naruto"] .topbar .brand,body[data-theme="naruto"] .topnav a{color:#fbf2dc!important}
+body[data-theme="naruto"] .card{border-top:10px solid #3b2714;border-bottom:10px solid #3b2714}
+body[data-theme="naruto"] .logo{color:#f26b0f;-webkit-text-stroke:2px #2a1a0c;paint-order:stroke fill}
+body[data-theme="naruto"] .cell:not(.name){clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%)}
+
+/* One Piece — open sea, wanted-poster parchment, pirate lettering */
+body[data-theme="onepiece"]{
+  --bg:#0a2d52; --bgimg:radial-gradient(ellipse 60px 12px at 50% 100%,rgba(255,255,255,.07) 60%,transparent 62%) 0 0/120px 40px,linear-gradient(#0e4a80,#071d36);
+  --panel:#f1deb0; --panel2:#e6cd94; --line:#5b3a1a; --text:#3a2410; --muted:#7a5530; --accent:#c8102e; --accent2:#f4c542; --onaccent:#fff;
+  --good:#2e8b57; --part:#d98b1a; --bad:#a4161a; --topbar:rgba(7,29,54,.9);
+  --logo:"Pirata One",serif; --head:"Pirata One",serif; --font:Georgia,"Times New Roman",serif; --radius:2px; --cellr:3px; --bw:3px;
+  --shadow:0 8px 24px rgba(0,0,0,.45); --banner-fallback:linear-gradient(180deg,#7fc4ff 0 55%,#0e4a80 55%);
+}
+body[data-theme="onepiece"] .topbar .brand,body[data-theme="onepiece"] .topnav a{color:#f1deb0!important}
+body[data-theme="onepiece"] .card{outline:2px solid #5b3a1a;outline-offset:-10px}
+body[data-theme="onepiece"] .logo{color:#f4c542;-webkit-text-stroke:2px #3a2410;paint-order:stroke fill;font-size:clamp(48px,9vw,86px)}
+body[data-theme="onepiece"] .others h4,body[data-theme="onepiece"] .yesterday,body[data-theme="onepiece"] footer,body[data-theme="onepiece"] .counter,body[data-theme="onepiece"] .legend{color:#cfe3f5}
+body[data-theme="onepiece"] .yesterday b{color:#fff}
+body[data-theme="onepiece"] .grid .h{color:#f1deb0}
+
+/* League of Legends — hextech navy & gold, beveled frames, serif caps */
+body[data-theme="lol"]{
+  --bg:#010a13; --bgimg:radial-gradient(ellipse at 50% 0%,rgba(10,200,185,.16),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(200,170,110,.10),transparent 60%);
+  --panel:#091428; --panel2:#0a1e38; --line:#c8aa6e; --text:#f0e6d2; --muted:#a09b8c; --accent:#c8aa6e; --accent2:#0ac8b9; --onaccent:#010a13;
+  --good:#1e9c6b; --part:#c89b3c; --bad:#a8323e;
+  --logo:"Cinzel",serif; --head:"Cinzel",serif; --radius:0px; --cellr:0px; --bw:2px;
+  --shadow:0 0 0 1px #463714,0 12px 30px rgba(0,0,0,.6); --banner-fallback:radial-gradient(circle at 50% 120%,#0ac8b9 0 18%,#0a323c 40%,#010a13 70%);
+}
+body[data-theme="lol"] .card,body[data-theme="lol"] .btn,body[data-theme="lol"] .search .go,body[data-theme="lol"] .mode{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+body[data-theme="lol"] .mode{border-radius:0}
+body[data-theme="lol"] .logo{color:#f0e6d2;text-transform:uppercase;letter-spacing:6px;background:linear-gradient(180deg,#f0e6d2,#c8aa6e);-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-theme="lol"] .prompt h2,body[data-theme="lol"] .grid .h{text-transform:uppercase;letter-spacing:2px}
+
+/* Pokémon — handheld dex: red shell, white panels, LCD screen, pixel font */
+body[data-theme="pokemon"]{
+  --bg:#f2f2f2; --bgimg:linear-gradient(#dc0a2d 0 260px,transparent 260px);
+  --panel:#fff; --panel2:#eef1f5; --line:#222; --text:#1f1f1f; --muted:#5a5f6a; --accent:#dc0a2d; --accent2:#3b6fe0; --onaccent:#fff;
+  --good:#4caf50; --part:#ffb300; --bad:#e53935; --topbar:#b0081f;
+  --logo:"Press Start 2P",monospace; --head:"Press Start 2P",monospace; --font:"Nunito",system-ui,sans-serif; --radius:16px; --cellr:10px; --bw:3px;
+  --shadow:0 6px 0 #222; --banner-fallback:linear-gradient(135deg,#9bbc0f,#306230);
+}
+body[data-theme="pokemon"] .topbar .brand,body[data-theme="pokemon"] .topnav a{color:#fff!important}
+body[data-theme="pokemon"] .logo{color:#ffcb05;-webkit-text-stroke:2px #2a4b9b;paint-order:stroke fill;font-size:clamp(26px,5vw,46px);text-shadow:0 4px 0 #2a4b9b}
+body[data-theme="pokemon"] .prompt{background:#9bbc0f;color:#0f380f;border-color:#306230;box-shadow:inset 0 0 0 6px #8bac0f,0 6px 0 #222}
+body[data-theme="pokemon"] .prompt p{color:#306230}
+body[data-theme="pokemon"] .prompt h2{font-size:14px;line-height:1.6}
+body[data-theme="pokemon"] .mode,body[data-theme="pokemon"] .btn,body[data-theme="pokemon"] .search .go{font-size:11px}
+body[data-theme="pokemon"] .grid .h{font-size:8px;line-height:1.5}
+body[data-theme="pokemon"] .win h2{font-size:20px}
+body[data-theme="pokemon"] .ava{border-radius:50%}
+
+/* ================= HUB ================= */
+body[data-theme="hub"]{
+  --bg:#0b0a1a; --bgimg:radial-gradient(900px 500px at 15% -10%,rgba(255,46,136,.25),transparent 60%),radial-gradient(900px 500px at 90% 0%,rgba(0,229,255,.18),transparent 60%);
+  --logo:"Bangers",Impact,sans-serif; --head:"Bangers",Impact,sans-serif;
+}
+.hero{text-align:center;padding:44px 0 14px}
+.hero h1{font-family:var(--logo);font-size:clamp(58px,11vw,120px);letter-spacing:4px;line-height:.95;margin:0;color:#fff;text-shadow:5px 5px 0 #ff2e88,10px 10px 0 #00e5ff}
+.hero .tag{font-family:var(--head);font-size:clamp(22px,3.5vw,34px);letter-spacing:2px;color:#00e5ff;margin-top:14px}
+.hero p{color:var(--muted);font-size:19px;margin:18px auto 0;max-width:34em}
+.reset{display:inline-flex;gap:8px;align-items:center;margin-top:18px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--muted)}
+.reset b{color:var(--text);font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin:30px 0}
+.gcard{position:relative;display:flex;flex-direction:column;text-decoration:none;border-radius:16px;overflow:hidden;transition:transform .15s;min-height:330px;border:3px solid var(--gl);background:var(--gp);color:var(--gt)!important;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.gcard:hover{transform:translateY(-5px)}
+.gcard .art{height:130px;background:var(--art-img,none) center/cover no-repeat,var(--gart);position:relative}
+.gcard .art .gi{position:absolute;left:14px;bottom:-26px;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:var(--gp);border:3px solid var(--gl)}
+.gcard .body{padding:34px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.gcard h3{margin:0;font-family:var(--gf);font-size:30px;line-height:1;color:var(--ga);font-weight:400}
+.gcard .topic{font-weight:800;font-size:13px;opacity:.75}
+.gcard p{margin:0;font-size:14px;opacity:.85}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;border:1.5px solid var(--gl);opacity:.9}
+.chip.ok{background:#22c55e;border-color:#22c55e;color:#fff;opacity:1}
+.play{margin-top:auto;text-align:center;background:var(--ga);color:var(--gon);font-weight:900;padding:10px;border-radius:10px}
+.gcard.feature{grid-column:1/-1;flex-direction:row;min-height:220px}
+.gcard.feature .art{height:auto;flex:1 1 45%}
+.gcard.feature .body{flex:1 1 55%;padding:24px}
+.gcard.feature .art .gi{left:auto;right:18px;bottom:18px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:10px 0 30px}
+.how .card h4{margin:0 0 6px;font-family:var(--head);font-size:22px;letter-spacing:1px;font-weight:400}
+.how .card p{margin:0;color:var(--muted);font-size:14px}
+.skin-anime{--gp:#16123a;--gl:#ff2e88;--gt:#fff;--ga:#ff2e88;--gon:#fff;--gf:"Bangers",Impact,sans-serif;--gart:repeating-conic-gradient(from 0deg at 50% 130%,#ff2e88 0 4deg,#16123a 4deg 10deg)}
+.skin-naruto{--gp:#fbf2dc;--gl:#3b2714;--gt:#2a1a0c;--ga:#f26b0f;--gon:#fff;--gf:"Kaushan Script",cursive;--gart:radial-gradient(circle at 50% 140%,#ffb347 0 30%,#f26b0f 31% 48%,#2a1a0c 49%)}
+.skin-onepiece{--gp:#f1deb0;--gl:#5b3a1a;--gt:#3a2410;--ga:#c8102e;--gon:#fff;--gf:"Pirata One",serif;--gart:linear-gradient(180deg,#7fc4ff 0 55%,#0e4a80 55%)}
+.skin-lol{--gp:#091428;--gl:#c8aa6e;--gt:#f0e6d2;--ga:#c8aa6e;--gon:#010a13;--gf:"Cinzel",serif;--gart:radial-gradient(circle at 50% 130%,#0ac8b9 0 20%,#0a323c 45%,#010a13 75%)}
+.skin-pokemon{--gp:#fff;--gl:#222;--gt:#1f1f1f;--ga:#dc0a2d;--gon:#fff;--gf:"Press Start 2P",monospace;--gart:linear-gradient(#dc0a2d 0 50%,#222 50% 54%,#fff 54%)}
+.skin-pokemon h3{font-size:17px!important;line-height:1.4!important}
+.skin-lol h3{text-transform:uppercase;letter-spacing:2px;font-size:24px!important}
+
+@media (max-width:760px){.topnav{display:none}.gcard.feature{flex-direction:column}.gcard.feature .art{min-height:130px}.gcard.feature .art .gi{right:auto;left:14px;top:auto;bottom:-26px}.banner{height:160px}}
+@media (max-width:640px){.cell{width:82px;min-height:68px;font-size:11px}.grid .h{max-width:82px}}
