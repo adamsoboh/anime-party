@@ -1,0 +1,67 @@
+// League of Legends — League of Legends data.
+(function () {
+  const C = (name, gender, position, species, resource, range, region, year, emoji, aliases) =>
+    ({ name, gender, position, species, resource, range, region, year, emoji, aliases });
+  window.GAME = {
+    id: "lol", name: "League of Legends", icon: "⚔️", topic: "League of Legends", noun: "champion",
+    tagline: "Guess the champion of the day",
+    attrs: [
+      { key: "gender", label: "Gender", type: "exact", help: "Male or female." },
+      { key: "position", label: "Position(s)", type: "multi", help: "Lanes the champion is commonly played in." },
+      { key: "species", label: "Species", type: "multi", help: "Human, Yordle, Vastayan, Darkin…" },
+      { key: "resource", label: "Resource", type: "exact", help: "Mana, Energy, Manaless, Flow…" },
+      { key: "range", label: "Range Type", type: "multi", help: "Melee and/or ranged." },
+      { key: "region", label: "Region(s)", type: "multi", help: "Home region in Runeterra." },
+      { key: "year", label: "Release Year", type: "num", help: "Year the champion was released." }
+    ],
+    items: [
+      C("Aatrox", "Male", "Top", "Darkin", "Blood Well", "Melee", "Runeterra", 2013, "🗡️ 😈 🩸 🪽 🌑"),
+      C("Ahri", "Female", "Mid", "Vastayan", "Mana", "Ranged", "Ionia", 2011, "🦊 💋 🔮 🧡 ✨"),
+      C("Akali", "Female", "Mid|Top", "Human", "Energy", "Melee", "Ionia", 2010, "🥷 💨 🎤 💥 🌫️"),
+      C("Ambessa", "Female", "Top", "Human", "Energy", "Melee", "Noxus", 2024, "🐺 ⚔️ 👑 🔥 🛡️"),
+      C("Annie", "Female", "Mid|Support", "Human|Magicborn", "Mana", "Ranged", "Noxus", 2009, "🧸 🔥 👧 🐻 🎀"),
+      C("Ashe", "Female", "Bot", "Human|Iceborn", "Mana", "Ranged", "Freljord", 2009, "🏹 ❄️ 👑 🦅 🧊"),
+      C("Blitzcrank", "Male", "Support", "Golem", "Mana", "Melee", "Zaun", 2009, "🤖 🪝 ⚡ 🦾 💨"),
+      C("Braum", "Male", "Support", "Human|Iceborn", "Mana", "Melee", "Freljord", 2014, "🛡️ 🥸 ❄️ 💪 🐐"),
+      C("Caitlyn", "Female", "Bot", "Human", "Mana", "Ranged", "Piltover", 2011, "🎯 🎩 🔫 🧁 🪤"),
+      C("Darius", "Male", "Top", "Human", "Mana", "Melee", "Noxus", 2012, "🪓 🩸 👑 💪 🔨"),
+      C("Diana", "Female", "Jungle|Mid", "Human|Aspect", "Mana", "Melee", "Targon", 2012, "🌙 ⚔️ 🌀 💜 🏔️"),
+      C("Draven", "Male", "Bot", "Human", "Mana", "Ranged", "Noxus", 2012, "🪓 🪓 😎 🎉 🏟️"),
+      C("Ekko", "Male", "Jungle|Mid", "Human", "Mana", "Melee", "Zaun", 2015, "⏳ 🔄 🦎 ⚡ 🏏"),
+      C("Ezreal", "Male", "Bot", "Human", "Mana", "Ranged", "Piltover", 2010, "🧭 🗺️ ✨ 😎 🧤"),
+      C("Garen", "Male", "Top", "Human", "Manaless", "Melee", "Demacia", 2010, "⚔️ 🌀 💙 🏰 🗣️"),
+      C("Heimerdinger", "Male", "Mid|Support", "Yordle", "Mana", "Ranged", "Piltover", 2009, "🔧 🐹 🔬 ⚙️ 🎓"),
+      C("Jayce", "Male", "Top|Mid", "Human", "Mana", "Melee|Ranged", "Piltover", 2012, "🔨 ⚡ 🔬 🌩️ 💎"),
+      C("Jhin", "Male", "Bot", "Human", "Mana", "Ranged", "Ionia", 2016, "🎭 4️⃣ 🌹 🔫 🎻"),
+      C("Jinx", "Female", "Bot", "Human", "Mana", "Ranged", "Zaun", 2013, "🚀 💣 💙 😜 🦈"),
+      C("Kai'Sa", "Female", "Bot", "Human|Void-Being", "Mana", "Ranged", "Shurima|Void", 2018, "💜 🦋 🚀 🌌 🐛", "Kaisa"),
+      C("Katarina", "Female", "Mid", "Human", "Manaless", "Melee", "Noxus", 2009, "🗡️ 🌀 ❤️ 💀 🔪"),
+      C("Kayn", "Male", "Jungle", "Human|Darkin", "Mana", "Melee", "Ionia", 2017, "🌙 ⚔️ 👹 🔵 🗣️"),
+      C("Lee Sin", "Male", "Jungle", "Human", "Energy", "Melee", "Ionia", 2011, "🥋 🐉 🙈 🦶 🔔"),
+      C("Leona", "Female", "Support", "Human|Aspect", "Mana", "Melee", "Targon", 2011, "☀️ 🛡️ ⚔️ 🌅 🏔️"),
+      C("Lucian", "Male", "Bot|Mid", "Human", "Mana", "Ranged", "Demacia", 2013, "🔫 🔫 🕶️ ☀️ 💔"),
+      C("Lulu", "Female", "Support", "Yordle", "Mana", "Ranged", "Bandle City", 2012, "🧚 🐿️ 💜 ✨ 🍰"),
+      C("Lux", "Female", "Mid|Support", "Human|Magicborn", "Mana", "Ranged", "Demacia", 2010, "✨ 🌈 💡 🏰 ⭐"),
+      C("Master Yi", "Male", "Jungle", "Human", "Mana", "Melee", "Ionia", 2009, "⚔️ 🧘 🥽 🍃 🏃", "Yi"),
+      C("Mel", "Female", "Mid", "Human|Magicborn", "Mana", "Ranged", "Noxus|Piltover", 2025, "✨ 🪞 💛 🏛️ 🪽"),
+      C("Miss Fortune", "Female", "Bot", "Human", "Mana", "Ranged", "Bilgewater", 2010, "🏴‍☠️ 🔫 🔫 💋 🌧️", "MF"),
+      C("Nasus", "Male", "Top", "Ascended", "Mana", "Melee", "Shurima", 2009, "🐕 🪄 📈 🏜️ 📚"),
+      C("Pantheon", "Male", "Top|Mid|Support", "Human|Aspect", "Manaless", "Melee", "Targon", 2010, "🛡️ 🔱 ☄️ 💪 🏔️"),
+      C("Riven", "Female", "Top", "Human", "Manaless", "Melee", "Noxus", 2011, "🗡️ 💔 🐰 🔥 💨"),
+      C("Sett", "Male", "Top", "Human|Vastayan", "Grit", "Melee", "Ionia", 2020, "👊 💪 🐐 🤼 💰"),
+      C("Sona", "Female", "Support", "Human", "Mana", "Ranged", "Demacia", 2010, "🎻 🎵 💙 🎶 🤫"),
+      C("Sylas", "Male", "Mid|Jungle", "Human|Magicborn", "Mana", "Melee", "Demacia", 2019, "⛓️ 👑 ✨ 🔗 💥"),
+      C("Teemo", "Male", "Top", "Yordle", "Mana", "Ranged", "Bandle City", 2009, "🍄 👀 🐹 🎯 🧢"),
+      C("Thresh", "Male", "Support", "Undead", "Mana", "Ranged", "Shadow Isles", 2013, "⛓️ 🏮 👻 🪝 💚"),
+      C("Twisted Fate", "Male", "Mid", "Human", "Mana", "Ranged", "Bilgewater", 2009, "🃏 🎩 🎲 🟨 🌀", "TF"),
+      C("Vayne", "Female", "Bot|Top", "Human", "Mana", "Ranged", "Demacia", 2011, "🏹 🌙 🕶️ 🧛 🤸"),
+      C("Vi", "Female", "Jungle", "Human", "Mana", "Melee", "Piltover|Zaun", 2012, "👊 🥊 🌸 💥 🚓"),
+      C("Viego", "Male", "Jungle", "Human|Undead", "Manaless", "Melee", "Shadow Isles", 2021, "👑 🗡️ 💚 💔 👻"),
+      C("Viktor", "Male", "Mid", "Human|Cyborg", "Mana", "Ranged", "Zaun", 2011, "🦾 🔬 ⚡ 🧠 ⚙️"),
+      C("Warwick", "Male", "Jungle|Top", "Chemically Altered", "Mana", "Melee", "Zaun", 2009, "🐺 🩸 🧪 🌕 😱"),
+      C("Yasuo", "Male", "Mid|Top|Bot", "Human", "Flow", "Melee", "Ionia", 2013, "🌪️ 🗡️ 🍶 💨 🍃"),
+      C("Yone", "Male", "Mid|Top", "Human|Spirit", "Manaless", "Melee", "Ionia", 2020, "🗡️ 👹 🌙 🎭 ⚔️"),
+      C("Zed", "Male", "Mid", "Human", "Energy", "Melee", "Ionia", 2012, "🥷 👤 🌑 ⭐ 🌀")
+    ]
+  };
+})();
