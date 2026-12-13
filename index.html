@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anime Party: the daily anime guessing game</title>
-<meta name="claude:search" content="Anime Party, the daily anime guessing game, is a hub of five daily Wordle-style character guessing games: general anime, Naruto, One Piece, League of Legends and Pokémon. Each game has its own look, and players guess a secret character from colour-coded attribute hints or emoji clues. Similar to Loldle and Narutodle.">
-<meta name="description" content="Anime Party: free daily guessing games. Guess the character of the day for all anime, Naruto, One Piece, League of Legends and Pokémon.">
+<meta name="claude:search" content="Anime Party is a daily rare-answer trivia game for anime fans, with topics for all anime, Naruto, One Piece, League of Legends and Pokémon. Each prompt asks players to name something, like a summon or a Devil Fruit, and rarer correct answers score more points. Each topic has its own look.">
+<meta name="description" content="Anime Party: the daily anime guessing game. Name the rarest answer you can for all anime, Naruto, One Piece, League of Legends and Pokémon.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛩️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Kaushan+Script&family=Pirata+One&family=Cinzel:wght@700&family=Press+Start+2P&display=swap">
@@ -20,14 +20,14 @@
   <section class="hero">
     <h1>Anime Party</h1>
     <div class="tag">The daily anime guessing game</div>
-    <p>Pick a topic and guess today's character from the clues, in as few tries as you can. New puzzles every day for all anime, Naruto, One Piece, League of Legends and Pokémon.</p>
+    <p>“Name a summon.” “Name a Devil Fruit.” Any right answer counts, but the rarer your answer, the more points you score. Seven new prompts every day for all anime, Naruto, One Piece, League of Legends and Pokémon.</p>
     <div class="reset">⏳ New puzzles in <b id="cd">--:--:--</b></div>
   </section>
   <section class="cards" id="cards"></section>
   <section class="how">
-    <div class="card"><h4>🧩 Classic</h4><p>Guess the secret character. Each guess shows which attributes match: green for correct, orange for partial, red for wrong, and arrows for higher or lower.</p></div>
-    <div class="card"><h4>😀 Emoji</h4><p>Work out who it is from a row of emoji. A new one appears after every wrong guess.</p></div>
-    <div class="card"><h4>📅 Daily + ♾️ Unlimited</h4><p>Everyone gets the same daily puzzle, and it resets at 00:00 UTC. Keep a streak going, share your grid, or play as many as you like in Unlimited.</p></div>
+    <div class="card"><h4>🎯 Go rare</h4><p>Every prompt asks you to name something. Obvious answers score 10 points. Rarer ones score up to 100, from Protagonist all the way to Lost Episode.</p></div>
+    <div class="card"><h4>⏱️ 25 seconds</h4><p>Keep guessing until the timer runs out. After each prompt you see the rarer answers you could have given.</p></div>
+    <div class="card"><h4>📅 Daily Party + ♾️ Endless</h4><p>Everyone gets the same seven prompts each day, reset at 00:00 UTC. Share your score, then keep going in Endless until you lose three lives.</p></div>
   </section>
 </main>
 <footer>Anime Party is a free, unofficial fan project and is not affiliated with any of the franchises featured. All names and images belong to their respective owners.</footer>
@@ -38,17 +38,18 @@
   const day = new Date().toISOString().slice(0,10), yday = new Date(Date.now()-864e5).toISOString().slice(0,10);
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const blurbs = {
-    anime:   "Characters from all over anime, including Naruto, Jujutsu Kaisen, Attack on Titan, Death Note, Evangelion and Frieren.",
-    naruto:  "Guess the shinobi from their village, kekkei genkai, nature types, jinchūriki status and debut arc.",
-    onepiece:"Guess the pirate, Marine or Warlord from their Devil Fruit, Haki, bounty and first arc.",
-    lol:     "Guess the champion from their position, species, resource, range, region and release year.",
-    pokemon: "Guess the Pokémon from its type, generation, evolution stage, colour, height and weight."
+    anime:   "Name a Studio Ghibli film, a Hashira, a mecha anime… prompts from all over anime.",
+    naruto:  "Name a summon, a rogue ninja, a tailed beast… the rarer the shinobi, the better.",
+    onepiece:"Name a Devil Fruit, a Warlord, an island… dig deep into the Grand Line.",
+    lol:     "Name a yordle, an item, a skin line… show off your deep League knowledge.",
+    pokemon: "Name a Legendary, a Gym Leader, a Poké Ball… gotta name the rare ones."
   };
   document.getElementById("nav").innerHTML = D.games.map(g => `<a href="${g.path}">${g.icon} ${g.name}</a>`).join("");
   document.getElementById("cards").innerHTML = D.games.map((g,i) => {
-    const chips = D.modes.map(m => { const s = get(`dd:${g.id}:${m}:${day}`), done = s && s.won;
-      return `<span class="chip ${done?'ok':''}">${m==='classic'?'🧩 Classic':'😀 Emoji'}${done?` ✓ ${s.guesses.length}`:''}</span>`; }).join("");
-    const st = get(`dd:${g.id}:classic:stats`);
+    const d = get(`ap:${g.id}:daily:${day}`), eb = get(`ap:${g.id}:endlessBest`) || 0;
+    const st = get(`ap:${g.id}:stats`);
+    const score = d && d.done ? d.results.reduce((t, r) => t + (r.pts || 0), 0) : null;
+    const chips = `<span class="chip ${score !== null ? 'ok' : ''}">📅 ${score !== null ? `Today ✓ ${score} pts` : 'Daily Party'}</span><span class="chip">♾️ ${eb ? `Best ${eb}` : 'Endless'}</span>`;
     const streak = st && st.streak && (st.last === day || st.last === yday) ? `<span class="chip">🔥 ${st.streak}</span>` : "";
     return `<a class="gcard skin-${g.id} ${i===0?'feature':''}" href="${g.path}">
       <div class="art" style="--art-img:url('images/${g.id}/banner.jpg')"><div class="gi">${g.icon}</div></div>
