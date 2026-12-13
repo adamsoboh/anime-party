@@ -9,5 +9,5 @@ window.DOJO = {
     { id: "lol",      path: "lol/",      name: "League of Legends",    icon: "⚔️", topic: "League of Legends",   noun: "champion",  color: "#c8aa6e" },
     { id: "pokemon",  path: "pokemon/",  name: "Pokémon",     icon: "⚡", topic: "Pokémon",             noun: "Pokémon",   color: "#ffcb05" }
   ],
-  modes: ["classic", "emoji"]
+  modes: ["daily", "endless"]
 };
