@@ -9,5 +9,23 @@ window.DOJO = {
     { id: "lol",      path: "lol/",      name: "League of Legends",    icon: "⚔️", topic: "League of Legends",   noun: "champion",  color: "#c8aa6e" },
     { id: "pokemon",  path: "pokemon/",  name: "Pokémon",     icon: "⚡", topic: "Pokémon",             noun: "Pokémon",   color: "#ffcb05" }
   ],
-  modes: ["daily", "endless"]
+  modes: ["daily", "endless", "party"]
 };
+
+// Days roll over at midnight US Eastern time (America/New_York, so daylight saving is handled).
+(function () {
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+  const etDate = t => { const p = {}; fmt.formatToParts(new Date(t)).forEach(x => p[x.type] = x.value); return `${p.year}-${p.month}-${p.day}`; };
+  // Today's date in Eastern time as YYYY-MM-DD; off = -1 for yesterday.
+  window.AP_DAY = (off = 0) => {
+    const d = new Date(etDate(Date.now()) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + off);
+    return d.toISOString().slice(0, 10);
+  };
+  // Seconds until the next midnight Eastern time.
+  window.AP_LEFT = () => {
+    const now = Date.now(), today = etDate(now);
+    let lo = now, hi = now + 26 * 3600e3;
+    while (hi - lo > 1000) { const mid = (lo + hi) / 2; etDate(mid) === today ? lo = mid : hi = mid; }
+    return Math.max(0, Math.ceil((hi - now) / 1000));
+  };
+})();
