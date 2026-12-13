@@ -20,14 +20,14 @@
   <section class="hero">
     <h1>Anime Party</h1>
     <div class="tag">The daily anime guessing game</div>
-    <p>“Name a summon.” “Name a Devil Fruit.” Any right answer counts, but the rarer your answer, the more points you score. Seven new prompts every day for all anime, Naruto, One Piece, League of Legends and Pokémon.</p>
-    <div class="reset">⏳ New puzzles in <b id="cd">--:--:--</b></div>
+    <p>“Name a jutsu.” “Name a Devil Fruit.” “Name an anime food.” Any right answer counts, but the rarer your answer, the more points you score. Seven new prompts every day for all anime, Naruto, One Piece, League of Legends and Pokémon.</p>
+    <div class="reset">⏳ New prompts at midnight Eastern, in <b id="cd">--:--:--</b></div>
   </section>
   <section class="cards" id="cards"></section>
   <section class="how">
     <div class="card"><h4>🎯 Go rare</h4><p>Every prompt asks you to name something. Obvious answers score 10 points. Rarer ones score up to 100, from Protagonist all the way to Lost Episode.</p></div>
-    <div class="card"><h4>⏱️ One minute</h4><p>Keep guessing until the timer runs out. After each prompt you see the rarer answers you could have given.</p></div>
-    <div class="card"><h4>🎉 More ways to play</h4><p>Everyone gets the same seven prompts each day. Then keep going with Endless quick questions, Flashcards, Review, or Party Mode with friends on one device.</p></div>
+    <div class="card"><h4>⏱️ One minute</h4><p>Keep guessing until the timer runs out. Typos and nicknames are fine. One prompt each day is worth ✨ double points.</p></div>
+    <div class="card"><h4>🎉 More ways to play</h4><p>Everyone gets the same seven prompts each day. Then keep going with Endless (nonstop prompts, three hearts) or Party Mode with friends on one device.</p></div>
   </section>
 </main>
 <footer>Anime Party is a free, unofficial fan project and is not affiliated with any of the franchises featured. All names and images belong to their respective owners.</footer>
@@ -35,18 +35,18 @@
 <script>
 {
   const D = window.DOJO;
-  const day = new Date().toISOString().slice(0,10), yday = new Date(Date.now()-864e5).toISOString().slice(0,10);
+  const day = window.AP_DAY(), yday = window.AP_DAY(-1);
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const blurbs = {
-    anime:   "Name a Studio Ghibli film, a Hashira, a mecha anime… prompts from all over anime.",
-    naruto:  "Name a summon, a rogue ninja, a tailed beast… the rarer the shinobi, the better.",
-    onepiece:"Name a Devil Fruit, a Warlord, an island… dig deep into the Grand Line.",
-    lol:     "Name a yordle, an item, a skin line… show off your deep League knowledge.",
-    pokemon: "Name a Legendary, a Gym Leader, a Poké Ball… gotta name the rare ones."
+    anime:   "Name an anime food, a trope, a Japanese word every fan knows… prompts from all over anime.",
+    naruto:  "Name a jutsu, a ninja tool, a place in the Hidden Leaf… the rarer, the better.",
+    onepiece:"Name a Devil Fruit, a Straw Hat attack, an island… dig deep into the Grand Line.",
+    lol:     "Name an item, a skin line, some League slang… show off your deep League knowledge.",
+    pokemon: "Name a move, an item, a Ghost type… gotta name the rare ones."
   };
   document.getElementById("nav").innerHTML = D.games.map(g => `<a href="${g.path}">${g.icon} ${g.name}</a>`).join("");
   document.getElementById("cards").innerHTML = D.games.map((g,i) => {
-    const d = get(`ap:${g.id}:daily:${day}`), eb = get(`ap:${g.id}:endlessBest`) || 0;
+    const d = get(`ap:${g.id}:dp:${day}`), eb = get(`ap:${g.id}:endlessBest`) || 0;
     const st = get(`ap:${g.id}:stats`);
     const score = d && d.done ? d.results.reduce((t, r) => t + (r.pts || 0), 0) : null;
     const chips = `<span class="chip ${score !== null ? 'ok' : ''}">📅 ${score !== null ? `Today ✓ ${score} pts` : 'Daily Party'}</span><span class="chip">♾️ ${eb ? `Best ${eb}` : 'Endless'}</span>`;
@@ -57,7 +57,7 @@
         <div class="chips">${chips}${streak}</div><span class="play">Play ▶</span></div></a>`;
   }).join("");
   const el = document.getElementById("cd");
-  const tick = () => { const n = Date.now(), s = Math.floor((Math.ceil((n+1)/864e5)*864e5 - n)/1000);
+  const tick = () => { const s = window.AP_LEFT();
     el.textContent = [s/3600,(s%3600)/60,s%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":"); };
   tick(); setInterval(tick, 1000);
 }
