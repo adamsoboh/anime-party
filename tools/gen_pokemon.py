@@ -104,6 +104,7 @@ def run():
         E[i] = B.entity("pokemon", s["name"], al + (W.aliases(t) if t else []), slk * 1e5 + sc_ / 100 - int(i) * 1e-9)
     print("species", len(db), "without wiki score", miss, "| without sitelinks", len(zero), zero[:12])
     ALL = set(db)
+    shape_id = lambda name: next((r["id"] for r in rows("pokemon_shapes") if r["identifier"] == name), None)
     def S(f): return {i for i, s in db.items() if f(s)}
     atoms = []   # (family, kind 'pre'|'suf', text, set, prio)
     def add(fam, kind, text, st, prio=3): atoms.append((fam, kind, text, st, prio))
@@ -219,6 +220,17 @@ def run():
         if pre: return f"Name {art(pre[2])} {pre[2]} Pokémon"
         return f"Name a Pokémon {suf[2]}"
     B.prompt("Name a Pokémon", "Every Pokémon from every generation counts.", ents(ALL), "pokemon", g="all", prio=0)
+    # casual prompts requested by name
+    for q_, n_, st in (("Name a legendary Pokémon", "Legendary and Mythical Pokémon both count.", S(lambda s: s["leg"] or s["myth"])),
+                       ("Name a Pokémon that evolves using an item (like a stone)", "Fire Stone, Water Stone, Thunder Stone and friends.", S(lambda s: s["item"])),
+                       ("Name a Pokémon from Kanto", "The original 151 count.", S(lambda s: "kanto" in s["dex"])),
+                       ("Name a Pokémon that evolves by trading", "Trade evolutions like Alakazam and Gengar.", S(lambda s: s["trade"])),
+                       ("Name a fully evolved Pokémon", "Final forms like Charizard and Blastoise.", S(lambda s: not s["kids"] and bool(s["from"]))),
+                       ("Name a Pokémon that has wings", "Birds, bugs and dragons with wings.", S(lambda s: s["shape"] in (shape_id("wings"), shape_id("bug-wings")))),
+                       ("Name a Dragon-type Pokémon", "Any Pokémon with the Dragon type.", S(lambda s: any(TYPE_NAMES.get(t) == "Dragon" for t in s["types"]))),
+                       ("Name a Ghost-type Pokémon", "Any Pokémon with the Ghost type.", S(lambda s: any(TYPE_NAMES.get(t) == "Ghost" for t in s["types"]))),
+                       ("Name a Pokémon with two types", "Dual-type Pokémon.", S(lambda s: len(s["types"]) == 2))):
+        print("  pokemon named", len(st), q_); B.prompt(q_, n_, ents(st), "pokemon", g="pk:casual", prio=1, nodup=True, min_answers=20)
     singles = [a for a in atoms]
     for a in sorted(singles, key=lambda a: (a[4], a[0])):
         pre = a if a[1] == "pre" else None; suf = a if a[1] == "suf" else None

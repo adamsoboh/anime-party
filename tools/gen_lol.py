@@ -56,6 +56,9 @@ def run():
     B.prompt("Name a League of Legends champion", "Every champion counts, from Ahri to the newest releases.", list(CH.values()), "champ", g="lol:champ", c=1, prio=0)
     n = emit(B, atoms, CH, "champ", fmt, {"connected to": "Based on links between champion pages on the wiki."}, fam, room=500, seed=2, c=1)
     print("champion prompts", n)
+    for q_, n_, st in (("Name a League of Legends champion that is hard to play", "Champions rated 7 to 10 for difficulty.", S(lambda v: v["info"]["difficulty"] >= 7)),
+                       ("Name a League of Legends champion that is easy to play", "Champions rated 1 to 3 for difficulty.", S(lambda v: v["info"]["difficulty"] <= 3))):
+        print("  lol named", len(st), q_); B.prompt(q_, n_, [CH[t] for t in st if t in CH], "champ", g="lol:champ casual", c=1, prio=1, nogate=True, nodup=True, min_answers=20)
     # skin-theme champion prompts ("a champion with a Christmas skin"): every champion with at least one skin of the theme
     cnrm = {norm(strip_paren(t)): t for t in CH}
     for q_, rx in (("Name a League of Legends champion with a Christmas or winter skin", r"snow|winter|santa|christmas|snowdown|reindeer|gingerbread|frost|yule|krampus|polar"),

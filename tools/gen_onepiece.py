@@ -40,6 +40,17 @@ def run():
         if not ph: continue
         st = chset & set(mem)
         if len(st) >= 30: add("category", ph[0], ph[1], st, 1 if ph[0] == "pre" else 2)
+    # casual prompts requested by name, straight from wiki categories (canon only)
+    def cu(rx): return chset & {t for k, mem in CM.items() if re.search(rx, k) and not k.startswith("Non-Canon") for t in mem}
+    for q_, n_, st in (("Name a One Piece character who ate a Devil Fruit", "Paramecia, Zoan and Logia users all count.", cu(r"Devil Fruit Users$")),
+                       ("Name a One Piece character who uses a sword", "Swordsmen from every crew and country.", cu(r"^Swordsmen$")),
+                       ("Name a One Piece character who died", "Characters who die in the story, including flashbacks.", cu(r"^Deceased Characters$")),
+                       ("Name a pirate captain in One Piece", "Captains of any crew.", cu(r"^Pirate Captains$")),
+                       ("Name a One Piece villain", "Antagonists from every saga.", cu(r"Saga Antagonists$|^Flashback Antagonists$")),
+                       ("Name a Marine in One Piece", "Marines of every rank, from recruits to Admirals.", cu(r"^Marine|Marines$")),
+                       ("Name a giant, Fish-Man or Mink in One Piece", "Giants, Fish-Men and Minks.", cu(r"^Giants$|^Fish-Men$|^Minks$")),
+                       ("Name a One Piece character who can use Haki", "Observation, Armament and Conqueror's Haki users.", cu(r"Haki Users$"))):
+        print("  op named", len(st), q_); B.prompt(q_, n_, [CH[t] for t in st], "char", g="op char casual", c=1, prio=1, nodup=True, min_answers=20)
     letter_atoms(add, names, "name letters", "whose name starts with")
     LN = {t: letters(n_) for t, n_ in names.items()}
     for sub in ("ko", "ka", "ta", "ra", "ri", "mi", "ki", "sa", "na", "shi", "chi", "ru", "ro", "yu", "ha", "ma", "da", "an", "en", "er", "ar", "on", "in", "ou", "uu", "ii", "ie", "ia", "ly", "ie", "oro", "zo", "ni", "ya", "ba", "bo", "go", "gi", "ku", "ke", "ze", "te", "to"):

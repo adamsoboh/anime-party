@@ -66,7 +66,7 @@ KEEP_SUF = {"featuring cats","featuring angels and demons","featuring cooking an
 PRE = {k: v for k, v in PRE.items() if k in KEEP_PRE}; SUF = {k: v for k, v in SUF.items() if k in KEEP_SUF}
 WORDSTOP = set("the of and to in a an no wa ga de ni wo na is for on at by with from tv ova ona movie special season part final new".split())
 import os
-GATE_ANIME = int(os.environ.get("GATE_ANIME", 150000)); GATE_CHAR = int(os.environ.get("GATE_CHAR", 4000))
+GATE_ANIME = int(os.environ.get("GATE_ANIME", 80000)); GATE_CHAR = int(os.environ.get("GATE_CHAR", 2500))
 YES = {"Attack on Titan","Demon Slayer","JUJUTSU KAISEN","Death Note","My Hero Academia","Hunter x Hunter","One-Punch Man","ONE PIECE","Tokyo Ghoul","Fullmetal Alchemist","Naruto","Sword Art Online","Chainsaw Man","Mob Psycho","Re:ZERO","Bleach","Frieren","Fire Force","JoJo's Bizarre Adventure","That Time I Got Reincarnated as a Slime","Yu Yu Hakusho","Pokémon","Dragon Ball"}
 def run():
     B = Bank("anime", min_answers=30)
@@ -155,6 +155,7 @@ def run():
         if pre: return f"Name {art(pre)} {pre} anime"
         return f"Name an anime {suf}"
     B.prompt("Name an anime", "Tens of thousands of series, movies and OVAs count. The rarer the better.", list(E.values()), "anime", g="anime:all", prio=0)
+    B.prompt("Name an anime movie", "Feature films only: Ghibli, Makoto Shinkai, and series movies.", [E[i] for i in S(lambda r: r["fmt"] in ("MOVIE", "Movie"))], "anime", g="anime movie", prio=1, nodup=True)
     n = emit(B, atoms, E, "anime", fmt, notes, fam, room=500, seed=5)
     print("anime title prompts", n)
     # ---- characters ----
@@ -239,7 +240,7 @@ def run():
     for p in ("Name an anime food", "Name an anime trope", "Name a Japanese word anime fans know", "Name a superpower or special ability from an anime"):
         B.add_hand(p)
     # quality over count: cap each question family so no single type floods the rotation (singles first, then random pairs)
-    CAPM = float(os.environ.get("CAPM", 1)); CAPS = {k: int(v * CAPM) for k, v in {"char name letters": 22, "anime title letters": 16, "anime title words": 30, "anime rating": 18, "anime year": 30, "anime decade": 12, "char series": 110, "anime tag": 130}.items()}; CAPS.update({ "anime title shape": 3, "char gender": 3})
+    CAPM = float(os.environ.get("CAPM", 2)); CAPS = {k: int(v * CAPM) for k, v in {"char name letters": 22, "anime title letters": 16, "anime title words": 30, "anime rating": 18, "anime year": 30, "anime decade": 12, "char series": 110, "anime tag": 130}.items()}; CAPS.update({ "anime title shape": 3, "char gender": 3})
     BADW = re.compile(r"“(Drama|Zhi|Special|Edition|Kun|San|Chan|Senpai|Part|Movie)”|nonbinary or unspecified-gender anime character (from|that|with)", re.I)
     rng = random.Random(11); keep = []; byg = collections.defaultdict(list)
     for c in B.cands:
