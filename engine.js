@@ -183,8 +183,8 @@
   function takeDay(pool, k, rng, used) {
     const out = [];
     while (out.length < k) {
-      // end the pass early once too few families still have prompts: the stragglers come back in the next pass
-      if (!pool.fams || [...pool.fams.values()].filter(a => a.length).length < Math.min(3, pool.fams.size)) refill(pool);
+      // a pass never repeats a prompt; the next pass starts only when every prompt has been used
+      if (!pool.fams) refill(pool);
       // one prompt per family per day; a family holding over 20% of what is left may give two, so big families still drain
       let rem = 0; for (const a of pool.fams.values()) rem += a.length;
       let cands = [...pool.fams].filter(([g, a]) => a.length && (used.get(g) || 0) < (a.length / rem > 0.2 ? 2 : 1));
@@ -200,7 +200,7 @@
   function dailyPlan(dn) {
     const day = Math.max(0, (dn == null ? dayNum() : dn) - 1), sd = hash(G.id + ":v3");
     let chars = OPEN.filter(p => p.char), other = OPEN.filter(p => !p.char);
-    if (chars.length < 100 || other.length < 100 || chars.length / OPEN.length > 0.35) { other = OPEN.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
+    if (chars.length < 150 || other.length < 500 || chars.length / OPEN.length > 0.35) { other = OPEN.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
     const qc = chars.length ? famPool(chars, sd ^ 0xc) : null, qo = famPool(other, sd);
     let pick = [], seedDay = 0;
     for (let d = 0; d <= day; d++) {

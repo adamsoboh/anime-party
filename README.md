@@ -32,14 +32,16 @@ Prompts are built by script from public databases, not typed by hand. Raw pulls 
 
 | Topic | Sources |
 |---|---|
-| Naruto, One Piece | the Narutopedia and One Piece wikis (MediaWiki API): category members, redirects as nicknames, backlink counts as popularity, infobox fields for sets such as female or deceased characters |
-| League of Legends | wiki.leagueoflegends.com (categories plus the champion and skin data modules) |
-| Pokémon | the Pokémon wiki (categories, redirects, backlinks) |
-| All Anime | anime-offline-database (titles, synonyms, tags, studios) and AniList (popularity, characters, studios) |
+| Naruto, One Piece | Narutopedia and One Piece wikis (MediaWiki API): categories, infobox fields, redirects as nicknames, episode and chapter titles, and "connected to / featuring" link hubs built from page links |
+| League of Legends | wiki.leagueoflegends.com (categories, TFT, Legends of Runeterra), Riot Data Dragon (champion stats, items, runes), Leaguepedia Cargo (pro players) |
+| Pokémon | PokeAPI CSVs (types, stats, moves, abilities, egg groups, Gen 1-5 Pokédex text), Wikidata sitelink counts for species popularity, and the Pokémon wiki for items, places and trainers |
+| All Anime | anime-offline-database and AniList (titles, tags, studios, popularity, characters, favourites) |
+
+Prompts come from facets (letter, length, year, type, studio, link hub and so on), and every prompt needs 30+ answers. Near-duplicate prompts are refused, and the Daily draws 7 a day from different question families, so it runs 100+ days without repeating. Data files use a compact entity format (`window.ENT`, `window.OPEN`); see `tools/build_banks.py`.
 
 Every prompt gets the same tier split, ranked by popularity (backlinks for wikis, AniList popularity and favourites for anime):
 top 5% = tier 1 (10 pts), next 15% = tier 2 (30), next 40% = tier 3 (55), the rest = tier 4 (80), and the 3 rarest = tier 5 (100).
-Prompts with fewer than 50 answers are dropped automatically. A few fun prompts with no database (anime foods, tropes, slang) stay hand-written; they are re-tiered by the same split.
+Prompts with fewer than 30 answers are dropped automatically. A few fun prompts with no database (anime foods, tropes, slang) stay hand-written; they are re-tiered by the same split.
 
 Rebuild: `python3 tools/build_all.py` (or name one topic). Nicknames from players go in `tools/aliases.py` and `tests/regressions.json`.
 Tests: `python3 tests/run_tests.py [topic ...]` (integrity, tier rules, regression list, and Daily/Endless/Party on desktop and mobile).

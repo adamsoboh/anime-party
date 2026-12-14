@@ -112,6 +112,8 @@ def run():
         for n_w in (2, 3, 4, 5, 6): eadd(pl + " shape", "suf", f"whose title has {n_w} words", {t for t, n_ in nm.items() if len(n_.split()) == n_w}, 3)
         eadd(pl + " shape", "suf", "whose title has 7 or more words", {t for t, n_ in nm.items() if len(n_.split()) >= 7}, 3)
         letter_atoms(eadd, nm, pl + " letters", "whose title starts with", ends=False, lens=False, extra=False)
+        for hub, st in link_hubs(W, list(EN), 30, maxn=250, skip=["Naruto", "Boruto", "Anime", "Manga"]).items():
+            if not re.match(r"^(Episode|Chapter|Volume|Arc)\b", hub): eadd(pl + " features", "suf", f"featuring {hub}", st, 3)
         B.prompt(f"Name {noun}", f"Titles from the anime and manga. {'Boruto episodes count too.' if kind == 'episode' else ''}".strip(), list(EN.values()), "wk:" + kind, g="naruto:" + pl, prio=0)
         efmt = lambda pre, suf, noun=noun: f"Name {noun} {suf}"
         n = emit(B, eat, EN, "wk:" + kind, efmt, {}, {k: "naruto:" + pl for k in {a_[0] for a_ in eat}}, room=0)
