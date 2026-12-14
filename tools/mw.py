@@ -9,6 +9,8 @@ WIKIS = {
  "lol": "https://wiki.leagueoflegends.com/en-us/api.php",
  "leaguepedia": "https://lol.fandom.com/api.php",
  "animedb": "https://anime-database.fandom.com/api.php",
+ "avatar": "https://avatar.fandom.com/api.php",
+ "yugioh": "https://yugioh.fandom.com/api.php",
 }
 _last = 0
 _lock = threading.Lock()

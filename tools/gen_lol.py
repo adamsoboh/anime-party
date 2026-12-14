@@ -56,6 +56,16 @@ def run():
     B.prompt("Name a League of Legends champion", "Every champion counts, from Ahri to the newest releases.", list(CH.values()), "champ", g="lol:champ", c=1, prio=0)
     n = emit(B, atoms, CH, "champ", fmt, {"connected to": "Based on links between champion pages on the wiki."}, fam, room=500, seed=2, c=1)
     print("champion prompts", n)
+    # skin-theme champion prompts ("a champion with a Christmas skin"): every champion with at least one skin of the theme
+    cnrm = {norm(strip_paren(t)): t for t in CH}
+    for q_, rx in (("Name a League of Legends champion with a Christmas or winter skin", r"snow|winter|santa|christmas|snowdown|reindeer|gingerbread|frost|yule|krampus|polar"),
+                   ("Name a League of Legends champion with a Worlds Championship skin", r"worlds|championship|\bT1\b|SKT|FPX|DRX|EDG|Damwon|DWG|Samsung|Gen\.?G|JD Gaming|JDG"),
+                   ("Name a League of Legends champion with a Spirit Blossom skin", r"spirit blossom"), ("Name a League of Legends champion with a Star Guardian skin", r"star guardian"),
+                   ("Name a League of Legends champion with a Pool Party skin", r"pool party"), ("Name a League of Legends champion with a Arcade skin", r"arcade"),
+                   ("Name a League of Legends champion with a Project skin", r"^project"), ("Name a League of Legends champion with a Dark Star skin", r"dark star"),
+                   ("Name a League of Legends champion with a PROJECT or cyber skin", r"^project|cyber|neon")):
+        cs = {cnrm[norm(x["champ"])] for x in SK if re.search(rx_ := q_ and rx, x["name"], re.I) and x["name"] != "Original" and norm(x["champ"]) in cnrm}
+        B.prompt(q_, "Any champion with at least one skin in the theme counts.", [CH[t] for t in cs if t in CH], "champ", g="lol:champ theme", c=1, prio=1, nogate=True)
     # ---- skins ----
     role_of = {strip_paren(t): [x.lower() for x in v["tags"]] for t, v in dd.items()}
     SE = {}; srow = {}

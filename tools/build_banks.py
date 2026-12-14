@@ -35,7 +35,7 @@ class Bank:
     ordered most common -> rarest, so a prompt's tiers come from each answer's rank inside the prompt."""
     def __init__(self, topic, min_answers=50, jaccard=0.85, fam_jaccard=0.65):
         self.topic = topic; self.min = int(os.environ.get("MIN", min_answers)); self.jac = jaccard; self.fjac = fam_jaccard; self.nbit = collections.Counter(); self.seen_q = set()
-        self.ents = {}; self.cands = []; self.legacy = []; self.dropped = []; self.hand = old_prompts(topic)
+        self.gate = {}; self.ents = {}; self.cands = []; self.legacy = []; self.dropped = []; self.hand = old_prompts(topic)
     def entity(self, kind, name, aliases=(), score=0, adult=False):
         name = safe(name); k = (kind, norm(name))
         if not k[1]: return None
@@ -51,12 +51,16 @@ class Bank:
             if norm(a) and norm(a) != k[1] and a not in e["al"]: e["al"].append(a)
         e.setdefault("force", set()).update(norm(safe(a)) for a in hand)
         return e
-    def prompt(self, q, n, ents, kind, g=None, c=0, prio=5, min_answers=None):
+    def prompt(self, q, n, ents, kind, g=None, c=0, prio=5, min_answers=None, nogate=False):
         """ents: entity dicts. g = question family. Near-duplicates of an accepted prompt are refused here."""
         if NOPROMPT.search(q): self.dropped.append((q, "not family friendly")); return False
         ents = list({id(e): e for e in ents if e}.values()); g = g or q
         if len(ents) < (min_answers or self.min): self.dropped.append((q, len(ents))); return False
         if norm(q) in self.seen_q: return False
+        gt = self.gate.get(kind)
+        if gt and not nogate:   # recognizability gate: the k-th best-known answer must be well known, or casual players have nothing to say
+            sc = sorted((e["score"] for e in ents), reverse=True)
+            if len(sc) < gt[0] or sc[gt[0] - 1] < gt[1]: self.dropped.append((q, "not recognizable")); return False
         m = 0
         for e in ents: m |= 1 << e["bit"]
         size = len(ents)
@@ -112,7 +116,10 @@ class Bank:
             e["al"] = [a for a in e["al"] if (norm(a) in e.get("force", ())) or ((e["kind"], norm(a)) not in forced and len(owner[(e["kind"], norm(a))]) == 1)][:8]
         for e in self.ents.values():   # suggestive or dark names stay accepted but are never listed to players
             if HIDE.search(e["name"]): e["adult"] = True
-        keep = self.cands
+        from curate import curate
+        self.cands = curate(self.topic, self.cands, self.dropped); keep = self.cands
+        from curate import legacy_ok
+        self.legacy = [l for l in self.legacy if legacy_ok(self.topic, l)]
         used = {id(e): e for c in keep for e in c["ents"]}.values()
         order = sorted(used, key=lambda e: (e["kind"], -e["score"], len(e["name"]), e["name"]))
         for i, e in enumerate(order): e["id"] = i

@@ -26,7 +26,7 @@ RULES = """() => { const bad = [];
     if (A.length < 30) bad.push([p.q, 'under 30 answers']);
     for (let t = 1; t <= 5; t++) if (!c[t]) bad.push([p.q, 'missing tier ' + t]);
     if (c[5] > 3) bad.push([p.q, 'more than 3 answers at 100']);
-    const n = A.length; if (Math.abs(c[1] - Math.max(1, Math.round(n * .05))) > 1) bad.push([p.q, 'tier1 count ' + c[1] + ' of ' + n]); }
+    const n = A.length, cl = (x,lo,hi) => Math.max(lo, Math.min(hi, x)), c1 = cl(Math.round(n/100),3,10); if (c[1] !== c1) bad.push([p.q, 'tier1 count ' + c[1] + ' of ' + n]); if (c[2] > 30 || c[3] > 50) bad.push([p.q, 'tier2/3 too big']); }
   return bad; }"""
 def prompt_index(page, sub):
     return page.evaluate("""s => { const exact = s[0] === '='; const q = exact ? s.slice(1) : s;
@@ -57,7 +57,7 @@ with sync_playwright() as pw:
             i = prompt_index(pg, r["prompt"])
             if i < 0: check(False, f"{t}: regression prompt not found: {r['prompt']}"); continue
             out = pg.evaluate("([i, s]) => { const x = __ap.checkOpen(__ap.OPEN[i], s); return {kind: x.kind, label: x.label, options: x.options}; }", [i, r["typed"]])
-            check(out["kind"] in r["accept"], f"{t}: '{r['typed']}' in '{pg.evaluate('i => __ap.OPEN[i].q', i)}' -> {out}")
+            check(out["kind"] in r["accept"] or (out["kind"] == "confirm" and "ok" in r["accept"]), f"{t}: '{r['typed']}' in '{pg.evaluate('i => __ap.OPEN[i].q', i)}' -> {out}")
         check(not errs, f"{t}: page errors {errs[:2]}")
         pg.close()
     # mode flows on desktop and mobile

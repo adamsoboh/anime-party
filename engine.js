@@ -7,14 +7,14 @@
   const ROOT = document.body.dataset.root || "../";
   const ROUND = 7, DAILY_SECS = 60, PARTY_SECS = 30, STRIKES = 3, LIVES = 3, MAX_CHAR = 2;
   // One colour ladder for every game (grey, blue, purple, orange, gold, in the style of Krillion's tiers); each game gets its own names and symbols.
-  const TIER_COLORS = ["#8a97a6", "#4da3ff", "#b388ff", "#ff9f45", "#ffd54a"], TIER_PTS = [10, 30, 55, 80, 100];
+  const TIER_COLORS = ["#8a97a6", "#4dd2e8", "#ff6b6b", "#b388ff", "#ffd54a"], TIER_PTS = [10, 30, 60, 85, 100];
   const TIER_BLURBS = ["the answer everyone gives", "well known", "a solid pick", "a deep cut", "the rarest answers"];
   const TIER_THEMES = {
-    anime:    [["Background Extra", "☁️"], ["Side Character", "🧊"], ["Rival", "🔮"], ["Final Boss", "🔥"], ["Plot Twist", "⭐"]],
-    naruto:   [["Academy Student", "🪨"], ["Genin", "💧"], ["Chunin", "🔮"], ["Jonin", "🔥"], ["Hokage", "👑"]],
-    onepiece: [["Deckhand", "⚓"], ["Rookie Pirate", "🌊"], ["Devil Fruit User", "🍇"], ["Yonko", "🔥"], ["Pirate King", "👑"]],
-    lol:      [["Iron", "⛓️"], ["Diamond", "💎"], ["Master", "🔮"], ["Grandmaster", "🔥"], ["Challenger", "🏆"]],
-    pokemon:  [["Geodude", "🪨"], ["Squirtle", "💧"], ["Gengar", "👻"], ["Charizard", "🔥"], ["Legendary", "🌟"]]
+    anime:    [["Background Extra", "☁️"], ["Side Character", "🧊"], ["Rival", "🔥"], ["Final Boss", "🔮"], ["Plot Twist", "⭐"]],
+    naruto:   [["Academy Student", "🪨"], ["Genin", "💧"], ["Chunin", "🔥"], ["Jonin", "🔮"], ["Hokage", "👑"]],
+    onepiece: [["Deckhand", "⚓"], ["Rookie Pirate", "🌊"], ["Devil Fruit User", "🍎"], ["Yonko", "🔮"], ["Pirate King", "👑"]],
+    lol:      [["Iron", "⛓️"], ["Diamond", "💎"], ["Master", "🩸"], ["Grandmaster", "🔮"], ["Challenger", "🏆"]],
+    pokemon:  [["Geodude", "🪨"], ["Squirtle", "💧"], ["Charizard", "🔥"], ["Gengar", "👻"], ["Legendary", "🌟"]]
   };
   const TIERS = [null, ...(TIER_THEMES[G.id] || TIER_THEMES.anime).map(([name, emoji], i) => ({ name, emoji, pts: TIER_PTS[i], color: TIER_COLORS[i], blurb: TIER_BLURBS[i] }))];
   const MODES = [["daily", "📅", "Daily Party"], ["endless", "♾️", "Endless"], ["party", "🎉", "Party Mode"]];
@@ -47,15 +47,24 @@
   const ENT = window.ENT || [];
   const unpack = str => { const out = []; if (!str) return out; let v = 0; for (const t of str.split(",")) { v += parseInt(t, 36); out.push(v); } return out; };
   const ADULT = new Set(unpack(window.ADULT || ""));
-  // Tiers from rank inside the prompt (answers are stored most common first): top 5% / next 15% / next 40% / rest, and the 3 rarest are tier 5.
-  const rd = x => Math.floor(x + .5);
-  function tierOf(r, n) { const n1 = Math.max(1, rd(n * .05)), n2 = rd(n * .15), n3 = rd(n * .40); return r >= n - 3 ? 5 : r < n1 ? 1 : r < n1 + n2 ? 2 : r < n1 + n2 + n3 ? 3 : 4; }
+  // Tiers by rank inside the prompt (answers are stored most common first): the first 3-10 answers are tier 1 (10 pts),
+  // the next 10-30 tier 2 (30), the next 30-50 tier 3 (60), the rest tier 4 (85), and the 3 rarest are tier 5 (100).
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  function tierOf(r, n) {
+    const c1 = clamp(Math.round(n / 100), 3, 10);
+    const c2 = Math.min(clamp(Math.round(n / 30), 10, 30), Math.round(n * .2));
+    const c3 = Math.min(clamp(Math.round(n / 20), 30, 50), Math.round(n * .3));
+    const top = n >= 50 ? 3 : 2;
+    return r >= n - top ? 5 : r < c1 ? 1 : r < c1 + c2 ? 2 : r < c1 + c2 + c3 ? 3 : 4;
+  }
   function parts(o) {
     if (o.e != null) { const ids = unpack(o.e), n = ids.length; return ids.map((id, r) => ({ names: ENT[id].split("/").map(s => s.trim()).filter(Boolean), tier: tierOf(r, n), adult: ADULT.has(id) })); }
-    return o.a.split("|").map(part => {
+    // hand-written prompts carry a rough tier per answer; order by it, then apply the same rank-based tiers as everything else
+    const arr = o.a.split("|").map((part, i) => {
       const cut = part.lastIndexOf(":"), ts = part.slice(cut + 1);
-      return { names: part.slice(0, cut).split("/").map(s => s.trim()).filter(Boolean), tier: parseInt(ts, 10), adult: ts.includes("!") };
-    });
+      return { names: part.slice(0, cut).split("/").map(s => s.trim()).filter(Boolean), t0: parseInt(ts, 10), adult: ts.includes("!"), i };
+    }).sort((x, y) => x.t0 - y.t0 || x.i - y.i);
+    return arr.map((a, r) => ({ names: a.names, tier: tierOf(r, arr.length), adult: a.adult }));
   }
   // Builds a prompt's lookup tables the first time it is needed (a topic can hold 1,000 prompts and 30,000+ answers).
   function build(o) {
@@ -144,7 +153,7 @@
     }
     if (best.size) {
       const hits = [...best].map(([it, v]) => ({ it, ...v })).sort((x, y) => x.d - y.d || x.it.tier - y.it.tier);
-      return { kind: "ok", item: hits[0].it, label: label(hits[0].it, hits[0].alias) };
+      return { kind: hits[0].d > 0 ? "confirm" : "ok", item: hits[0].it, label: label(hits[0].it, hits[0].alias) };
     }
     // 2. key words: "claws" finds the one answer with "claws" in its name; if it fits several, ask which one
     const typed = [...new Set(words(raw).filter(w => w.length >= 4 && !STOP.has(w) && !GENERIC.has(w)))];
@@ -249,16 +258,13 @@
     <div class="modal" id="mHelp"><div class="card"><button class="iconbtn x" data-close>✕</button>${helpHTML()}</div></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
     app.addEventListener("click", e => {
+      const chip = e.target.closest("[data-chip]");
+      if (chip) { const box = chip.closest(".abox"); box.dataset.k = chip.dataset.chip; box.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === chip)); paintList(box, false); return; }
       const more = e.target.closest("[data-more]");
-      if (more) {
-        const p = OPEN[+more.dataset.pid], k = +more.dataset.k, from = +more.dataset.n;
-        const list = p.answers.filter(a => !a.adult && a.tier === k), to = from + ALIST_STEP;
-        more.previousElementSibling.insertAdjacentHTML("beforeend", aItems(list, from, to, k));
-        if (to >= list.length) more.remove(); else { more.dataset.n = to; more.textContent = `Show more (${list.length - to} left)`; }
-        return;
-      }
+      if (more) { paintList(more.closest(".abox"), true); return; }
       if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) e.target.closest(".modal").classList.remove("open");
     });
+    app.addEventListener("input", e => { if (e.target.classList.contains("asearch")) paintList(e.target.closest(".abox"), false); });
     $("#btnHelp").onclick = () => $("#mHelp").classList.add("open");
     if (!store.get("ap:seenHelp", false)) { $("#mHelp").classList.add("open"); store.set("ap:seenHelp", true); }
     window.addEventListener("hashchange", route);
@@ -306,7 +312,24 @@
     bar.style.width = (left / secs * 100) + "%"; bar.classList.toggle("low", left <= 5); s.textContent = Math.ceil(left) + "s";
   }
   function shake(el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); el.select(); }
-  const answerForm = (placeholder = "Type your answer…") => `<form id="f" class="answer" autocomplete="off"><input id="q" placeholder="${esc(placeholder)}" aria-label="Your answer" autocapitalize="off" spellcheck="false"><button class="go">Submit</button></form><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  const answerForm = (placeholder = "Type your answer…") => (pending = null, "") + `<form id="f" class="answer" autocomplete="off"><input id="q" placeholder="${esc(placeholder)}" aria-label="Your answer" autocapitalize="off" spellcheck="false"><button class="go">Submit</button></form><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
+  // Close-but-inexact answers are never submitted straight away: ask "Did you mean X?" and wait for a yes.
+  let pending = null;
+  function handle(r, raw, accept) {
+    if (r.kind === "ok") return accept(r);
+    if (r.kind === "empty") return;
+    if (r.kind === "confirm") {
+      const fb = $("#fb"), q = $("#q"), shownFor = q.value;
+      fb.className = "fb warn";
+      fb.innerHTML = `Did you mean <b>${esc(r.item.name)}</b>? <button type="button" class="dym" id="dymY">Yes</button> <button type="button" class="dym no" id="dymN">No</button>`;
+      $("#dymY").onclick = () => accept({ ...r, kind: "ok" });
+      $("#dymN").onclick = () => { fb.innerHTML = ""; fb.className = "fb"; q.focus(); q.select(); };
+      pending = { value: shownFor, accept: () => accept({ ...r, kind: "ok" }) };
+      return;
+    }
+    feedback(r, raw);
+  }
+  const viaPending = raw => { if (pending && pending.value === raw) { const f = pending.accept; pending = null; f(); return true; } pending = null; return false; };
   function feedback(r, raw) {
     const fb = $("#fb"), kind = typeof r === "string" ? r : r.kind;
     fb.innerHTML = kind === "close" ? "So close! Check your spelling." : kind === "taken" ? esc(raw)
@@ -315,8 +338,18 @@
     fb.className = "fb " + (kind === "close" || kind === "ambig" ? "warn" : "bad");
     shake($("#q"));
   }
-  const ALIST_FIRST = 40, ALIST_STEP = 120;
-  const aItems = (list, from, to, k) => list.slice(from, to).map(a => `<li><span>${esc(a.name)}</span><b>${TIERS[k].pts}</b></li>`).join("");
+  const ALIST_FIRST = 50, ALIST_STEP = 150;
+  // Krillion-style answer list: tier filter chips with counts, a search box, one row per answer (rarest first) with its tier icon and points.
+  const aRow = a => `<li style="--c:${TIERS[a.tier].color}"><i class="tsym">${TIERS[a.tier].emoji}</i><span>${esc(a.name)}</span><b>+${TIERS[a.tier].pts}</b></li>`;
+  function paintList(box, more) {
+    const p = OPEN[+box.dataset.pid], k = +box.dataset.k, q = norm(box.querySelector(".asearch").value);
+    let list = p.answers.filter(a => !a.adult && (!k || a.tier === k)).sort((x, y) => y.tier - x.tier);
+    if (q) list = list.filter(a => norm(a.name).includes(q));
+    const n = more ? +box.dataset.n + ALIST_STEP : ALIST_FIRST; box.dataset.n = n;
+    box.querySelector(".alist").innerHTML = list.slice(0, n).map(aRow).join("") || `<li class="none">No answers match.</li>`;
+    const m = box.querySelector(".more"); m.style.display = list.length > n ? "" : "none"; m.textContent = `Show more (${list.length - n} left)`;
+    box.querySelector(".acount").textContent = `${Math.min(n, list.length)} of ${list.length} answers`;
+  }
   function revealOpen(p, tier, answerName, mult) {
     const t = tier ? TIERS[tier] : null;
     const shown = p.answers.filter(a => !a.adult);   // adult titles are accepted but never listed
@@ -327,7 +360,12 @@
       ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}
       ${rarer.length ? `<div class="rarer"><span>${t ? "Rarer answers you could have given:" : "Answers that would have worked:"}</span>${rarer.map(a => `<em style="--c:${TIERS[a.tier].color}">${esc(a.name)} <small>${TIERS[a.tier].pts}</small></em>`).join("")}</div>`
                      : `<div class="rarer"><span>Nothing rarer on the list. Top answer! 🎉</span></div>`}
-      <details class="all"><summary>See all ${shown.length} answers</summary>${groups.map(g => `<section class="grp" style="--c:${TIERS[g.k].color}"><h5><span class="tsym">${TIERS[g.k].emoji}</span> ${TIERS[g.k].name}<b>${TIERS[g.k].pts} pts</b><small>${g.list.length} answer${g.list.length === 1 ? "" : "s"}</small></h5><ul class="alist">${aItems(g.list, 0, ALIST_FIRST, g.k)}</ul>${g.list.length > ALIST_FIRST ? `<button type="button" class="more" data-more data-pid="${p.id}" data-k="${g.k}" data-n="${ALIST_FIRST}">Show more (${g.list.length - ALIST_FIRST} left)</button>` : ""}</section>`).join("")}</details>`;
+      <details class="all"><summary>See all ${shown.length} answers</summary><div class="abox" data-pid="${p.id}" data-k="0" data-n="${ALIST_FIRST}">
+        <div class="chips"><button type="button" class="chip on" data-chip="0">All <b>${shown.length}</b></button>${groups.map(g => `<button type="button" class="chip" style="--c:${TIERS[g.k].color}" data-chip="${g.k}"><span class="tsym">${TIERS[g.k].emoji}</span> ${TIERS[g.k].name} <b>${g.list.length}</b></button>`).join("")}</div>
+        <input class="asearch" type="search" placeholder="Search ${shown.length} answers…" autocomplete="off" aria-label="Search answers">
+        <ul class="alist">${shown.slice().sort((x, y) => y.tier - x.tier).slice(0, ALIST_FIRST).map(aRow).join("")}</ul>
+        <button type="button" class="more" data-more ${shown.length > ALIST_FIRST ? "" : 'style="display:none"'}>Show more (${shown.length - ALIST_FIRST} left)</button>
+        <div class="acount">${Math.min(ALIST_FIRST, shown.length)} of ${shown.length} answers</div></div></details>`;
   }
   const enterNext = fn => { keyHandler = e => { if (e.key === "Enter" && !["SUMMARY", "BUTTON", "A", "INPUT", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); fn(); } }; };
 
@@ -356,9 +394,8 @@
         board(dots() + `<div class="card ask"><div class="ptag">Prompt ${S.idx + 1} of ${S.order.length}${S.idx === S.double ? ` <span class="x2">✨ Double points</span>` : ""}</div><h2 class="q">${esc(p.q)}</h2>
           ${timerHTML(DAILY_SECS)}${answerForm()}<button class="pass" id="pass">Pass (0 pts)</button></div>`);
         const q = $("#q"); q.focus({ preventScroll: true });
-        $("#f").onsubmit = e => { e.preventDefault(); const r = checkOpen(p, q.value);
-          if (r.kind === "ok") return finish({ pid: p.id, answer: r.label, tier: r.item.tier, pts: TIERS[r.item.tier].pts * (S.idx === S.double ? 2 : 1) });
-          if (r.kind !== "empty") feedback(r, q.value); };
+        $("#f").onsubmit = e => { e.preventDefault(); if (viaPending(q.value)) return; const r = checkOpen(p, q.value);
+          handle(r, q.value, r => finish({ pid: p.id, answer: r.label, tier: r.item.tier, pts: TIERS[r.item.tier].pts * (S.idx === S.double ? 2 : 1) })); };
         $("#pass").onclick = () => finish({ pid: p.id, pts: 0, passed: true });
         startTimer(DAILY_SECS, S.askedAt, left => paintTimer(left, DAILY_SECS), () => finish({ pid: p.id, pts: 0, timeout: true }));
         return;
@@ -441,8 +478,8 @@
       frame(`<div class="card ask"><div class="ptag">Prompt ${count + 1}</div><h2 class="q">${esc(cur.q)}</h2>
         ${timerHTML(set.secs)}${answerForm()}<button class="pass" id="skip">Pass (lose a heart)</button></div>`);
       const q = $("#q"); q.focus({ preventScroll: true });
-      $("#f").onsubmit = e => { e.preventDefault(); const r = checkOpen(cur, q.value);
-        if (r.kind === "ok") return done(r); if (r.kind !== "empty") feedback(r, q.value); };
+      $("#f").onsubmit = e => { e.preventDefault(); if (viaPending(q.value)) return; const r = checkOpen(cur, q.value);
+        handle(r, q.value, done); };
       $("#skip").onclick = () => done(null);
       if (set.secs) startTimer(set.secs, askedAt, left => paintTimer(left, set.secs), () => done(null, true));
     }
@@ -508,9 +545,8 @@
       ${used.length ? `<div class="used">Already said: ${used.map(u => `<em>${esc(u)}</em>`).join("")}</div>` : ""}
       ${timerHTML(PARTY_SECS)}${answerForm(`${pl.name}, your answer…`)}<button class="pass" id="pass">Pass (take a strike)</button></div>`);
     const q = $("#q"); q.focus({ preventScroll: true });
-    $("#f").onsubmit = e => { e.preventDefault(); const r = checkOpen(p, q.value);
-      if (r.kind === "ok") { if (used.includes(r.item.name)) return feedback("taken", `“${r.item.name}” was already said this round!`); return partyAnswer(r.item, r.label); }
-      if (r.kind !== "empty") feedback(r, q.value); };
+    $("#f").onsubmit = e => { e.preventDefault(); if (viaPending(q.value)) return; const r = checkOpen(p, q.value);
+      handle(r, q.value, r => { if (used.includes(r.item.name)) return feedback("taken", `“${r.item.name}” was already said this round!`); return partyAnswer(r.item, r.label); }); };
     $("#pass").onclick = () => partyAnswer(null);
     startTimer(PARTY_SECS, P.askedAt, left => paintTimer(left, PARTY_SECS), () => partyAnswer(null));
   }

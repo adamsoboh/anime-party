@@ -351,3 +351,12 @@ body[data-theme=onepiece] .settings,body[data-theme=onepiece] .sstat{color:#f1de
 .x2line{font-weight:800;margin:4px 0 0}
 .progress{max-width:680px;margin:18px auto 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .srow b{white-space:nowrap}
+.abox{margin-top:10px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{background:transparent;border:2px solid var(--c,#8a97a6);color:var(--text);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px;cursor:pointer}
+.chip b{color:var(--muted);margin-left:3px}.chip.on{background:var(--c,#8a97a6);color:#10151c}.chip.on b{color:#10151c}
+.chip .tsym{width:auto;font-size:14px}
+.asearch{width:100%;margin:2px 0 8px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--text);font:inherit}
+.abox .alist{grid-template-columns:1fr}.abox .alist li{align-items:center;gap:10px;justify-content:flex-start}
+.abox .alist li span{flex:1}.abox .alist li b{margin-left:auto}.abox .alist li .tsym{font-style:normal;width:22px;flex:0 0 22px}
+.acount{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+.dym{margin-left:6px;border:0;border-radius:8px;padding:4px 12px;font-weight:800;cursor:pointer;background:#ffd54a;color:#1a1400}.dym.no{background:transparent;color:inherit;border:1px solid currentColor}

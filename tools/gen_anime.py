@@ -1,5 +1,5 @@
 """Anime bank: AniList + anime-offline-database -> titles, characters, studios -> 1,000+ prompts."""
-import re, collections
+import re, collections, random
 from build_banks import *
 from facets import emit, art
 from topic_anime import good_alias, ADULT_TAGS
@@ -60,9 +60,17 @@ SUF = {"featuring cats": ["cats", "domestic cat", "cat person"], "featuring dogs
 def studio_key(s):
     s = re.sub(r"\b(co\.?,? ?ltd\.?|inc\.?|studios?|animation|pictures|productions?|entertainment|corporation|company)\b", " ", s.lower()); return norm(s) or norm(s)
 def clean_studio(s): return re.sub(r"\s+", " ", re.sub(r"[,.]?\s*(co\.?,? ?ltd\.?|inc\.?)\s*$", "", s, flags=re.I)).strip().title()
+# Casual-friendly themes only: a prompt survives if most fans can name a few answers off the top of their head.
+KEEP_PRE = {"comedy","fantasy","action","adventure","drama","music","slice of life","romance","school","shōnen","seinen","shōjo","mecha","supernatural","historical","tragedy","psychological","mystery","military","war","crime","sports","horror","thriller","isekai","magical girl","idol","detective","samurai","ninja","vampire","superhero","martial arts","swordplay","parody","urban fantasy","dark fantasy","romantic comedy","action comedy","dark comedy","cooking","police","tournament","survival","battle royale","dystopian","post-apocalyptic","virtual reality","super power","space","baseball","basketball","soccer","tennis","volleyball","swimming","boxing","card game","magic","magic school","demon","ghost","youkai","dragon","zombie","witch","alien","time travel","reincarnation","monster","mythology","gods and deities","pirate","friendship","family"}
+KEEP_SUF = {"featuring cats","featuring angels and demons","featuring cooking and food","featuring swords","set in Tokyo","set in space","set in a game world","set during World War II","set in feudal Japan","set at a school club","with a male protagonist","with a female protagonist","with child protagonists","with a mecha pilot","with a time skip","with a tsundere","about teamwork","about rivalry","about following your dream","based on a manga","based on a light novel","based on a video game","that is an original work","that was in Weekly Shōnen Jump","that is a stand-alone movie"}
+PRE = {k: v for k, v in PRE.items() if k in KEEP_PRE}; SUF = {k: v for k, v in SUF.items() if k in KEEP_SUF}
 WORDSTOP = set("the of and to in a an no wa ga de ni wo na is for on at by with from tv ova ona movie special season part final new".split())
+import os
+GATE_ANIME = int(os.environ.get("GATE_ANIME", 150000)); GATE_CHAR = int(os.environ.get("GATE_CHAR", 4000))
+YES = {"Attack on Titan","Demon Slayer","JUJUTSU KAISEN","Death Note","My Hero Academia","Hunter x Hunter","One-Punch Man","ONE PIECE","Tokyo Ghoul","Fullmetal Alchemist","Naruto","Sword Art Online","Chainsaw Man","Mob Psycho","Re:ZERO","Bleach","Frieren","Fire Force","JoJo's Bizarre Adventure","That Time I Got Reincarnated as a Slime","Yu Yu Hakusho","Pokémon","Dragon Ball"}
 def run():
     B = Bank("anime", min_answers=30)
+    B.gate = {"anime": (5, GATE_ANIME), "char": (5, GATE_CHAR)}
     al = json.load(open(RAW + "/anilist/anime.json")); aod = json.load(open(RAW + "/aod.json"))["data"]
     studios = {norm(s["name"]): s for s in json.load(open(RAW + "/anilist/studios.json"))}
     by_id = {}
@@ -122,33 +130,15 @@ def run():
     atoms = []
     def add(fam, kind, text, st, prio=3): atoms.append((fam, kind, text, st, prio))
     TV, MOV = {"TV"}, {"MOVIE"}
-    for f, t in (("TV", "TV anime"), ("MOVIE", "anime movie"), ("OVA", "OVA"), ("ONA", "ONA (web) anime"), ("SPECIAL", "TV special or short")): add("format", "suf", f"that is {art(t)} {t}", S(lambda r, f=f: r["fmt"] == f), 1)
-    for y in range(1970, 2027): add("year", "suf", f"that first aired in {y}", S(lambda r, y=y: r["year"] == y), 3)
-    for d in range(1960, 2030, 10): add("decade", "suf", f"that first aired in the {d}s", S(lambda r, d=d: r["year"] and d <= r["year"] < d + 10), 1)
-    for y in range(1990, 2027):
-        for se in ("WINTER", "SPRING", "SUMMER", "FALL"): add("season", "suf", f"from the {se.title()} {y} season", S(lambda r, y=y, se=se: r["year"] == y and r["season"] == se), 3)
-    for se in ("WINTER", "SPRING", "SUMMER", "FALL"): add("season", "suf", f"that premiered in a {se.title()} season (any year)", S(lambda r, se=se: r["season"] == se), 2)
-    for lo, hi, t in ((1, 1, "with a single episode"), (2, 6, "with 2 to 6 episodes"), (7, 11, "with 7 to 11 episodes"), (12, 12, "with exactly 12 episodes"), (13, 13, "with exactly 13 episodes"), (24, 26, "with 24 to 26 episodes"),
-                      (27, 51, "with 27 to 51 episodes"), (52, 99, "with 52 to 99 episodes"), (100, 9999, "with 100 or more episodes"), (200, 9999, "with 200 or more episodes"), (4, 4, "with exactly 4 episodes"), (3, 3, "with exactly 3 episodes"), (2, 2, "with exactly 2 episodes")):
-        add("episodes", "suf", t, S(lambda r, lo=lo, hi=hi: lo <= r["eps"] <= hi), 3)
-    for th in (6, 6.5, 7, 7.5, 8): add("rating", "suf", f"with an average rating of {th} or higher (out of 10)", S(lambda r, th=th: r["rating"] >= th), 3)
-    for th in (4, 5, 5.5): add("rating", "suf", f"with an average rating below {th} (out of 10)", S(lambda r, th=th: 0 < r["rating"] < th), 3)
-    add("status", "suf", "that is still airing", S(lambda r: r["status"] == "ONGOING"), 3); add("status", "suf", "that hasn't aired yet", S(lambda r: r["status"] == "UPCOMING"), 3)
+    for y in range(2005, 2027): add("year", "suf", f"that first aired in {y}", S(lambda r, y=y: r["year"] == y), 3)
+    for d in range(1980, 2030, 10): add("decade", "suf", f"that first aired in the {d}s", S(lambda r, d=d: r["year"] and d <= r["year"] < d + 10), 1)
+    for th in (7, 8): add("rating", "suf", f"with an average rating of {th} or higher (out of 10)", S(lambda r, th=th: r["rating"] >= th), 3)
     # tags (curated)
     TAGSETS = {}
     for ph, tl in PRE.items(): TAGSETS[("pre", ph)] = S(lambda r, tl=tl: any(t in r["tags"] for t in tl))
     for ph, tl in SUF.items(): TAGSETS[("suf", ph)] = S(lambda r, tl=tl: any(t in r["tags"] for t in tl))
     for (kd, ph), st in TAGSETS.items():
         if len(st) >= 30: add("tag", kd, ph, st, 1 if kd == "pre" else 3)
-    # studios and producers
-    sc, pc = collections.Counter(), collections.Counter(); nm = {}
-    for r in rows:
-        for k, v in r["studios"].items(): sc[k] += 1; nm.setdefault(k, v)
-        for k, v in r["prod"].items(): pc[k] += 1; nm.setdefault("p" + k, v)
-    for k, n in sorted(sc.items(), key=lambda x: -x[1])[:110]:
-        if n >= 30 and k: add("studio", "suf", f"produced by {nm[k]}", S(lambda r, k=k: k in r["studios"]), 3)
-    for k, n in sorted(pc.items(), key=lambda x: -x[1])[:60]:
-        if n >= 30 and k and k not in sc and len(k) > 2: add("producer", "suf", f"with {nm['p' + k]} as a producer", S(lambda r, k=k: k in r["prod"]), 3)
     # title words and letters
     def tw(r): return {w for w in re.findall(r"[a-z]{3,}", norm_title(r["name"])) if w not in WORDSTOP}
     def norm_title(s): return re.sub(r"[^a-z ]", " ", s.lower())
@@ -156,12 +146,7 @@ def run():
     for w, n in sorted(wc.items(), key=lambda x: -x[1])[:150]:
         if 30 <= n and not (w in WORDSTOP): add("title", "suf", f"with “{w.title()}” in its title", S(lambda r, w=w: w in tw(r)), 3)
     for c in "abcdefghijklmnopqrstuvwxyz": add("letters", "suf", f"whose title starts with {c.upper()}", S(lambda r, c=c: norm_title(r["name"]).strip()[:1] == c), 3)
-    for n in range(1, 8): add("length", "suf", f"whose title has {n} word{'s' if n > 1 else ''}", S(lambda r, n=n: len(r["name"].split()) == n), 3)
-    add("length", "suf", "whose title has a number in it", S(lambda r: re.search(r"\d", r["name"]) is not None), 3)
-    add("length", "suf", "whose title has a colon in it", S(lambda r: ":" in r["name"]), 3)
     add("length", "suf", "whose title ends with an exclamation mark", S(lambda r: r["name"].rstrip().endswith("!")), 3)
-    add("length", "suf", "whose title is a single word", S(lambda r: len(r["name"].split()) == 1), 2)
-    add("length", "suf", "whose title has 8 or more words", S(lambda r: len(r["name"].split()) >= 8), 3)
     notes = {"tag": "Any title with this tag counts.", "format": "Series, movies and OVAs all count when the format fits."}
     fam = {"format": "anime format", "year": "anime year", "decade": "anime decade", "season": "anime season", "episodes": "anime episodes", "rating": "anime rating", "status": "anime status", "tag": "anime tag",
            "studio": "anime studio", "producer": "anime producer", "title": "anime title words", "letters": "anime title letters", "length": "anime title shape"}
@@ -172,13 +157,6 @@ def run():
     B.prompt("Name an anime", "Tens of thousands of series, movies and OVAs count. The rarer the better.", list(E.values()), "anime", g="anime:all", prio=0)
     n = emit(B, atoms, E, "anime", fmt, notes, fam, room=500, seed=5)
     print("anime title prompts", n)
-    # ---- studios as answers ----
-    ss = collections.defaultdict(lambda: {"fav": 0, "name": None, "n": 0})
-    for r in rows:
-        for k, s in r["studios"].items():
-            if k: ss[k]["n"] += 1; ss[k]["name"] = (studios.get(norm(s)) or {}).get("name") or ss[k]["name"] or s
-    items = [{"name": e["name"], "aliases": [], "score": (studios.get(norm(e["name"])) or {}).get("favourites", 0) + e["n"] / 1e4} for k, e in ss.items()]
-    B.add("Name an anime studio", "Big names and tiny one-show studios.", items, kind="studio", g="studio:all", prio=0)
     # ---- characters ----
     ch = jload(RAW + "/anilist/chars.json", {}); top = {str(m["id"]): m for m in al[:500]}
     CE = {}; cdata = {}
@@ -214,23 +192,23 @@ def run():
     def cadd(fam_, kind, text, st, prio=3): catoms.append((fam_, kind, text, st, prio))
     allc = set(CE)
     for k, g in groups.items():
-        if len(g["chars"]) >= 30:
-            B.prompt(f"Name a character from {g['title']}", f"Characters from {g['title']}. The less famous, the better.", [CE[i] for i in g["chars"]], "char", g=f"franchise:{k}"[:0] + "char franchise", c=1, prio=1)
+        if len(g["chars"]) >= 30 and g["title"] in YES:
+            B.prompt(f"Name a character from {g['title']}", f"Characters from {g['title']}. The less famous, the better.", [CE[i] for i in g["chars"]], "char", g=f"franchise:{k}"[:0] + "char franchise", c=1, prio=1, nogate=True)
             for gen, lab in (("Female", "female"), ("Male", "male")):
                 st = {i for i in g["chars"] if cdata[i]["g"] == gen}
-                B.prompt(f"Name a {lab} character from {g['title']}", f"{lab.title()} characters from {g['title']}.", [CE[i] for i in st], "char", g="char franchise gender", c=1, prio=3)
+                B.prompt(f"Name a {lab} character from {g['title']}", f"{lab.title()} characters from {g['title']}.", [CE[i] for i in st], "char", g="char franchise gender", c=1, prio=3, nogate=True)
+    # Avatar: The Last Airbender and Yu-Gi-Oh!: character lists from their wikis, ranked by incoming links
+    X = json.load(open(RAW + "/extra_chars.json"))
+    for key, title, nm in (("avatar", "Avatar: The Last Airbender", "Avatar: The Last Airbender and The Legend of Korra"), ("yugioh", "Yu-Gi-Oh!", "Yu-Gi-Oh!")):
+        lk = X[key]["links"]; ents = [B.entity("char", t, [], v * 50) for t, v in lk.items() if v >= 3]
+        B.prompt(f"Name a character from {title}", f"Characters from {nm}. The less famous, the better.", ents, "char", g="char franchise", c=1, prio=1, nogate=True)
     cadd("gender", "pre", "female", {i for i in allc if cdata[i]["g"] == "Female"}, 1); cadd("gender", "pre", "male", {i for i in allc if cdata[i]["g"] == "Male"}, 1)
     cadd("gender", "pre", "nonbinary or unspecified-gender", {i for i in allc if cdata[i]["g"] not in ("Female", "Male")}, 4)
     CL = lambda i: norm_title(cdata[i]["name"]).strip()
     for c in "abcdefghijklmnopqrstuvwxyz": cadd("cletters", "suf", f"whose name starts with {c.upper()}", {i for i in allc if CL(i)[:1] == c}, 3)
     for c in "abcdefghijklmnopqrstuvwxyz": cadd("cletters", "suf", f"whose name ends with {c.upper()}", {i for i in allc if CL(i).replace(' ', '')[-1:] == c}, 3)
-    for n_ in (1, 2, 3, 4): cadd("clength", "suf", f"whose name has {n_} word{'s' if n_ > 1 else ''}", {i for i in allc if len(cdata[i]["name"].split()) == n_}, 3)
-    for n_ in range(4, 12): cadd("clength", "suf", f"whose name has {n_} letters", {i for i in allc if len(CL(i).replace(' ', '')) == n_}, 3)
-    for n_ in (12, 14, 16): cadd("clength", "suf", f"whose name has {n_} or more letters", {i for i in allc if len(CL(i).replace(' ', '')) >= n_}, 3)
     for sub in ("ko", "ka", "ta", "ra", "ri", "mi", "ki", "sa", "na", "shi", "chi", "tsu", "ru", "ro", "yu", "ha", "ma", "da", "ya", "an", "en", "er", "el", "ar", "on", "in", "ie", "ou", "uu"):
         cadd("csub", "suf", f"with “{sub}” in their name", {i for i in allc if sub in CL(i).replace(" ", "")}, 4)
-    cadd("clength", "suf", "whose name has a J, Q, X or Z", {i for i in allc if re.search(r"[jqxz]", CL(i))}, 3)
-    cadd("clength", "suf", "with a double letter in their name", {i for i in allc if re.search(r"(.)\1", CL(i))}, 3)
     # by series attributes (union of the series' characters)
     sc_map = collections.defaultdict(set)
     for sid, m in top.items():
@@ -250,18 +228,31 @@ def run():
         if kind_ == "a": cadd("cseries", "suf", f"from {art(v)} {v} anime", ids, 3)
         elif kind_ == "x": cadd("cseries", "suf", f"from an anime {v}", ids, 3)
         elif kind_ == "d": cadd("cseries", "suf", f"from an anime that first aired in the {v}s", ids, 1)
-        elif kind_ == "y": cadd("cseries", "suf", f"from an anime that first aired in {v}", ids, 3)
-        elif kind_ == "s": cadd("cseries", "suf", f"from an anime produced by {v}", ids, 3)
         elif kind_ == "f" and v in ("TV", "MOVIE", "OVA"): cadd("cseries", "suf", f"from {'a TV anime' if v == 'TV' else 'an anime movie' if v == 'MOVIE' else 'an OVA'}", ids, 3)
     def cfmt(pre, suf):
         if pre and suf: return f"Name a {pre} anime character {suf}"
         if pre: return f"Name a {pre} anime character"
         return f"Name an anime character {suf}"
-    cfam = {"gender": "char gender", "cletters": "char name letters", "clength": "char name shape", "csub": "char name letters", "cseries": "char series"}
+    cfam = {"gender": "char gender", "cletters": "char name letters", "csub": "char name letters", "cseries": "char series"}
     n = emit(B, catoms, CE, "char", cfmt, {"cseries": "Characters from the 500 most popular series."}, cfam, room=300, seed=9, c=1)
     print("character prompts", n)
     for p in ("Name an anime food", "Name an anime trope", "Name a Japanese word anime fans know", "Name a superpower or special ability from an anime"):
         B.add_hand(p)
+    # quality over count: cap each question family so no single type floods the rotation (singles first, then random pairs)
+    CAPM = float(os.environ.get("CAPM", 1)); CAPS = {k: int(v * CAPM) for k, v in {"char name letters": 22, "anime title letters": 16, "anime title words": 30, "anime rating": 18, "anime year": 30, "anime decade": 12, "char series": 110, "anime tag": 130}.items()}; CAPS.update({ "anime title shape": 3, "char gender": 3})
+    BADW = re.compile(r"“(Drama|Zhi|Special|Edition|Kun|San|Chan|Senpai|Part|Movie)”|nonbinary or unspecified-gender anime character (from|that|with)", re.I)
+    rng = random.Random(11); keep = []; byg = collections.defaultdict(list)
+    for c in B.cands:
+        if c["g"] in ("anime tag", "char series") and re.search(r"(?:Name an? (?:male |female )?(?:anime character from )?an? )?[\w\- ōū']+ anime (featuring|set |with an? |with child|about|based on)", c["p"]) and not re.match(r"Name an? (?:male |female )?(?:anime character from )?an? anime", c["p"]) and not re.match(r"Name an anime (featuring|set |with|about|based)", c["p"]) and "from an anime" not in c["p"]:
+            B.dropped.append((c["p"], "awkward pair")); continue
+        if BADW.search(c["p"]): B.dropped.append((c["p"], "weak title word")); continue
+        byg[c["g"]].append(c)
+    for g, lst in byg.items():
+        cap = CAPS.get(g)
+        if cap and len(lst) > cap:
+            lst.sort(key=lambda c: (c["prio"], rng.random())); B.dropped.append((g, "capped " + str(len(lst) - cap))); lst = lst[:cap]
+        keep += lst
+    B.cands = sorted(keep, key=lambda c: c["seq"])
     return B
 if __name__ == "__main__":
-    B = run(); B.write(max_prompts=1500)
+    B = run(); B.write(max_prompts=None)
