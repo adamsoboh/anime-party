@@ -1,4 +1,5 @@
 """Naruto bank: wiki sets + infoboxes + page links -> 1,000+ prompts (min 30 answers)."""
+import re
 from wikigen import *
 from wikidata import Wiki
 from facets import emit, art
@@ -132,6 +133,20 @@ def run():
             nm = {t: e["name"] for t, e in ents.items()}; la = []
             letter_atoms(lambda f_, k_, tx, st, pr=3: la.append((f_, k_, tx, st, pr)), nm, "wk letters", "whose name starts with", ends=False, lens=False, extra=False)
             emit(B, la, ents, "wk:" + kind, lambda pre, suf, p_=p_: p_.replace("Name a ", "Name a ", 1) + " " + suf if False else f"{p_} {suf}", {}, {"wk letters": "naruto:" + kind}, room=0)
+    # --- requested casual prompts, straight from the infoboxes ---
+    def has(f, field, rx): return re.search(rx, f.get(field, ""), re.I) is not None
+    asc = lambda f: f.get("affiliations", "")
+    NAMED = (("Name a Naruto character who died", "Characters whose infobox says deceased.", S(lambda f: has(f, "deceased state", r"^deceased"))),
+             ("Name a Naruto character who appears in Boruto", "Anyone from the Boruto era counts.", S(lambda f: f.get("boruto") == "Yes" or f.get("boruto anime") == "Yes")),
+             ("Name a kunoichi (female ninja) in Naruto", "Female shinobi from any village.", S(lambda f: f.get("gender") == "Female" and has(f, "affiliations", r"gakure"))),
+             ("Name a Naruto character who is a Konoha ninja", "Anyone from the Hidden Leaf Village.", S(lambda f: has(f, "affiliations", r"Konohagakure"))),
+             ("Name a ninja from a village other than the Hidden Leaf", "Sand, Mist, Cloud, Stone, Rain and the rest.", S(lambda f: has(f, "affiliations", r"(Suna|Kiri|Kumo|Iwa|Ame|Oto|Taki|Kusa|Yuga|Hoshi|Uzu)gakure"))),
+             ("Name a jonin in Naruto", "Elite ninja of any village.", S(lambda f: has(f, "occupations", r"J[oō]nin|Jounin"))),
+             ("Name a Naruto character who fought in the Fourth Great Ninja War", "Members of the Allied Shinobi Forces and their enemies.", S(lambda f: has(f, "affiliations", r"Allied Shinobi|Fourth Shinobi World War") or has(f, "occupations", r"Allied Shinobi"))),
+             ("Name a Naruto character with a Kekkei Genkai", "Bloodline limits like Sharingan, Byakugan and Wood Release.", S(lambda f: has(f, "classification", r"Kekkei|bloodline") or has(f, "unique traits", r"Kekkei|Sharingan|Byakugan|Rinnegan"))),
+             ("Name a Naruto character who is part of a clan", "Uchiha, Hyuga, Nara, Akimichi and more.", S(lambda f: bool(f.get("clan")))))
+    for q_, n_, st in NAMED:
+        print("  naruto named", len(st), q_); B.prompt(q_, n_, [CH[t] for t in st if t in CH], "char", g="char casual", c=1, prio=1, nogate=True, nodup=True)
     for p_ in ("Name a Naruto villain or antagonist", "Name a rank, title, team or group in Naruto"):
         B.add_hand(p_, c=1 if "villain" in p_ else 0)
     return B

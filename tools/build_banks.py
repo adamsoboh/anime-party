@@ -51,7 +51,7 @@ class Bank:
             if norm(a) and norm(a) != k[1] and a not in e["al"]: e["al"].append(a)
         e.setdefault("force", set()).update(norm(safe(a)) for a in hand)
         return e
-    def prompt(self, q, n, ents, kind, g=None, c=0, prio=5, min_answers=None, nogate=False):
+    def prompt(self, q, n, ents, kind, g=None, c=0, prio=5, min_answers=None, nogate=False, nodup=False):
         """ents: entity dicts. g = question family. Near-duplicates of an accepted prompt are refused here."""
         if NOPROMPT.search(q): self.dropped.append((q, "not family friendly")); return False
         ents = list({id(e): e for e in ents if e}.values()); g = g or q
@@ -64,7 +64,7 @@ class Bank:
         m = 0
         for e in ents: m |= 1 << e["bit"]
         size = len(ents)
-        for o in self.cands:
+        for o in ([] if nodup else self.cands):
             if o["k"] != kind: continue
             lo, hi = (size, o["size"]) if size < o["size"] else (o["size"], size)
             lim = self.fjac if o["g"] == g else self.jac
