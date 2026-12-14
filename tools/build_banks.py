@@ -1,5 +1,5 @@
 """raw/ -> data-<topic>.js. Usage: python3 build_banks.py [topic ...]"""
-import sys, re
+import sys, re, random
 from common import *
 from aliases import HAND
 from wikidata import Wiki
@@ -83,7 +83,23 @@ class Bank:
         self.legacy.append({"p": p, "n": n, "a": "|".join(fmt_answer(it["name"], it["aliases"], tt) for it, tt in zip(items, tiers(len(items)))),
                             **({"c": 1} if (ch if c is None else c) else {}), "g": "hand:" + p})
         return True
-    def write(self, out=None):
+    def select(self, max_prompts):
+        """Keep the best max_prompts candidates: lower prio first, the last (partial) prio class filled round-robin across families."""
+        if not max_prompts or len(self.cands) <= max_prompts: return
+        rng = random.Random(3); keep = []
+        for pr in sorted({c["prio"] for c in self.cands}):
+            cls = [c for c in self.cands if c["prio"] == pr]
+            if len(keep) + len(cls) <= max_prompts: keep += cls; continue
+            fams = collections.defaultdict(list)
+            for c in cls: fams[c["g"]].append(c)
+            for l in fams.values(): rng.shuffle(l)
+            while len(keep) < max_prompts and any(fams.values()):
+                for g in sorted(fams):
+                    if fams[g] and len(keep) < max_prompts: keep.append(fams[g].pop())
+            break
+        self.dropped.append(("cap", len(self.cands) - len(keep))); self.cands = sorted(keep, key=lambda c: c["seq"])
+    def write(self, out=None, max_prompts=None):
+        self.select(max_prompts)
         # global alias hygiene: an alias that belongs to two answers of the same kind (or is another answer's name) is dropped
         owner = collections.defaultdict(set)
         for k, e in self.ents.items(): owner[(e["kind"], k[1])].add(id(e))

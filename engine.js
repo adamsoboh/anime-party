@@ -184,7 +184,7 @@
     const out = [];
     while (out.length < k) {
       // end the pass early once too few families still have prompts: the stragglers come back in the next pass
-      if (!pool.fams || [...pool.fams.values()].filter(a => a.length).length < Math.min(k, pool.fams.size)) refill(pool);
+      if (!pool.fams || [...pool.fams.values()].filter(a => a.length).length < Math.min(3, pool.fams.size)) refill(pool);
       const cands = [...pool.fams].filter(([g, a]) => a.length && !used.has(g));
       let g;
       if (cands.length) {

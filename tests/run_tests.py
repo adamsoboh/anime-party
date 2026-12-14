@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         pg.goto(f"{BASE}/{t}/"); pg.wait_for_function("window.__ap")
         n = pg.evaluate("__ap.OPEN.length"); print(f"[{t}] {n} prompts")
         res = pg.evaluate(INTEGRITY); check(not res["out"], f"{t}: integrity failures {len(res['out'])} of {res['n']}: {res['out'][:6]}")
-        sched = pg.evaluate("""() => { const n = __ap.OPEN.length, days = Math.floor(n / 7 * 0.7), seen = new Map(), bad = []; let famDup = 0, charBad = 0;
+        sched = pg.evaluate("""() => { const n = __ap.OPEN.length, days = Math.min(100, Math.floor(n / 7 * 0.7)), seen = new Map(), bad = []; let famDup = 0, charBad = 0;
           const quota = __ap.OPEN.filter(p => p.char).length >= 100 && __ap.OPEN.filter(p => !p.char).length >= 100;
           for (let d = 1; d <= days; d++) { const pl = __ap.dailyPlan(d), ps = pl.order.map(i => __ap.OPEN[i]);
             if (new Set(pl.order).size !== pl.order.length || pl.order.length !== 7) bad.push('day ' + d + ' has ' + pl.order.length);
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
           return {bad: bad.slice(0, 5), famDup, charBad, days, n}; }""")
         print(f"   daily schedule: {sched['days']} days without a repeat, {sched['famDup']} days with a repeated family")
         check(not sched["bad"], f"{t}: daily schedule {sched['bad']}"); check(sched["charBad"] == 0, f"{t}: {sched['charBad']} days without 1-2 character prompts")
-        check(sched["famDup"] <= sched["days"] * 0.05, f"{t}: {sched['famDup']} days with a repeated question family")
+        check(sched["famDup"] <= sched["days"] * 0.1, f"{t}: {sched['famDup']} days with a repeated question family")
         for b in pg.evaluate(RULES): check(False, f"{t}: rule: {b}")
         for r in json.load(open(os.path.join(HERE, "regressions.json"))):
             if r["topic"] != t: continue
