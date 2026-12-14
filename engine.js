@@ -6,12 +6,17 @@
   const G = window.GAME, D = window.DOJO;
   const ROOT = document.body.dataset.root || "../";
   const ROUND = 7, DAILY_SECS = 60, PARTY_SECS = 30, STRIKES = 3, LIVES = 3, MAX_CHAR = 2;
-  const TIERS = [null,
-    { name: "Protagonist",    pts: 10,  color: "#9ca3af", emoji: "⚪", blurb: "the answer everyone gives" },
-    { name: "Main Cast",      pts: 30,  color: "#22c55e", emoji: "🟢", blurb: "well known" },
-    { name: "Side Character", pts: 55,  color: "#3b82f6", emoji: "🔵", blurb: "a solid pick" },
-    { name: "Filler Arc",     pts: 80,  color: "#a855f7", emoji: "🟣", blurb: "a deep cut" },
-    { name: "Lost Episode",   pts: 100, color: "#facc15", emoji: "🌟", blurb: "the rarest answers" }];
+  // One colour ladder for every game (grey, blue, purple, orange, gold, in the style of Krillion's tiers); each game gets its own names and symbols.
+  const TIER_COLORS = ["#8a97a6", "#4da3ff", "#b388ff", "#ff9f45", "#ffd54a"], TIER_PTS = [10, 30, 55, 80, 100];
+  const TIER_BLURBS = ["the answer everyone gives", "well known", "a solid pick", "a deep cut", "the rarest answers"];
+  const TIER_THEMES = {
+    anime:    [["Background Extra", "☁️"], ["Side Character", "🧊"], ["Rival", "🔮"], ["Final Boss", "🔥"], ["Plot Twist", "⭐"]],
+    naruto:   [["Academy Student", "🪨"], ["Genin", "💧"], ["Chunin", "🔮"], ["Jonin", "🔥"], ["Hokage", "👑"]],
+    onepiece: [["Deckhand", "⚓"], ["Rookie Pirate", "🌊"], ["Devil Fruit User", "🍇"], ["Yonko", "🔥"], ["Pirate King", "👑"]],
+    lol:      [["Iron", "⛓️"], ["Diamond", "💎"], ["Master", "🔮"], ["Grandmaster", "🔥"], ["Challenger", "🏆"]],
+    pokemon:  [["Geodude", "🪨"], ["Squirtle", "💧"], ["Gengar", "👻"], ["Charizard", "🔥"], ["Legendary", "🌟"]]
+  };
+  const TIERS = [null, ...(TIER_THEMES[G.id] || TIER_THEMES.anime).map(([name, emoji], i) => ({ name, emoji, pts: TIER_PTS[i], color: TIER_COLORS[i], blurb: TIER_BLURBS[i] }))];
   const MODES = [["daily", "📅", "Daily Party"], ["endless", "♾️", "Endless"], ["party", "🎉", "Party Mode"]];
   const AVATARS = ["🦊", "🐸", "🍜", "⚡", "🌸", "🐉"];
   const COLLAGE = ["jujutsu-kaisen", "chainsaw-man", "death-note", "bleach", "naruto", "one-piece", "demon-slayer", "attack-on-titan",
@@ -244,6 +249,14 @@
     <div class="modal" id="mHelp"><div class="card"><button class="iconbtn x" data-close>✕</button>${helpHTML()}</div></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
     app.addEventListener("click", e => {
+      const more = e.target.closest("[data-more]");
+      if (more) {
+        const p = OPEN[+more.dataset.pid], k = +more.dataset.k, from = +more.dataset.n;
+        const list = p.answers.filter(a => !a.adult && a.tier === k), to = from + ALIST_STEP;
+        more.previousElementSibling.insertAdjacentHTML("beforeend", aItems(list, from, to, k));
+        if (to >= list.length) more.remove(); else { more.dataset.n = to; more.textContent = `Show more (${list.length - to} left)`; }
+        return;
+      }
       if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) e.target.closest(".modal").classList.remove("open");
     });
     $("#btnHelp").onclick = () => $("#mHelp").classList.add("open");
@@ -254,7 +267,7 @@
   function helpHTML() {
     return `<h3>How to play</h3>
       <p><b>📅 Daily Party:</b> ${ROUND} “Name a ___” prompts, one minute each, the same for everyone today. Any correct answer counts, but <b>rarer answers score more</b>:</p>
-      <div class="tierlist">${TIERS.slice(1).map(t => `<div><span class="tdot" style="background:${t.color}"></span><b>${t.name}</b><span>${t.pts} pts</span><small>${t.blurb}</small></div>`).join("")}</div>
+      <div class="tierlist">${TIERS.slice(1).map(t => `<div><span class="tsym" style="--c:${t.color}">${t.emoji}</span><b style="color:${t.color}">${t.name}</b><span>${t.pts} pts</span><small>${t.blurb}</small></div>`).join("")}</div>
       <p>✨ One prompt each day is worth <b>double points</b>.</p>
       <p><b>♾️ Endless:</b> nonstop prompts. Wrong guesses are free; passing or timing out costs one of your three hearts.</p>
       <p><b>🎉 Party Mode:</b> pass one device around. Take turns naming answers, with no repeats. Three strikes and you're knocked out.</p>
@@ -302,6 +315,8 @@
     fb.className = "fb " + (kind === "close" || kind === "ambig" ? "warn" : "bad");
     shake($("#q"));
   }
+  const ALIST_FIRST = 40, ALIST_STEP = 120;
+  const aItems = (list, from, to, k) => list.slice(from, to).map(a => `<li><span>${esc(a.name)}</span><b>${TIERS[k].pts}</b></li>`).join("");
   function revealOpen(p, tier, answerName, mult) {
     const t = tier ? TIERS[tier] : null;
     const shown = p.answers.filter(a => !a.adult);   // adult titles are accepted but never listed
@@ -312,7 +327,7 @@
       ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}
       ${rarer.length ? `<div class="rarer"><span>${t ? "Rarer answers you could have given:" : "Answers that would have worked:"}</span>${rarer.map(a => `<em style="--c:${TIERS[a.tier].color}">${esc(a.name)} <small>${TIERS[a.tier].pts}</small></em>`).join("")}</div>`
                      : `<div class="rarer"><span>Nothing rarer on the list. Top answer! 🎉</span></div>`}
-      <details class="all"><summary>See all ${shown.length} answers</summary>${groups.map(g => `<div class="grp"><h5 style="color:${TIERS[g.k].color}">${TIERS[g.k].emoji} ${TIERS[g.k].name} · ${TIERS[g.k].pts}</h5><p>${g.list.slice(0, 250).map(a => esc(a.name)).join(" · ")}${g.list.length > 250 ? ` · …and ${g.list.length - 250} more` : ""}</p></div>`).join("")}</details>`;
+      <details class="all"><summary>See all ${shown.length} answers</summary>${groups.map(g => `<section class="grp" style="--c:${TIERS[g.k].color}"><h5><span class="tsym">${TIERS[g.k].emoji}</span> ${TIERS[g.k].name}<b>${TIERS[g.k].pts} pts</b><small>${g.list.length} answer${g.list.length === 1 ? "" : "s"}</small></h5><ul class="alist">${aItems(g.list, 0, ALIST_FIRST, g.k)}</ul>${g.list.length > ALIST_FIRST ? `<button type="button" class="more" data-more data-pid="${p.id}" data-k="${g.k}" data-n="${ALIST_FIRST}">Show more (${g.list.length - ALIST_FIRST} left)</button>` : ""}</section>`).join("")}</details>`;
   }
   const enterNext = fn => { keyHandler = e => { if (e.key === "Enter" && !["SUMMARY", "BUTTON", "A", "INPUT", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); fn(); } }; };
 
@@ -330,7 +345,7 @@
       if (S.phase === "intro") {
         board(`<div class="card intro"><h2>Today's ${esc(G.name)} Party</h2>
           <p>${S.order.length} prompts · one minute each · the same for everyone today</p><p class="x2line">✨ Prompt ${S.double + 1} is worth <b>double points</b> today</p>
-          <div class="tierlist mini">${TIERS.slice(1).map(t => `<div><span class="tdot" style="background:${t.color}"></span><b>${t.name}</b><span>${t.pts}</span></div>`).join("")}</div>
+          <div class="tierlist mini">${TIERS.slice(1).map(t => `<div><span class="tsym" style="--c:${t.color}">${t.emoji}</span><b style="color:${t.color}">${t.name}</b><span>${t.pts}</span></div>`).join("")}</div>
           <p class="hintline">Name something that fits. The rarer it is, the more points you get.</p>
           <button class="btn big" id="start">Start today's party ▶</button><p class="yesterday">Daily #${dayNum()}</p></div>`);
         $("#start").onclick = () => { S.phase = "ask"; S.askedAt = Date.now(); save(); render(); };
