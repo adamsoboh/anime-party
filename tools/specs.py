@@ -4,6 +4,7 @@ SPECS = {
  "jutsu": ["Jutsu"], "tools": ["Tools"], "places": ["Locations","Villages","Countries"], "clans": ["Clans"],
  "creatures": ["Species"], "teams": ["Teams"], "arcs": ["Arcs"], "terms": ["Naruto Terms"], "songs": ["Songs"],
  "games": ["Video games"], "characters": ["Characters"],
+ "episodes": ["Episodes"], "chapters": ["Chapters"], "countries": ["Countries"], "villages": ["Villages"], "kekkei": ["Kekkei Genkai"], "natures": ["Chakra Natures"], "ranks": ["Ninja Ranks"], "species": ["Species"],
 },
 "onepiece": {
  "characters": ["Male Characters","Female Characters"], "female": ["Female Characters"], "deceased": ["Deceased Characters"],

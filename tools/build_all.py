@@ -2,8 +2,8 @@
 import sys
 from topics import naruto, onepiece, lol, pokemon
 from topic_anime import anime
-import gen_anime
+import gen_anime, gen_naruto
 import gen_pokemon
-B = {"anime": lambda: gen_anime.run(), "naruto": naruto, "onepiece": onepiece, "lol": lol, "pokemon": lambda: gen_pokemon.run()[0]}
+B = {"anime": lambda: gen_anime.run(), "naruto": lambda: gen_naruto.run(), "onepiece": onepiece, "lol": lol, "pokemon": lambda: gen_pokemon.run()[0]}
 CAP = {"anime": 1500, "pokemon": 1500, "naruto": 1500, "onepiece": 1500, "lol": 1500}
 for t in sys.argv[1:] or B: B[t]().write(max_prompts=CAP[t])

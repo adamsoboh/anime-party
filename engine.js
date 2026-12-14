@@ -185,29 +185,26 @@
     while (out.length < k) {
       // end the pass early once too few families still have prompts: the stragglers come back in the next pass
       if (!pool.fams || [...pool.fams.values()].filter(a => a.length).length < Math.min(3, pool.fams.size)) refill(pool);
-      const cands = [...pool.fams].filter(([g, a]) => a.length && !used.has(g));
-      let g;
-      if (cands.length) {
-        const w = cands.map(([, a]) => a.length), tot = w.reduce((x, y) => x + y, 0); let r = rng() * tot, i = 0;
-        while (i < cands.length - 1 && (r -= w[i]) > 0) i++;
-        g = cands[i][0];
-      } else {
-        const any = [...pool.fams].filter(([, a]) => a.length);
-        if (!any.length) { refill(pool); continue; }
-        g = any[Math.floor(rng() * any.length)][0];
-      }
-      out.push(pool.fams.get(g).shift()); used.add(g);
+      // one prompt per family per day; a family holding over 20% of what is left may give two, so big families still drain
+      let rem = 0; for (const a of pool.fams.values()) rem += a.length;
+      let cands = [...pool.fams].filter(([g, a]) => a.length && (used.get(g) || 0) < (a.length / rem > 0.2 ? 2 : 1));
+      if (!cands.length) cands = [...pool.fams].filter(([g, a]) => a.length);
+      if (!cands.length) { refill(pool); continue; }
+      const w = cands.map(([, a]) => a.length), tot = w.reduce((x, y) => x + y, 0); let r = rng() * tot, i = 0;
+      while (i < cands.length - 1 && (r -= w[i]) > 0) i++;
+      const g = cands[i][0];
+      out.push(pool.fams.get(g).shift()); used.set(g, (used.get(g) || 0) + 1);
     }
     return out;
   }
   function dailyPlan(dn) {
     const day = Math.max(0, (dn == null ? dayNum() : dn) - 1), sd = hash(G.id + ":v3");
     let chars = OPEN.filter(p => p.char), other = OPEN.filter(p => !p.char);
-    if (chars.length < 100 || other.length < 100) { other = OPEN.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
+    if (chars.length < 100 || other.length < 100 || chars.length / OPEN.length > 0.35) { other = OPEN.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
     const qc = chars.length ? famPool(chars, sd ^ 0xc) : null, qo = famPool(other, sd);
     let pick = [], seedDay = 0;
     for (let d = 0; d <= day; d++) {
-      const used = new Set(), r = hash(G.id + ":n:" + d), rng = mkRng(r);
+      const used = new Map(), r = hash(G.id + ":n:" + d), rng = mkRng(r);
       const nc = qc ? Math.min(MAX_CHAR, 1 + (r % 2)) : 0;
       pick = [...new Set((qc ? takeDay(qc, nc, rng, used) : []).concat(takeDay(qo, ROUND - nc, rng, used)))]; seedDay = r;
     }

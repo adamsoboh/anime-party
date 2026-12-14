@@ -41,10 +41,10 @@ with sync_playwright() as pw:
         n = pg.evaluate("__ap.OPEN.length"); print(f"[{t}] {n} prompts")
         res = pg.evaluate(INTEGRITY); check(not res["out"], f"{t}: integrity failures {len(res['out'])} of {res['n']}: {res['out'][:6]}")
         sched = pg.evaluate("""() => { const n = __ap.OPEN.length, days = Math.min(100, Math.floor(n / 7 * 0.7)), seen = new Map(), bad = []; let famDup = 0, charBad = 0;
-          const quota = __ap.OPEN.filter(p => p.char).length >= 100 && __ap.OPEN.filter(p => !p.char).length >= 100;
+          const nch = __ap.OPEN.filter(p => p.char).length, quota = nch >= 100 && n - nch >= 100 && nch / n <= 0.35;
           for (let d = 1; d <= days; d++) { const pl = __ap.dailyPlan(d), ps = pl.order.map(i => __ap.OPEN[i]);
             if (new Set(pl.order).size !== pl.order.length || pl.order.length !== 7) bad.push('day ' + d + ' has ' + pl.order.length);
-            if (new Set(ps.map(p => p.g)).size < ps.length) famDup++;
+            const fc = {}; ps.forEach(p => fc[p.g] = (fc[p.g] || 0) + 1); if (Math.max(...Object.values(fc)) > 2) famDup++;
             const nc = ps.filter(p => p.char).length; if (quota && (nc < 1 || nc > 2)) charBad++;
             for (const i of pl.order) { if (seen.has(i)) bad.push('repeat of ' + __ap.OPEN[i].q + ' on day ' + d + ' (first ' + seen.get(i) + ')'); seen.set(i, d); } }
           return {bad: bad.slice(0, 5), famDup, charBad, days, n}; }""")

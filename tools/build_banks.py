@@ -34,7 +34,7 @@ class Bank:
     """Shared answer table + prompts that list answer ids. Entities are (kind, name); within a kind they are
     ordered most common -> rarest, so a prompt's tiers come from each answer's rank inside the prompt."""
     def __init__(self, topic, min_answers=50, jaccard=0.85, fam_jaccard=0.65):
-        self.topic = topic; self.min = min_answers; self.jac = jaccard; self.fjac = fam_jaccard; self.nbit = collections.Counter(); self.seen_q = set()
+        self.topic = topic; self.min = int(os.environ.get("MIN", min_answers)); self.jac = jaccard; self.fjac = fam_jaccard; self.nbit = collections.Counter(); self.seen_q = set()
         self.ents = {}; self.cands = []; self.legacy = []; self.dropped = []; self.hand = old_prompts(topic)
     def entity(self, kind, name, aliases=(), score=0, adult=False):
         name = safe(name); k = (kind, norm(name))
