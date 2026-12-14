@@ -39,7 +39,7 @@ class Bank:
     def entity(self, kind, name, aliases=(), score=0, adult=False):
         name = safe(name); k = (kind, norm(name))
         if not k[1]: return None
-        al = list(aliases) + HAND.get(self.topic, {}).get(name, [])
+        hand = HAND.get(self.topic, {}).get(name, []); al = list(aliases) + hand
         e = self.ents.get(k)
         if e is None:
             self.ents[k] = e = {"kind": kind, "name": name, "al": [], "score": score, "adult": bool(adult), "id": None, "bit": self.nbit[kind]}; self.nbit[kind] += 1
@@ -49,9 +49,11 @@ class Bank:
         for a in al:
             a = safe(a)
             if norm(a) and norm(a) != k[1] and a not in e["al"]: e["al"].append(a)
+        e.setdefault("force", set()).update(norm(safe(a)) for a in hand)
         return e
     def prompt(self, q, n, ents, kind, g=None, c=0, prio=5, min_answers=None):
         """ents: entity dicts. g = question family. Near-duplicates of an accepted prompt are refused here."""
+        if NOPROMPT.search(q): self.dropped.append((q, "not family friendly")); return False
         ents = list({id(e): e for e in ents if e}.values()); g = g or q
         if len(ents) < (min_answers or self.min): self.dropped.append((q, len(ents))); return False
         if norm(q) in self.seen_q: return False
@@ -105,7 +107,11 @@ class Bank:
         for k, e in self.ents.items(): owner[(e["kind"], k[1])].add(id(e))
         for e in self.ents.values():
             for a in e["al"]: owner[(e["kind"], norm(a))].add(id(e))
-        for e in self.ents.values(): e["al"] = [a for a in e["al"] if len(owner[(e["kind"], norm(a))]) == 1][:8]
+        forced = {(e["kind"], f) for e in self.ents.values() for f in e.get("force", ())}   # hand-written nicknames always win
+        for e in self.ents.values():
+            e["al"] = [a for a in e["al"] if (norm(a) in e.get("force", ())) or ((e["kind"], norm(a)) not in forced and len(owner[(e["kind"], norm(a))]) == 1)][:8]
+        for e in self.ents.values():   # suggestive or dark names stay accepted but are never listed to players
+            if HIDE.search(e["name"]): e["adult"] = True
         keep = self.cands
         used = {id(e): e for c in keep for e in c["ents"]}.values()
         order = sorted(used, key=lambda e: (e["kind"], -e["score"], len(e["name"]), e["name"]))
@@ -125,6 +131,8 @@ class Bank:
         print(f"{self.topic}: {len(prompts)} prompts ({len(self.cands)} candidates), {len(order)} answers, {os.path.getsize(fp)/1e6:.2f} MB, {len(fam)} families, dropped {len(self.dropped)}")
 
 MEDIA = {"anime", "adventures", "manga", "game", "games", "tcg", "pokémon adventures", "pokémon", "masters", "movie", "film", "series", "character", "video game", "novel", "episode", "ova", "anime and manga", "manga and anime", "pocket monsters"}
+NOPROMPT = re.compile(r"suicid|self[- ]?harm|\brape|molest|incest|porn|hentai|nsfw|erotic|sexual|\bsex\b|nudity|bondage|fetish", re.I)
+HIDE = re.compile(r"\b(sex\w*|porn\w*|hentai|ecchi|erotic\w*|ero|nude|nudity|naked|rape\w*|fuck\w*|shit|shitty|shittier|bitch\w*|incest|loli\w*|shota\w*|nsfw|fetish|bdsm|orgy|genital\w*|boob\w*|booby|nipple\w*|slut\w*|whore\w*|pussy|vagina|penis|cunt|suicid\w*|molest\w*|pedo\w*|masturbat\w*|panty|panties|bikini|lingerie|futanari|harem|tits?|bangable|anal)\b", re.I)
 BAD = re.compile(r"/|^List of |disambiguation|^Category:|^Template:", re.I)
 def items_from(W, keys, flt=None, score=None, extra=None, excl=(), keep_paren=False, alias_ok=None):
     titles = []

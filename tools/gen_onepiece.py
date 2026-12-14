@@ -30,6 +30,7 @@ def char_phrase(cat):
 def run():
     W = Wiki("onepiece"); B = Bank("onepiece", min_answers=30)
     CM = json.load(open(os.path.join(RAW, "onepiece", "catmembers.json"))); TT = json.load(open(os.path.join(RAW, "onepiece", "titles.json")))
+    TT = {k: re.sub(r"\s+", " ", re.sub(r"\s*\((?:sub|dub|DVD|TV)\)\s*$", "", (v or "").split(";")[0].strip(), flags=re.I)).strip() or None for k, v in TT.items()}
     CH = wiki_entities(B, W, ["characters"], "char"); print("characters", len(CH))
     names = {t: e["name"] for t, e in CH.items()}; atoms = []
     def add(fam, kind, text, st, prio=3): atoms.append((fam, kind, text, st, prio))

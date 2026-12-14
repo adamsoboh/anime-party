@@ -73,7 +73,7 @@ def run():
         if n >= 30: sadd("skin line", "suf", f"from the {ln} line", SS(lambda s, ln=ln: s["name"] == ln), 1)
     for av in ("Available", "Legacy", "Limited", "Rare", "Removed"): sadd("skin availability", "suf", f"that is {av.lower()}" if av != "Available" else "that is currently available", SS(lambda s, av=av: s["avail"] == av), 2)
     for y in range(2010, 2027): sadd("skin year", "suf", f"released in {y}", SS(lambda s, y=y: (s.get("release") or "")[:4] == str(y)), 2)
-    for c_ in sorted({s.get("cost") for s in srow.values() if s.get("cost")}, key=lambda x: int(x) if str(x).isdigit() else 0):
+    for c_ in sorted({s.get("cost") for s in srow.values() if str(s.get("cost") or "").isdigit()}, key=lambda x: int(x) if str(x).isdigit() else 0):
         sadd("skin price", "suf", f"that costs {c_} RP", SS(lambda s, c_=c_: s.get("cost") == c_), 2)
     for tag in ("Assassin", "Fighter", "Mage", "Marksman", "Support", "Tank"): sadd("skin role", "pre", f"{tag.lower()}", SS(lambda s, tag=tag: tag.lower() in role_of.get(s["champ"], [])), 2)
     SN = {k: k for k in srow}

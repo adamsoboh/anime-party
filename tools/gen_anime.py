@@ -90,7 +90,30 @@ def run():
     for a in aod:
         if any("anilist.co" in s for s in a["sources"]): continue
         row(a["title"], [x for x in a["synonyms"] if good_alias(x, a["title"])][:1], ((a.get("score") or {}).get("arithmeticMean") or 0) / 1000, False, a, a["type"], (a.get("animeSeason") or {}).get("year"))
-    print("anime rows", len(rows))
+    # sequels, edits and spin-offs of an adult title are adult too (matched on the first words of the title)
+    norm_title = lambda n: n.lower().replace("ō", "o").replace("ū", "u").replace("ou", "o").replace("uu", "u")
+    def stem(n):
+        w = re.findall(r"[a-z0-9]+", norm_title(n)); return w[0] if w and len(w[0]) >= 8 else None
+    tot, adc = collections.Counter(), collections.Counter()
+    for r in rows:
+        st = stem(r["name"])
+        if st: tot[st] += 1; adc[st] += bool(r["adult"])
+    stems = {st for st in adc if adc[st] and adc[st] / tot[st] >= 0.6}
+    n0 = sum(r["adult"] for r in rows)
+    for r in rows:
+        if not r["adult"] and stem(r["name"]) in stems: r["adult"] = True
+    print("anime rows", len(rows), "adult", n0, "->", sum(r["adult"] for r in rows))
+    # short forms: "Demon Slayer" for "Demon Slayer: Kimetsu no Yaiba" goes to the most popular entry that starts that way
+    byp = collections.defaultdict(list)
+    for r in rows:
+        pre = re.split(r"\s*[:\-–]\s", r["name"], 1)[0].strip()
+        if pre != r["name"] and (len(pre.split()) >= 2 or len(pre) >= 9) and not r["adult"]: byp[norm(pre)].append((r, pre))
+    taken = {norm(r["name"]) for r in rows} | {norm(a_) for r in rows for a_ in r["al"]}
+    for k, lst in byp.items():
+        if k in taken: continue
+        mx = max(r["score"] for r, _ in lst)
+        r, pre = min((x for x in lst if x[0]["score"] >= mx / 3), key=lambda x: (len(x[0]["name"]), -x[0]["score"]))
+        r["al"] = list(r["al"]) + [pre]
     E = {}
     for i, r in enumerate(rows):
         e = B.entity("anime", r["name"], r["al"], r["score"] + (i * 0), r["adult"])

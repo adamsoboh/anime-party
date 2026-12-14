@@ -89,7 +89,8 @@ def run():
     db = load(); W = Wiki("pokemon"); B = Bank("pokemon", min_answers=30)
     sc = W.scorer(W.sets["pokemon"]); wk = {}
     for t in W.sets["pokemon"]: wk.setdefault(norm(strip_paren(t).replace("♀", "f").replace("♂", "m")), t)
-    miss = 0; E = {}
+    miss = 0; E = {}; zero = []
+    SLN = {norm(k): v for k, v in SL.items()}
     for i, s in db.items():
         k = norm(s["name"].replace("(female)", "f").replace("(male)", "m")); t = wk.get(k)
         if not t: miss += 1
@@ -98,9 +99,10 @@ def run():
         if i == "32": al = ["Nidoran M", "Nidoran♂", "Nidoran Male"]
         sc_ = (sc(t, 0) if t else 0) or 0
         nm0 = {"29": "Nidoran♀", "32": "Nidoran♂"}.get(i, s["name"])
-        slk = SL.get(nm0) or SL.get(s["name"]) or 0
+        slk = SL.get(nm0) or SL.get(s["name"]) or SLN.get(norm(s["name"])) or 0
+        if not slk: zero.append(s["name"])
         E[i] = B.entity("pokemon", s["name"], al + (W.aliases(t) if t else []), slk * 1e5 + sc_ / 100 - int(i) * 1e-9)
-    print("species", len(db), "without wiki score", miss)
+    print("species", len(db), "without wiki score", miss, "| without sitelinks", len(zero), zero[:12])
     ALL = set(db)
     def S(f): return {i for i, s in db.items() if f(s)}
     atoms = []   # (family, kind 'pre'|'suf', text, set, prio)

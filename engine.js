@@ -126,6 +126,17 @@
       if (d <= allow && d / Math.max(len, 1) <= 0.34 && (d <= 1 || n[0] === e.k[0])) { const b = best.get(e.it); if (!b || d < b.d) best.set(e.it, { d, alias: e.alias }); }
       else if (d <= 3 && n.length >= 4) near = true;
     }
+    // character prompts: a single typed word also matches any one word of a name ("Eren" finds Eren Yeager); the more popular answer wins ties
+    if (p.char && n.length >= 3 && !/\s/.test(raw.trim())) {
+      const ns = stem(n);
+      for (const [w, list] of X.tok) {
+        if (w[0] !== ns[0]) continue;
+        const len = Math.min(ns.length, w.length), allow = allowFor(len), cap = Math.max(allow, 3);
+        if (Math.abs(ns.length - w.length) > cap) continue;
+        const d = dist(ns, w, cap);
+        if (d <= allow && d / Math.max(len, 1) <= 0.34) for (const it of list.slice(0, 60)) { const b = best.get(it); if (!b || d < b.d) best.set(it, { d, alias: null }); }
+      }
+    }
     if (best.size) {
       const hits = [...best].map(([it, v]) => ({ it, ...v })).sort((x, y) => x.d - y.d || x.it.tier - y.it.tier);
       return { kind: "ok", item: hits[0].it, label: label(hits[0].it, hits[0].alias) };
