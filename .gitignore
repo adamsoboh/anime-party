@@ -1,0 +1,14 @@
+# bulky or regenerable fetch output (rebuild with tools/fetch_wiki.py, tools/anilist.py)
+raw/_cache/
+raw/aod.json
+raw/cat-*.json
+raw/categories-*.json
+raw/log-*.txt
+raw/loop-*.txt
+raw/api-*.txt
+raw/text-*.txt
+raw/anilist/????????????????????????????????.json
+public/
+__pycache__/
+*.pyc
+raw/deep-*.txt

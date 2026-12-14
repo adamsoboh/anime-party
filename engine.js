@@ -33,12 +33,18 @@
   const GENERIC = new Set(["team", "professor", "sailor", "hidden", "village", "pirates", "ball", "drake", "dragon", "studio", "king", "great",
     "fruit", "island", "kingdom", "club", "sage", "town", "city", "berry", "stone", "type", "style", "release", "breathing", "anime", "movie"]);
   function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  const OPEN = (window.OPEN || []).map((o, i) => {
+  // Words that are too common in one topic to identify an answer by themselves (used by the key-word match).
+  const STOP = new Set(["ninja", "jutsu", "style", "technique", "fruit", "pokemon", "anime", "series", "movie", "champion", "league", "legends", "user", "clan", "village",
+    "release", "attack", "skill", "item", "stone", "city", "town", "island", "pirate", "pirates", "world", "this", "that", "with", "from", "name"]);
+  const stem = t => t.length > 4 && t.endsWith("s") && !t.endsWith("ss") ? t.slice(0, -1) : t;
+  const words = s => String(s).split(/[^A-Za-z0-9À-ɏ]+/).map(w => stem(norm(w))).filter(Boolean);
+  // Builds a prompt's lookup tables the first time it is needed (a topic can hold 100+ prompts and 30,000+ answers).
+  function build(o) {
     const answers = o.a.split("|").map(part => {
-      const cut = part.lastIndexOf(":"), names = part.slice(0, cut).split("/").map(s => s.trim()).filter(Boolean);
+      const cut = part.lastIndexOf(":"), ts = part.slice(cut + 1), names = part.slice(0, cut).split("/").map(s => s.trim()).filter(Boolean);
       const keys = new Map();
       names.forEach((n, j) => { const k = norm(n); if (k && !keys.has(k)) keys.set(k, j ? show(n) : null); });
-      return { name: show(names[0]), tier: +part.slice(cut + 1), keys };
+      return { name: show(names[0]), tier: parseInt(ts, 10), adult: ts.includes("!"), keys };
     });
     // Unique first or last names work on their own ("Kakashi" for Kakashi Hatake).
     const count = {}, cands = answers.map(a => {
@@ -48,8 +54,26 @@
     });
     const all = new Set(answers.flatMap(a => [...a.keys.keys()]));
     answers.forEach((a, j) => cands[j].forEach(t => { if (count[t] === 1 && !all.has(t)) a.keys.set(t, null); }));
-    answers.forEach(a => a.lkeys = [...a.keys].map(([k, alias]) => ({ k, l: loose(k), alias })));
-    return { id: i, q: o.p, note: o.n || "", char: !!o.c, answers };
+    const exact = new Map(), buckets = new Map(), tok = new Map();
+    answers.forEach(a => {
+      for (const [k, alias] of a.keys) {
+        const e = exact.get(k); if (e) { if (!e.includes(a)) e.push(a); } else exact.set(k, [a]);
+        const ent = { k, l: loose(k), alias, it: a };
+        for (const c of new Set([k[0], k[1]])) { if (!c) continue; if (!buckets.has(c)) buckets.set(c, []); buckets.get(c).push(ent); }
+      }
+      const seen = new Set();
+      for (const nm of [a.name, ...[...a.keys.values()].filter(Boolean)]) for (const w of words(nm)) {
+        if (w.length < 3 || seen.has(w)) continue; seen.add(w);
+        if (!tok.has(w)) tok.set(w, []); tok.get(w).push(a);
+      }
+    });
+    return { answers, exact, buckets, tok };
+  }
+  const OPEN = (window.OPEN || []).map((o, i) => {
+    const p = { id: i, q: o.p, note: o.n || "", char: !!o.c, _o: o, _b: null };
+    Object.defineProperty(p, "idx", { get() { return p._b || (p._b = build(o)); } });
+    Object.defineProperty(p, "answers", { get() { return p.idx.answers; } });
+    return p;
   });
   // Damerau–Levenshtein (optimal string alignment), so swapped letters count as one typo.
   function dist(a, b, cap) {
@@ -70,39 +94,50 @@
   }
   const allowFor = len => len < 4 ? 0 : len <= 5 ? 1 : len <= 8 ? 2 : len <= 12 ? 3 : 4;
   const label = (it, alias) => alias && norm(alias) !== norm(it.name) ? `${it.name} (${alias})` : it.name;
+  const MAX_DID_YOU_MEAN = 6;
   // Returns {kind:"ok", item, label} | {kind:"ambig", options} | {kind:"close"} | {kind:"no"} | {kind:"empty"}
-  function match(items, raw) {
+  function match(p, raw) {
     const n = norm(raw);
     if (!n) return { kind: "empty" };
-    const exact = items.filter(it => it.keys.has(n));
-    if (exact.length === 1) return { kind: "ok", item: exact[0], label: label(exact[0], exact[0].keys.get(n)) };
-    if (exact.length > 1) return { kind: "ambig", options: exact.slice(0, 3).map(it => it.name) };
-    const ln = loose(n), hits = [];
+    const X = p.idx, exact = X.exact.get(n);
+    if (exact && exact.length === 1) return { kind: "ok", item: exact[0], label: label(exact[0], exact[0].keys.get(n)) };
+    if (exact && exact.length > 1) return { kind: "ambig", options: exact.slice(0, 3).map(it => it.name) };
+    // 1. typos: closest spelling wins; on a tie, the more common answer
+    const ln = loose(n), best = new Map();
     let near = false;
-    for (const it of items) {
-      let best = null;
-      for (const e of it.lkeys) {
-        const len = Math.min(n.length, e.k.length), allow = allowFor(len), cap = Math.max(allow, 3);
-        const d = e.l === ln ? 0 : Math.min(dist(n, e.k, cap), dist(ln, e.l, cap));
-        if (d <= allow && d / Math.max(len, 1) <= 0.34 && (d <= 1 || n[0] === e.k[0]) && (!best || d < best.d)) best = { d, alias: e.alias };
-        else if (d <= 3 && n.length >= 4) near = true;
-      }
-      if (best) hits.push({ it, ...best });
+    const pool = new Set([...(X.buckets.get(n[0]) || []), ...(n.length >= 5 ? X.buckets.get(n[1]) || [] : [])]);
+    for (const e of pool) {
+      const len = Math.min(n.length, e.k.length), allow = allowFor(len), cap = Math.max(allow, 3);
+      if (Math.abs(n.length - e.k.length) > cap) continue;
+      const d = e.l === ln ? 0 : Math.min(dist(n, e.k, cap), dist(ln, e.l, cap));
+      if (d <= allow && d / Math.max(len, 1) <= 0.34 && (d <= 1 || n[0] === e.k[0])) { const b = best.get(e.it); if (!b || d < b.d) best.set(e.it, { d, alias: e.alias }); }
+      else if (d <= 3 && n.length >= 4) near = true;
     }
-    if (hits.length) {
-      // Closest spelling wins; on a tie, take the more common answer.
-      hits.sort((x, y) => x.d - y.d || x.it.tier - y.it.tier);
+    if (best.size) {
+      const hits = [...best].map(([it, v]) => ({ it, ...v })).sort((x, y) => x.d - y.d || x.it.tier - y.it.tier);
       return { kind: "ok", item: hits[0].it, label: label(hits[0].it, hits[0].alias) };
+    }
+    // 2. key words: "claws" finds the one answer with "claws" in its name; if it fits several, ask which one
+    const typed = [...new Set(words(raw).filter(w => w.length >= 4 && !STOP.has(w) && !GENERIC.has(w)))];
+    if (typed.length) {
+      let set = null;
+      for (const w of typed) {
+        const l = X.tok.get(w) || [];
+        set = set ? set.filter(a => l.includes(a)) : l.slice();
+        if (!set.length) break;
+      }
+      if (set && set.length === 1) return { kind: "ok", item: set[0], label: `${set[0].name} (${raw.trim()})` };
+      if (set && set.length > 1 && set.length <= MAX_DID_YOU_MEAN) { set.sort((x, y) => x.tier - y.tier); return { kind: "ambig", options: set.slice(0, 4).map(it => it.name) }; }
     }
     return near ? { kind: "close" } : { kind: "no" };
   }
-  const checkOpen = (p, raw) => match(p.answers, raw);
+  const checkOpen = (p, raw) => match(p, raw);
 
   /* ---------- days (reset at midnight US Eastern time) ---------- */
   const DAY_MS = 864e5;
   const dayKey = (off = 0) => window.AP_DAY(off);
   const dayNum = () => Math.round((Date.parse(dayKey() + "T00:00:00Z") - Date.UTC(2026, 0, 1)) / DAY_MS) + 1;
-  const DKEY = () => K("dp:" + dayKey());          // today's Daily Party save
+  const DKEY = () => K("dp3:" + dayKey());          // today's Daily Party save
   function shuffle(arr, seed) {
     const a = arr.slice(); let s = (seed >>> 0) || 1;
     const r = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
@@ -111,7 +146,7 @@
   }
   // Same 7 prompts for everyone: 1–2 character-name prompts, the rest about techniques, items, places and fun stuff.
   function dailyPlan() {
-    const seed = hash(G.id + ":v2:" + dayKey());
+    const seed = hash(G.id + ":v3:" + dayKey());
     const chars = shuffle(OPEN.filter(p => p.char).map(p => p.id), seed), other = shuffle(OPEN.filter(p => !p.char).map(p => p.id), seed ^ 0x9e3779b9);
     let nc = Math.min(chars.length, MAX_CHAR, 1 + (seed % 2));
     if (other.length < ROUND - nc) nc = Math.min(chars.length, ROUND - other.length);
@@ -137,7 +172,7 @@
       <section id="board"></section>
       <div class="others"><h4>More on ${D.name}</h4><div class="minis">${D.games.filter(g => g.id !== G.id).map(g => `<a class="mini" href="${ROOT}${g.path}">${g.icon} ${g.name}</a>`).join("")}</div></div>
     </main>
-    <footer>${D.name} is a free, unofficial fan project. ${esc(G.topic)} and all related names belong to their respective owners.<br>Rarity tiers are curated by hand, not live player data. Your scores are saved in this browser.</footer>
+    <footer>${D.name} is a free, unofficial fan project. ${esc(G.topic)} and all related names belong to their respective owners.<br>Rarity comes from wiki and database popularity, not live player data. Your scores are saved in this browser.</footer>
     <div class="modal" id="mHelp"><div class="card"><button class="iconbtn x" data-close>✕</button>${helpHTML()}</div></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
     app.addEventListener("click", e => {
@@ -194,21 +229,22 @@
   function feedback(r, raw) {
     const fb = $("#fb"), kind = typeof r === "string" ? r : r.kind;
     fb.innerHTML = kind === "close" ? "So close! Check your spelling." : kind === "taken" ? esc(raw)
-      : kind === "ambig" ? `Which one? ${r.options.map(o => `<b>${esc(o)}</b>`).join(" or ")}. Be a little more specific.`
+      : kind === "ambig" ? `Did you mean ${r.options.map(o => `<b>${esc(o)}</b>`).join(", ").replace(/, ([^,]*)$/, " or $1")}? Type the full name.`
       : `“${esc(raw.trim())}” isn't on the list. Try another!`;
     fb.className = "fb " + (kind === "close" || kind === "ambig" ? "warn" : "bad");
     shake($("#q"));
   }
   function revealOpen(p, tier, answerName, mult) {
     const t = tier ? TIERS[tier] : null;
-    const rarer = p.answers.filter(a => a.tier > (tier || 0)).sort((a, b) => b.tier - a.tier).slice(0, 4);
-    const groups = [5, 4, 3, 2, 1].map(k => ({ k, list: p.answers.filter(a => a.tier === k) })).filter(g => g.list.length);
+    const shown = p.answers.filter(a => !a.adult);   // adult titles are accepted but never listed
+    const rarer = shown.filter(a => a.tier > (tier || 0)).sort((a, b) => b.tier - a.tier).slice(0, 4);
+    const groups = [5, 4, 3, 2, 1].map(k => ({ k, list: shown.filter(a => a.tier === k) })).filter(g => g.list.length);
     return `${t ? `<div class="tierbadge" style="--tc:${t.color}">${t.emoji} ${t.name}</div><div class="got">“${esc(answerName)}” <b style="color:${t.color}">+${t.pts * (mult || 1)}</b>${mult > 1 ? ` <span class="x2">✨ 2×</span>` : ""}</div>`
                 : `<div class="tierbadge miss">${esc(answerName)}</div>`}
       ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}
       ${rarer.length ? `<div class="rarer"><span>${t ? "Rarer answers you could have given:" : "Answers that would have worked:"}</span>${rarer.map(a => `<em style="--c:${TIERS[a.tier].color}">${esc(a.name)} <small>${TIERS[a.tier].pts}</small></em>`).join("")}</div>`
                      : `<div class="rarer"><span>Nothing rarer on the list. Top answer! 🎉</span></div>`}
-      <details class="all"><summary>See all ${p.answers.length} answers</summary>${groups.map(g => `<div class="grp"><h5 style="color:${TIERS[g.k].color}">${TIERS[g.k].emoji} ${TIERS[g.k].name} · ${TIERS[g.k].pts}</h5><p>${g.list.map(a => esc(a.name)).join(" · ")}</p></div>`).join("")}</details>`;
+      <details class="all"><summary>See all ${shown.length} answers</summary>${groups.map(g => `<div class="grp"><h5 style="color:${TIERS[g.k].color}">${TIERS[g.k].emoji} ${TIERS[g.k].name} · ${TIERS[g.k].pts}</h5><p>${g.list.slice(0, 250).map(a => esc(a.name)).join(" · ")}${g.list.length > 250 ? ` · …and ${g.list.length - 250} more` : ""}</p></div>`).join("")}</details>`;
   }
   const enterNext = fn => { keyHandler = e => { if (e.key === "Enter" && !["SUMMARY", "BUTTON", "A", "INPUT", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); fn(); } }; };
 

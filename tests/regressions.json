@@ -1,0 +1,10 @@
+[
+ {"topic":"naruto","prompt":"ninja tool","typed":"claws","accept":["ok","ambig"]},
+ {"topic":"naruto","prompt":"ninja tool","typed":"brass knuckles","accept":["ok"]},
+ {"topic":"naruto","prompt":"ninja tool","typed":"spikes","accept":["ok","ambig"]},
+ {"topic":"lol","prompt":"item (current or past)","typed":"Sword of the Occult","accept":["ok"]},
+ {"topic":"anime","prompt":"Dragon Ball","typed":"ox king","accept":["ok"]},
+ {"topic":"naruto","prompt":"Naruto or Boruto character","typed":"sauske","accept":["ok"]},
+ {"topic":"pokemon","prompt":"=Name a Pokémon","typed":"pickachu","accept":["ok"]},
+ {"topic":"anime","prompt":"Dragon Ball","typed":"freiza","accept":["ok"]}
+]
