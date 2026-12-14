@@ -3,7 +3,6 @@ import sys, re
 from common import *
 from aliases import HAND
 from wikidata import Wiki
-MIN = 50
 OLD = {}   # existing hand-written prompts, read from the committed data files (HEAD copy kept in raw/old/)
 def old_prompts(topic):
     s = open(os.path.join(RAW, "old", f"data-{topic}.js")).read()
@@ -15,31 +14,62 @@ def header(topic):
     s = open(os.path.join(RAW, "old", f"data-{topic}.js")).read()
     return s[:s.index("window.OPEN")]
 
+def rnd(x): return int(x + 0.5)
+def tiers(n):
+    """Mirror of the engine's tierOf(): top 5% -> 1, next 15% -> 2, next 40% -> 3, rest -> 4, 3 rarest -> 5."""
+    n1 = max(1, rnd(n * .05)); n2 = rnd(n * .15); n3 = rnd(n * .40)
+    return [5 if i >= n - 3 else 1 if i < n1 else 2 if i < n1 + n2 else 3 if i < n1 + n2 + n3 else 4 for i in range(n)]
+def pack(ids):
+    out, prev = [], 0
+    for i in ids: out.append(base36(i - prev)); prev = i
+    return ",".join(out)
+def base36(n):
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"
+    if n == 0: return "0"
+    s = ""
+    while n: n, r = divmod(n, 36); s = d[r] + s
+    return s
+
 class Bank:
-    def __init__(self, topic): self.topic = topic; self.prompts = []; self.dropped = []; self.hand = old_prompts(topic)
-    def add(self, p, n, items, c=0):
-        """items: list of dicts {name, aliases, score, adult}"""
-        best = {}
-        for it in items: it["aliases"] = list(it["aliases"]) + HAND.get(self.topic, {}).get(it["name"], [])
-        for it in items:
-            k = norm(it["name"])
-            if not k: continue
-            if k not in best or it["score"] > best[k]["score"]:
-                if k in best: it["aliases"] = list(dict.fromkeys(it["aliases"] + best[k]["aliases"]))
-                best[k] = it
-            else: best[k]["aliases"] = list(dict.fromkeys(best[k]["aliases"] + it["aliases"]))
-        items = list(best.values())
-        if len(items) < MIN: self.dropped.append((p, len(items))); return False
-        # an alias that points at two answers of this prompt is dropped (the engine asks "did you mean")
-        owner = collections.Counter()
-        for it in items:
-            for a in set(map(norm, it["aliases"])): owner[a] += 1
-        names = {norm(it["name"]) for it in items}
-        for it in items: it["aliases"] = [a for a in it["aliases"] if owner[norm(a)] == 1 and norm(a) not in names]
-        items.sort(key=lambda it: (-it["score"], len(it["name"]), it["name"]))
-        t = tiers(len(items))
-        a = "|".join(fmt_answer(it["name"], it["aliases"], tt, it.get("adult")) for it, tt in zip(items, t))
-        self.prompts.append({"p": p, "n": n, "a": a, **({"c": 1} if c else {})}); return True
+    """Shared answer table + prompts that list answer ids. Entities are (kind, name); within a kind they are
+    ordered most common -> rarest, so a prompt's tiers come from each answer's rank inside the prompt."""
+    def __init__(self, topic, min_answers=50, jaccard=0.85, fam_jaccard=0.65):
+        self.topic = topic; self.min = min_answers; self.jac = jaccard; self.fjac = fam_jaccard; self.nbit = collections.Counter(); self.seen_q = set()
+        self.ents = {}; self.cands = []; self.legacy = []; self.dropped = []; self.hand = old_prompts(topic)
+    def entity(self, kind, name, aliases=(), score=0, adult=False):
+        name = safe(name); k = (kind, norm(name))
+        if not k[1]: return None
+        al = list(aliases) + HAND.get(self.topic, {}).get(name, [])
+        e = self.ents.get(k)
+        if e is None:
+            self.ents[k] = e = {"kind": kind, "name": name, "al": [], "score": score, "adult": bool(adult), "id": None, "bit": self.nbit[kind]}; self.nbit[kind] += 1
+        else:
+            if score > e["score"]: e["score"] = score
+            e["adult"] = e["adult"] or bool(adult)
+        for a in al:
+            a = safe(a)
+            if norm(a) and norm(a) != k[1] and a not in e["al"]: e["al"].append(a)
+        return e
+    def prompt(self, q, n, ents, kind, g=None, c=0, prio=5, min_answers=None):
+        """ents: entity dicts. g = question family. Near-duplicates of an accepted prompt are refused here."""
+        ents = list({id(e): e for e in ents if e}.values()); g = g or q
+        if len(ents) < (min_answers or self.min): self.dropped.append((q, len(ents))); return False
+        if norm(q) in self.seen_q: return False
+        m = 0
+        for e in ents: m |= 1 << e["bit"]
+        size = len(ents)
+        for o in self.cands:
+            if o["k"] != kind: continue
+            lo, hi = (size, o["size"]) if size < o["size"] else (o["size"], size)
+            lim = self.fjac if o["g"] == g else self.jac
+            if lo / hi < lim: continue
+            if (m & o["mask"]).bit_count() / (m | o["mask"]).bit_count() >= lim: self.dropped.append((q, "near-duplicate")); return False
+        self.seen_q.add(norm(q))
+        self.cands.append({"p": q, "n": n, "k": kind, "ents": ents, "g": g, "c": 1 if c else 0, "prio": prio, "seq": len(self.cands), "mask": m, "size": size}); return True
+    def add(self, p, n, items, c=0, kind=None, g=None, prio=5):
+        kind = kind or ("char" if c else p)
+        ents = [self.entity(kind, it["name"], it["aliases"], it["score"], it.get("adult")) for it in items]
+        return self.prompt(p, n, ents, kind, g=g, c=c, prio=prio)
     def add_hand(self, p, c=None):
         if p not in self.hand: print("  !! missing hand prompt", p); return
         n, a, ch = self.hand[p]
@@ -47,12 +77,36 @@ class Bank:
         for i, part in enumerate(parts):
             cut = part.rindex(":"); nm = part[:cut].split("/"); tier = int(part[cut+1:])
             items.append({"name": nm[0], "aliases": nm[1:], "score": -(tier * 100000 + i)})
-        self.add(p, n, items, c=ch if c is None else c)
-    def write(self):
-        fp = os.path.join(ROOT, f"data-{self.topic}.js")
+        items = list({norm(it["name"]): it for it in items}.values())
+        if len(items) < self.min: self.dropped.append((p, len(items))); return False
+        items.sort(key=lambda it: -it["score"])
+        self.legacy.append({"p": p, "n": n, "a": "|".join(fmt_answer(it["name"], it["aliases"], tt) for it, tt in zip(items, tiers(len(items)))),
+                            **({"c": 1} if (ch if c is None else c) else {}), "g": "hand:" + p})
+        return True
+    def write(self, out=None):
+        # global alias hygiene: an alias that belongs to two answers of the same kind (or is another answer's name) is dropped
+        owner = collections.defaultdict(set)
+        for k, e in self.ents.items(): owner[(e["kind"], k[1])].add(id(e))
+        for e in self.ents.values():
+            for a in e["al"]: owner[(e["kind"], norm(a))].add(id(e))
+        for e in self.ents.values(): e["al"] = [a for a in e["al"] if len(owner[(e["kind"], norm(a))]) == 1][:8]
+        keep = self.cands
+        used = {id(e): e for c in keep for e in c["ents"]}.values()
+        order = sorted(used, key=lambda e: (e["kind"], -e["score"], len(e["name"]), e["name"]))
+        for i, e in enumerate(order): e["id"] = i
+        prompts = []
+        for c in sorted(keep, key=lambda c: c["seq"]):
+            ids = sorted(e["id"] for e in c["ents"])
+            prompts.append({"p": c["p"], "n": c["n"], "e": pack(ids), "g": c["g"], **({"c": 1} if c["c"] else {})})
+        prompts += self.legacy
+        fp = out or os.path.join(ROOT, f"data-{self.topic}.js")
+        ent = ["/".join([e["name"]] + e["al"]) for e in order]
         with open(fp, "w") as f:
-            f.write(header(self.topic) + "window.OPEN = [\n" + ",\n".join(json.dumps(p, ensure_ascii=False) for p in self.prompts) + "\n];\n")
-        print(f"{self.topic}: {len(self.prompts)} prompts, {os.path.getsize(fp)/1e6:.2f} MB, dropped {self.dropped}")
+            f.write(header(self.topic) + "window.ENT = " + json.dumps(ent, ensure_ascii=False, separators=(",", ":")) + ";\n")
+            f.write("window.ADULT = " + json.dumps(pack([e["id"] for e in order if e["adult"]])) + ";\n")
+            f.write("window.OPEN = [\n" + ",\n".join(json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in prompts) + "\n];\n")
+        fam = collections.Counter(p["g"].split(":")[0] for p in prompts)
+        print(f"{self.topic}: {len(prompts)} prompts ({len(self.cands)} candidates), {len(order)} answers, {os.path.getsize(fp)/1e6:.2f} MB, {len(fam)} families, dropped {len(self.dropped)}")
 
 MEDIA = {"anime", "adventures", "manga", "game", "games", "tcg", "pokémon adventures", "pokémon", "masters", "movie", "film", "series", "character", "video game", "novel", "episode", "ova", "anime and manga", "manga and anime", "pocket monsters"}
 BAD = re.compile(r"/|^List of |disambiguation|^Category:|^Template:", re.I)

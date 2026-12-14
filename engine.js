@@ -39,12 +39,25 @@
   const stem = t => t.length > 4 && t.endsWith("s") && !t.endsWith("ss") ? t.slice(0, -1) : t;
   const words = s => String(s).split(/[^A-Za-z0-9À-ɏ]+/).map(w => stem(norm(w))).filter(Boolean);
   // Builds a prompt's lookup tables the first time it is needed (a topic can hold 100+ prompts and 30,000+ answers).
+  const ENT = window.ENT || [];
+  const unpack = str => { const out = []; if (!str) return out; let v = 0; for (const t of str.split(",")) { v += parseInt(t, 36); out.push(v); } return out; };
+  const ADULT = new Set(unpack(window.ADULT || ""));
+  // Tiers from rank inside the prompt (answers are stored most common first): top 5% / next 15% / next 40% / rest, and the 3 rarest are tier 5.
+  const rd = x => Math.floor(x + .5);
+  function tierOf(r, n) { const n1 = Math.max(1, rd(n * .05)), n2 = rd(n * .15), n3 = rd(n * .40); return r >= n - 3 ? 5 : r < n1 ? 1 : r < n1 + n2 ? 2 : r < n1 + n2 + n3 ? 3 : 4; }
+  function parts(o) {
+    if (o.e != null) { const ids = unpack(o.e), n = ids.length; return ids.map((id, r) => ({ names: ENT[id].split("/").map(s => s.trim()).filter(Boolean), tier: tierOf(r, n), adult: ADULT.has(id) })); }
+    return o.a.split("|").map(part => {
+      const cut = part.lastIndexOf(":"), ts = part.slice(cut + 1);
+      return { names: part.slice(0, cut).split("/").map(s => s.trim()).filter(Boolean), tier: parseInt(ts, 10), adult: ts.includes("!") };
+    });
+  }
+  // Builds a prompt's lookup tables the first time it is needed (a topic can hold 1,000 prompts and 30,000+ answers).
   function build(o) {
-    const answers = o.a.split("|").map(part => {
-      const cut = part.lastIndexOf(":"), ts = part.slice(cut + 1), names = part.slice(0, cut).split("/").map(s => s.trim()).filter(Boolean);
+    const answers = parts(o).map(({ names, tier, adult }) => {
       const keys = new Map();
       names.forEach((n, j) => { const k = norm(n); if (k && !keys.has(k)) keys.set(k, j ? show(n) : null); });
-      return { name: show(names[0]), tier: parseInt(ts, 10), adult: ts.includes("!"), keys };
+      return { name: show(names[0]), tier, adult, keys };
     });
     // Unique first or last names work on their own ("Kakashi" for Kakashi Hatake).
     const count = {}, cands = answers.map(a => {
@@ -70,7 +83,7 @@
     return { answers, exact, buckets, tok };
   }
   const OPEN = (window.OPEN || []).map((o, i) => {
-    const p = { id: i, q: o.p, note: o.n || "", char: !!o.c, _o: o, _b: null };
+    const p = { id: i, q: o.p, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };
     Object.defineProperty(p, "idx", { get() { return p._b || (p._b = build(o)); } });
     Object.defineProperty(p, "answers", { get() { return p.idx.answers; } });
     return p;
@@ -144,15 +157,62 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
-  // Same 7 prompts for everyone: 1–2 character-name prompts, the rest about techniques, items, places and fun stuff.
-  function dailyPlan() {
-    const seed = hash(G.id + ":v3:" + dayKey());
-    const chars = shuffle(OPEN.filter(p => p.char).map(p => p.id), seed), other = shuffle(OPEN.filter(p => !p.char).map(p => p.id), seed ^ 0x9e3779b9);
-    let nc = Math.min(chars.length, MAX_CHAR, 1 + (seed % 2));
-    if (other.length < ROUND - nc) nc = Math.min(chars.length, ROUND - other.length);
-    const pick = chars.slice(0, nc).concat(other.slice(0, ROUND - nc));
-    const order = shuffle(pick, seed ^ 0x5bd1e995);
-    return { order, double: (seed >>> 8) % order.length };
+  // Prompts are grouped into question families ("Pokémon that learn a move", "anime of a year"...). Rotation takes one
+  // prompt per family before any family repeats, so a big family can't swamp the rotation.
+  const byHash = arr => arr.slice().sort((x, y) => hash(x.q) - hash(y.q) || (x.q < y.q ? -1 : 1));   // stable whatever the build order
+  function fairOrder(list, seed) {
+    const groups = new Map();
+    for (const p of byHash(list)) { if (!groups.has(p.g)) groups.set(p.g, []); groups.get(p.g).push(p); }
+    const keyed = [];
+    for (const [g, ps] of groups) shuffle(ps.map(p => p.id), seed ^ hash(g)).forEach((id, j) => keyed.push([(j + ((hash(g + id) ^ seed) >>> 0) / 4294967296 * 0.999) / Math.sqrt(ps.length), id]));
+    return keyed.sort((x, y) => x[0] - y[0]).map(k => k[1]);
+  }
+  const fairPool = seed => fairOrder(OPEN, seed >>> 0 || 1);
+  // Daily: a fixed schedule. Every day takes 7 prompts from 7 different question families (1–2 of them character prompts when
+  // the game has enough), each family handing out its prompts in a shuffled order, so nothing repeats until a pass through all
+  // prompts is done (1,000 prompts ≈ 140+ days). Computed from day 0 each time, so every player sees the same days.
+  const mkRng = seed => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; };
+  function famPool(list, seed) { return { list, seed, cyc: 0, fams: null }; }
+  function refill(pool) {
+    const groups = new Map();
+    for (const p of byHash(pool.list)) { if (!groups.has(p.g)) groups.set(p.g, []); groups.get(p.g).push(p.id); }
+    pool.fams = new Map();
+    for (const [g, ids] of groups) pool.fams.set(g, shuffle(ids, (pool.seed ^ hash(g) ^ Math.imul(pool.cyc + 1, 0x9e3779b1)) >>> 0));
+    pool.cyc++;
+  }
+  function takeDay(pool, k, rng, used) {
+    const out = [];
+    while (out.length < k) {
+      // end the pass early once too few families still have prompts: the stragglers come back in the next pass
+      if (!pool.fams || [...pool.fams.values()].filter(a => a.length).length < Math.min(k, pool.fams.size)) refill(pool);
+      const cands = [...pool.fams].filter(([g, a]) => a.length && !used.has(g));
+      let g;
+      if (cands.length) {
+        const w = cands.map(([, a]) => a.length), tot = w.reduce((x, y) => x + y, 0); let r = rng() * tot, i = 0;
+        while (i < cands.length - 1 && (r -= w[i]) > 0) i++;
+        g = cands[i][0];
+      } else {
+        const any = [...pool.fams].filter(([, a]) => a.length);
+        if (!any.length) { refill(pool); continue; }
+        g = any[Math.floor(rng() * any.length)][0];
+      }
+      out.push(pool.fams.get(g).shift()); used.add(g);
+    }
+    return out;
+  }
+  function dailyPlan(dn) {
+    const day = Math.max(0, (dn == null ? dayNum() : dn) - 1), sd = hash(G.id + ":v3");
+    let chars = OPEN.filter(p => p.char), other = OPEN.filter(p => !p.char);
+    if (chars.length < 100 || other.length < 100) { other = OPEN.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
+    const qc = chars.length ? famPool(chars, sd ^ 0xc) : null, qo = famPool(other, sd);
+    let pick = [], seedDay = 0;
+    for (let d = 0; d <= day; d++) {
+      const used = new Set(), r = hash(G.id + ":n:" + d), rng = mkRng(r);
+      const nc = qc ? Math.min(MAX_CHAR, 1 + (r % 2)) : 0;
+      pick = [...new Set((qc ? takeDay(qc, nc, rng, used) : []).concat(takeDay(qo, ROUND - nc, rng, used)))]; seedDay = r;
+    }
+    const order = shuffle(pick, seedDay ^ 0x5bd1e995);
+    return { order, double: (seedDay >>> 8) % order.length };
   }
 
   /* ---------- shell ---------- */
@@ -353,7 +413,7 @@
     }
     function ask(same) {
       clearInterval(timer); keyHandler = null;
-      if (!same || !cur) { if (!pool.length) pool = shuffle(OPEN.map(p => p.id), Date.now()); cur = OPEN[pool.pop()]; }
+      if (!same || !cur) { if (!pool.length) pool = fairPool(Date.now()).reverse(); cur = OPEN[pool.pop()]; }
       askedAt = Date.now();
       frame(`<div class="card ask"><div class="ptag">Prompt ${count + 1}</div><h2 class="q">${esc(cur.q)}</h2>
         ${timerHTML(set.secs)}${answerForm()}<button class="pass" id="skip">Pass (lose a heart)</button></div>`);
@@ -393,7 +453,7 @@
       const add = $("#add"); if (add) add.onclick = () => { names.push(`Player ${names.length + 1}`); render(); };
       $("#go").onclick = () => {
         names = names.map((n, i) => n.trim() || `Player ${i + 1}`); store.set("ap:partyNames", names);
-        PARTY = { phase: "turn", players: names.map((n, i) => ({ name: n, av: AVATARS[i], pts: 0, strikes: 0 })), order: shuffle(OPEN.map(p => p.id), Date.now()), round: 0, turn: 0, used: {}, log: [], askedAt: Date.now() };
+        PARTY = { phase: "turn", players: names.map((n, i) => ({ name: n, av: AVATARS[i], pts: 0, strikes: 0 })), order: fairPool(Date.now()), round: 0, turn: 0, used: {}, log: [], askedAt: Date.now() };
         partyRender();
       };
     }
@@ -407,7 +467,7 @@
       const win = alive.length === 1 ? alive[0] : P.players.slice().sort((a, b) => b.pts - a.pts)[0];
       board(sb + `<div class="card summary"><div class="ptag">Party over</div><div class="bigscore">${win.av}</div><h2>${esc(win.name)} wins!</h2><p class="verdict">${win.pts} pts${alive.length === 1 ? " · last one standing" : ""}</p>
         <div class="btnrow"><button class="btn" id="again">🎉 Play again</button><button class="btn ghost" id="setup">Change players</button></div></div>`);
-      $("#again").onclick = () => { P.players.forEach(pl => { pl.pts = 0; pl.strikes = 0; }); Object.assign(P, { phase: "turn", round: 0, turn: 0, used: {}, log: [], order: shuffle(OPEN.map(x => x.id), Date.now()), askedAt: Date.now() }); partyRender(); };
+      $("#again").onclick = () => { P.players.forEach(pl => { pl.pts = 0; pl.strikes = 0; }); Object.assign(P, { phase: "turn", round: 0, turn: 0, used: {}, log: [], order: fairPool(Date.now()), askedAt: Date.now() }); partyRender(); };
       $("#setup").onclick = () => { PARTY = null; partySetup(); };
       return;
     }
@@ -452,6 +512,6 @@
     P.turn = nt; P.phase = "turn"; P.askedAt = Date.now(); partyRender();
   }
 
-  window.__ap = { checkOpen, OPEN, dailyPlan, dayKey };   // used by tests
+  window.__ap = { checkOpen, OPEN, dailyPlan, dayKey, dayNum };   // used by tests
   shell(); route();
 })();

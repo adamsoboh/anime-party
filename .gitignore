@@ -12,3 +12,4 @@ public/
 __pycache__/
 *.pyc
 raw/deep-*.txt
+raw/pokeapi/

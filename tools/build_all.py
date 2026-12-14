@@ -2,5 +2,6 @@
 import sys
 from topics import naruto, onepiece, lol, pokemon
 from topic_anime import anime
-B = {"anime": anime, "naruto": naruto, "onepiece": onepiece, "lol": lol, "pokemon": pokemon}
+import gen_pokemon
+B = {"anime": anime, "naruto": naruto, "onepiece": onepiece, "lol": lol, "pokemon": lambda: gen_pokemon.run()[0]}
 for t in sys.argv[1:] or B: B[t]().write()

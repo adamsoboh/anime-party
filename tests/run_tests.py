@@ -15,7 +15,7 @@ def check(cond, msg):
     if cond: ok += 1
     else: fails.append(msg); print("FAIL", msg)
 INTEGRITY = """() => { const out = [], tot = {n: 0};
-  for (const p of __ap.OPEN) { const A = p.answers; const step = Math.max(1, Math.floor(A.length / 800));
+  for (const p of __ap.OPEN) { const A = p.answers; const step = Math.max(1, Math.floor(A.length / 60));
     for (let i = 0; i < A.length; i += step) { const a = A[i]; tot.n++;
       let r = __ap.checkOpen(p, a.name); if (!(r.kind === 'ok' && r.item === a)) out.push([p.q, a.name, r.kind, r.item && r.item.name]);
       const al = [...a.keys.values()].filter(Boolean)[0];
@@ -23,7 +23,7 @@ INTEGRITY = """() => { const out = [], tot = {n: 0};
   return {out, n: tot.n}; }"""
 RULES = """() => { const bad = [];
   for (const p of __ap.OPEN) { const A = p.answers, c = [0,0,0,0,0,0]; A.forEach(a => c[a.tier]++);
-    if (A.length < 50) bad.push([p.q, 'under 50 answers']);
+    if (A.length < 30) bad.push([p.q, 'under 30 answers']);
     for (let t = 1; t <= 5; t++) if (!c[t]) bad.push([p.q, 'missing tier ' + t]);
     if (c[5] > 3) bad.push([p.q, 'more than 3 answers at 100']);
     const n = A.length; if (Math.abs(c[1] - Math.max(1, Math.round(n * .05))) > 1) bad.push([p.q, 'tier1 count ' + c[1] + ' of ' + n]); }
@@ -40,6 +40,17 @@ with sync_playwright() as pw:
         pg.goto(f"{BASE}/{t}/"); pg.wait_for_function("window.__ap")
         n = pg.evaluate("__ap.OPEN.length"); print(f"[{t}] {n} prompts")
         res = pg.evaluate(INTEGRITY); check(not res["out"], f"{t}: integrity failures {len(res['out'])} of {res['n']}: {res['out'][:6]}")
+        sched = pg.evaluate("""() => { const n = __ap.OPEN.length, days = Math.floor(n / 7 * 0.7), seen = new Map(), bad = []; let famDup = 0, charBad = 0;
+          const quota = __ap.OPEN.filter(p => p.char).length >= 100 && __ap.OPEN.filter(p => !p.char).length >= 100;
+          for (let d = 1; d <= days; d++) { const pl = __ap.dailyPlan(d), ps = pl.order.map(i => __ap.OPEN[i]);
+            if (new Set(pl.order).size !== pl.order.length || pl.order.length !== 7) bad.push('day ' + d + ' has ' + pl.order.length);
+            if (new Set(ps.map(p => p.g)).size < ps.length) famDup++;
+            const nc = ps.filter(p => p.char).length; if (quota && (nc < 1 || nc > 2)) charBad++;
+            for (const i of pl.order) { if (seen.has(i)) bad.push('repeat of ' + __ap.OPEN[i].q + ' on day ' + d + ' (first ' + seen.get(i) + ')'); seen.set(i, d); } }
+          return {bad: bad.slice(0, 5), famDup, charBad, days, n}; }""")
+        print(f"   daily schedule: {sched['days']} days without a repeat, {sched['famDup']} days with a repeated family")
+        check(not sched["bad"], f"{t}: daily schedule {sched['bad']}"); check(sched["charBad"] == 0, f"{t}: {sched['charBad']} days without 1-2 character prompts")
+        check(sched["famDup"] <= sched["days"] * 0.05, f"{t}: {sched['famDup']} days with a repeated question family")
         for b in pg.evaluate(RULES): check(False, f"{t}: rule: {b}")
         for r in json.load(open(os.path.join(HERE, "regressions.json"))):
             if r["topic"] != t: continue

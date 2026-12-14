@@ -12,7 +12,7 @@ def safe(s):
     return str(s).replace("|", " ").replace("/", "∕").replace("\n", " ").strip()
 def tiers(n):
     """Fixed split: top 5% -> 1, next 15% -> 2, next 40% -> 3, the rest -> 4, the 3 rarest -> 5."""
-    n1 = max(1, round(n * .05)); n2 = round(n * .15); n3 = round(n * .40)
+    n1 = max(1, int(n * .05 + .5)); n2 = int(n * .15 + .5); n3 = int(n * .40 + .5)
     out = []
     for i in range(n):
         out.append(5 if i >= n - 3 else 1 if i < n1 else 2 if i < n1 + n2 else 3 if i < n1 + n2 + n3 else 4)
