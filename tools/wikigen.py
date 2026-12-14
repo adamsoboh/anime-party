@@ -49,6 +49,7 @@ def letter_atoms(add, names, fam, noun_start="whose name starts with", prio=3, e
         add(fam, "suf", "whose name ends with a vowel", {k for k, l in L.items() if l[-1:] in "aeiou" and l}, prio)
         add(fam, "suf", "whose name has 4 or more vowels", {k for k, l in L.items() if len(re.findall(r"[aeiou]", l)) >= 4}, prio)
 
+META_HUB = re.compile(r"\b(Manga|Anime|Polls?|Colou?red|Volumes?|Chapters?|Episodes?|Wiki|Trivia|SBS|Databooks?|Covers?|Jump|Seasons?|Gallery|Template|Canon|Merchandise|Video Games?|Movies?|Films?|OVA|Specials?|Themes?|Openings?|Endings?|Soundtrack|Staff|Voice|Seiyuu|Debut|Appearances?|Translations?|Nippon|Pirate|Haki|Mobile|Storm|Revolution|Ultimate Ninja|Navigation|Infobox|Disambiguation|Category|Real World|Japan|Odex|Funimation|Viz|Shueisha|Toei)\b|^(Pirates?|Marines?|Anime|Manga)$", re.I)
 def link_hubs(W, titles, minn=30, maxn=None, skip=(), min_frac=0.0):
     """hub display name -> set of titles whose wiki page links to it. Redirect variants are merged ('Konoha' -> 'Konohagakure')."""
     canon = {}
@@ -69,6 +70,6 @@ def link_hubs(W, titles, minn=30, maxn=None, skip=(), min_frac=0.0):
     for k, st in hubs.items():
         if len(st) < minn or k in skipk or len(st) > len(titles) * (1 - min_frac) and min_frac: continue
         name = strip_paren(disp[k])
-        if len(name) < 3 or re.match(r"^\d+$", name) or BAD.search(name): continue
+        if len(name) < 3 or re.match(r"^\d+$", name) or BAD.search(name) or META_HUB.search(name): continue
         out[name] = st
     return dict(sorted(out.items(), key=lambda kv: -len(kv[1]))[:maxn] if maxn else out)

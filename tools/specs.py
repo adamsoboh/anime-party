@@ -7,6 +7,7 @@ SPECS = {
  "episodes": ["Episodes"], "chapters": ["Chapters"], "countries": ["Countries"], "villages": ["Villages"], "kekkei": ["Kekkei Genkai"], "natures": ["Chakra Natures"], "ranks": ["Ninja Ranks"], "species": ["Species"],
 },
 "onepiece": {
+ "episodes": [], "chapters": [],
  "characters": ["Male Characters","Female Characters"], "female": ["Female Characters"], "deceased": ["Deceased Characters"],
  "swordsmen": ["Swordsmen"], "observation": ["Observation Haki Users"], "armament": ["Armament Haki Users"],
  "captains": ["Pirate Captains"],
