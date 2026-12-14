@@ -122,6 +122,8 @@
   const allowFor = len => len < 4 ? 0 : len <= 5 ? 1 : len <= 8 ? 2 : len <= 12 ? 3 : 4;
   const label = (it, alias) => alias && norm(alias) !== norm(it.name) ? `${it.name} (${alias})` : it.name;
   const MAX_DID_YOU_MEAN = 6;
+  // Suggest only the lowest-point version of a title: "Sakamoto Days" but never "Sakamoto Days Season 2" next to it.
+  const collapse = items => { const keep = []; for (const it of items.slice().sort((a, b) => a.tier - b.tier)) if (!keep.some(k => k !== it && norm(it.name).startsWith(norm(k.name)))) keep.push(it); return keep; };
   // Returns {kind:"ok", item, label} | {kind:"ambig", options} | {kind:"close"} | {kind:"no"} | {kind:"empty"}
   function match(p, raw) {
     const n = norm(raw);
@@ -153,7 +155,10 @@
     }
     if (best.size) {
       const hits = [...best].map(([it, v]) => ({ it, ...v })).sort((x, y) => x.d - y.d || x.it.tier - y.it.tier);
-      return { kind: hits[0].d > 0 ? "confirm" : "ok", item: hits[0].it, label: label(hits[0].it, hits[0].alias) };
+      let top = hits[0];
+      const base = hits.find(h => h !== top && h.it.tier <= top.it.tier && norm(top.it.name).startsWith(norm(h.it.name)));   // prefer the plain title over its sequels
+      if (base) top = base;
+      return { kind: top.d > 0 ? "confirm" : "ok", item: top.it, label: label(top.it, top.alias) };
     }
     // 2. key words: "claws" finds the one answer with "claws" in its name; if it fits several, ask which one
     const typed = [...new Set(words(raw).filter(w => w.length >= 4 && !STOP.has(w) && !GENERIC.has(w)))];
@@ -164,8 +169,9 @@
         set = set ? set.filter(a => l.includes(a)) : l.slice();
         if (!set.length) break;
       }
-      if (set && set.length === 1) return { kind: "ok", item: set[0], label: `${set[0].name} (${raw.trim()})` };
-      if (set && set.length > 1 && set.length <= MAX_DID_YOU_MEAN) { set.sort((x, y) => x.tier - y.tier); return { kind: "ambig", options: set.slice(0, 4).map(it => it.name) }; }
+      if (set && set.length > 1) set = collapse(set);
+      if (set && set.length === 1) return { kind: "confirm", item: set[0], label: set[0].name };
+      if (set && set.length > 1 && set.length <= MAX_DID_YOU_MEAN) return { kind: "ambig", options: set.slice(0, 4).map(it => it.name) };
     }
     return near ? { kind: "close" } : { kind: "no" };
   }
@@ -409,7 +415,7 @@
       }
       const tot = total();
       board(`<div class="card summary"><div class="ptag">Daily #${dayNum()} · ${esc(G.name)}</div>
-        <div class="bigscore">${tot}<small> / ${(S.order.length + 1) * 100}</small></div>
+        <div class="bigscore">${tot}</div>
         <div class="emrow">${S.results.map(r => r.tier ? TIERS[r.tier].emoji : "⬛").join("")}</div><p class="x2line">✨ Prompt ${S.double + 1} counted double</p>
         <p class="verdict">${verdict(tot / (S.order.length + 1))}</p>
         <div class="srows">${S.results.map((r, i) => { const t = r.tier ? TIERS[r.tier] : null; return `<div class="srow"><span class="tdot" style="background:${t ? t.color : "#3a3a3a"}"></span><span class="sq">${esc(OPEN[r.pid].q)}</span><span class="sa">${t ? esc(r.answer) : "—"}</span><b>${r.pts || 0}${i === S.double ? " ✨" : ""}</b></div>`; }).join("")}</div>
