@@ -103,6 +103,16 @@ SPOIL_SAFE = "May spoil! Easy ones to think of: the First Hokage, Naruto’s par
 def naruto(B):
     drop(B, r"Boruto", "Boruto is not a focus")
     drop(B, r"connected to (?:Sharingan|Byakugan)$", "replaced by the confirmed lists")
+    drop(B, r"^Name a jutsu used by |^Name a Naruto character who uses ", "link-based, replaced by the wiki's user data")
+    note(B, r"^Name a Naruto term$", "Words and ideas from the Naruto world, like ranks, abilities and organizations. Not people or places.")
+    ju = load("naruto/jutsu_users.json", {})
+    byu = {}
+    for j, us in ju.items():
+        for u in us: byu.setdefault(u, set()).add(j)
+    for u in ("Naruto Uzumaki", "Sasuke Uchiha", "Kakashi Hatake", "Sakura Haruno", "Itachi Uchiha", "Madara Uchiha", "Orochimaru", "Jiraiya", "Gaara", "Minato Namikaze", "Obito Uchiha", "Tsunade", "Rock Lee", "Might Guy"):
+        ents = [e for e in (find(B, ("jutsu",), j) for j in byu.get(u, ())) if e]
+        B.prompt(f"Name a jutsu used by {u}", f"Techniques the wiki lists {u.split()[0] if u not in ('Might Guy', 'Rock Lee') else u} as using, in the anime or manga.", ents, "jutsu", g="jutsu by user", prio=0, nodup=True, min_answers=20, nogate=True)
+        print("  jutsu by", u, len(ents))
     drop(B, r"^Name a deceased Naruto character (classified|who can|who is|from|whose|with)", "too narrow")
     for c in B.cands:
         if "whose name has 1 word" in c["p"]:

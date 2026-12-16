@@ -371,6 +371,10 @@
     const m = box.querySelector(".more"); m.style.display = list.length > n ? "" : "none"; m.textContent = `Show more (${list.length - n} left)`;
     box.querySelector(".acount").textContent = `${Math.min(n, list.length)} of ${list.length} answers`;
   }
+  function hintBlock(p) {
+    const ex = /^May spoil/i.test(p.note || "") ? null : p.answers.find(a => a.tier === 1 && !a.adult);
+    return `<div class="hint">${p.note ? `<p>💡 ${esc(p.note)}</p>` : ""}${ex ? `<p class="ex">Example (10 pts): <b>${esc(ex.name)}</b></p>` : ""}</div>`;
+  }
   function revealOpen(p, tier, answerName, mult) {
     const t = tier ? TIERS[tier] : null;
     const shown = p.answers.filter(a => !a.adult);   // adult titles are accepted but never listed
@@ -378,10 +382,9 @@
     const groups = [5, 4, 3, 2, 1].map(k => ({ k, list: shown.filter(a => a.tier === k) })).filter(g => g.list.length);
     return `${t ? `<div class="tierbadge" style="--tc:${t.color}">${t.emoji} ${t.name}</div><div class="got">“${esc(answerName)}” <b style="color:${t.color}">+${t.pts * (mult || 1)}</b>${mult > 1 ? ` <span class="x2">✨ 2×</span>` : ""}</div>`
                 : `<div class="tierbadge miss">${esc(answerName)}</div>`}
-      ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}
       ${rarer.length ? `<div class="rarer"><span>${t ? "Rarer answers you could have given:" : "Answers that would have worked:"}</span>${rarer.map(a => `<em style="--c:${TIERS[a.tier].color}">${esc(a.name)} <small>${TIERS[a.tier].pts}</small></em>`).join("")}</div>`
                      : `<div class="rarer"><span>Nothing rarer on the list. Top answer! 🎉</span></div>`}
-      <details class="all"><summary>See all ${shown.length} answers</summary>${answerBox(p)}</details>`;
+      `;
   }
   const enterNext = fn => { keyHandler = e => { if (e.key === "Enter" && !["SUMMARY", "BUTTON", "A", "INPUT", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); fn(); } }; };
 
@@ -407,7 +410,7 @@
       }
       if (S.phase === "ask") {
         const p = cur();
-        board(dots() + `<div class="card ask"><div class="ptag">Prompt ${S.idx + 1} of ${S.order.length}${S.idx === S.double ? ` <span class="x2">✨ Double points</span>` : ""}</div><h2 class="q">${esc(p.q)}</h2>
+        board(dots() + `<div class="card ask"><div class="ptag">Prompt ${S.idx + 1} of ${S.order.length}${S.idx === S.double ? ` <span class="x2">✨ Double points</span>` : ""}</div><h2 class="q">${esc(p.q)}</h2>${hintBlock(p)}
           ${timerHTML(DAILY_SECS)}${answerForm()}<button class="pass" id="pass">Pass (0 pts)</button></div>`);
         const q = $("#q"); q.focus({ preventScroll: true });
         $("#f").onsubmit = e => { e.preventDefault(); if (viaPending(q.value)) return; const r = checkOpen(p, q.value);
@@ -492,7 +495,7 @@
       clearInterval(timer); keyHandler = null;
       if (!same || !cur) { if (!pool.length) pool = fairPool(Date.now()).reverse(); cur = OPEN[pool.pop()]; }
       askedAt = Date.now();
-      frame(`<div class="card ask"><div class="ptag">Prompt ${count + 1}</div><h2 class="q">${esc(cur.q)}</h2>
+      frame(`<div class="card ask"><div class="ptag">Prompt ${count + 1}</div><h2 class="q">${esc(cur.q)}</h2>${hintBlock(cur)}
         ${timerHTML(set.secs)}${answerForm()}<button class="pass" id="skip">Pass (lose a heart)</button></div>`);
       const q = $("#q"); q.focus({ preventScroll: true });
       $("#f").onsubmit = e => { e.preventDefault(); if (viaPending(q.value)) return; const r = checkOpen(cur, q.value);
@@ -558,7 +561,7 @@
       const go = () => partyAdvance(); $("#next").onclick = go; $("#next").focus({ preventScroll: true }); enterNext(go);
       return;
     }
-    board(sb + `<div class="card ask"><div class="ptag">Round ${P.round + 1} of 8 · ${pl.av} ${esc(pl.name)}'s turn</div><h2 class="q">${esc(p.q)}</h2>
+    board(sb + `<div class="card ask"><div class="ptag">Round ${P.round + 1} of 8 · ${pl.av} ${esc(pl.name)}'s turn</div><h2 class="q">${esc(p.q)}</h2>${hintBlock(p)}
       ${used.length ? `<div class="used">Already said: ${used.map(u => `<em>${esc(u)}</em>`).join("")}</div>` : ""}
       ${timerHTML(PARTY_SECS)}${answerForm(`${pl.name}, your answer…`)}<button class="pass" id="pass">Pass (take a strike)</button></div>`);
     const q = $("#q"); q.focus({ preventScroll: true });

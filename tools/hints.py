@@ -40,6 +40,12 @@ RULES = [
  (r"League of Legends item whose", lambda m: "The item's name."),
  (r"^Name a jutsu (?:whose|with)", lambda m: "The jutsu's name as listed in English."),
 ]
+RULES += [
+ (r"played (Top|Mid|Bottom|in the Jungle|as a Support)", lambda m: "Champions usually played in that lane or role."),
+ (r"League of Legends champion (?:with|who has) an? (.+)$", lambda m: f"Champions whose abilities include {m.group(1)}."),
+ (r"One Piece character whose name starts with a vowel", lambda m: "The name starts with A, E, I, O or U."),
+ (r"One Piece character whose name has (\d+) or more vowels", lambda m: f"The name has {m.group(1)} or more vowels."),
+]
 def hint(q):
     for rx, f in RULES:
         m = re.search(rx, q)

@@ -367,3 +367,5 @@ body[data-theme=onepiece] .settings,body[data-theme=onepiece] .sstat{color:#f1de
 .srow-d>summary.srow{background:transparent}
 .srow-d>summary .sq::after{content:" ▾";color:var(--muted)}.srow-d[open]>summary .sq::after{content:" ▴"}
 .srow-d[open]{padding-bottom:10px}.srow-d .note,.srow-d .mine,.srow-d .abox{margin:6px 10px 0;text-align:left}.srow-d .mine{font-weight:700}
+
+.hint{margin:-4px 0 12px;text-align:center;font-size:.92rem;color:var(--muted,#9aa6b2)}.hint p{margin:2px 0}.hint .ex b{color:#8a97a6;font-weight:700}
