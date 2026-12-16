@@ -75,6 +75,14 @@ with sync_playwright() as pw:
             q, ans = answer_current(); pg.wait_for_selector(".reveal", timeout=5000); got += 1
             pg.click("#next")
         pg.wait_for_selector(".summary", timeout=5000); check(got == 7 and pg.is_visible(".bigscore"), f"{t}/{dev}: daily did not finish")
+        # final screen: every question opens an answer list with chips and search
+        check(pg.locator(".summary .srow-d").count() == 7, f"{t}/{dev}: final screen should list 7 questions")
+        pg.click(".summary .srow-d >> nth=0 >> summary")
+        check(pg.is_visible(".summary .srow-d[open] .abox .chip"), f"{t}/{dev}: opening a question shows its tier chips")
+        n0 = pg.locator(".summary .srow-d[open] .alist li").count()
+        pg.fill(".summary .srow-d[open] .asearch", "zzzzqqqq"); check(pg.locator(".summary .srow-d[open] .alist li.none").count() == 1, f"{t}/{dev}: search with no match")
+        pg.fill(".summary .srow-d[open] .asearch", ""); check(pg.locator(".summary .srow-d[open] .alist li").count() == n0, f"{t}/{dev}: clearing search restores the list")
+        pg.click(".summary .srow-d[open] .chip >> nth=1"); check(pg.locator(".summary .srow-d[open] .alist li").count() > 0, f"{t}/{dev}: tier chip filters the list")
         # Endless: answer twice, then pass three times
         pg.goto(f"{BASE}/{t}/#endless"); pg.wait_for_selector("#go"); pg.click("#go")
         for k in range(2): answer_current(); pg.wait_for_selector(".reveal"); pg.click("#next")

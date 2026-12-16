@@ -360,3 +360,10 @@ body[data-theme=onepiece] .settings,body[data-theme=onepiece] .sstat{color:#f1de
 .abox .alist li span{flex:1}.abox .alist li b{margin-left:auto}.abox .alist li .tsym{font-style:normal;width:22px;flex:0 0 22px}
 .acount{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
 .dym{margin-left:6px;border:0;border-radius:8px;padding:4px 12px;font-weight:800;cursor:pointer;background:#ffd54a;color:#1a1400}.dym.no{background:transparent;color:inherit;border:1px solid currentColor}
+
+/* final screen: every question opens its own answer list */
+.srow-d{background:var(--panel2);border-radius:10px}
+.srow-d>summary{list-style:none;cursor:pointer}.srow-d>summary::-webkit-details-marker{display:none}
+.srow-d>summary.srow{background:transparent}
+.srow-d>summary .sq::after{content:" ▾";color:var(--muted)}.srow-d[open]>summary .sq::after{content:" ▴"}
+.srow-d[open]{padding-bottom:10px}.srow-d .note,.srow-d .mine,.srow-d .abox{margin:6px 10px 0;text-align:left}.srow-d .mine{font-weight:700}

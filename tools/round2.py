@@ -102,6 +102,7 @@ def pokemon(B):
 SPOIL_SAFE = "May spoil! Easy ones to think of: the First Hokage, Naruto’s parents."
 def naruto(B):
     drop(B, r"Boruto", "Boruto is not a focus")
+    drop(B, r"connected to (?:Sharingan|Byakugan)$", "replaced by the confirmed lists")
     drop(B, r"^Name a deceased Naruto character (classified|who can|who is|from|whose|with)", "too narrow")
     for c in B.cands:
         if "whose name has 1 word" in c["p"]:
@@ -109,6 +110,16 @@ def naruto(B):
         m = re.search(r"connected to (.+)$", c["p"])
         if m: c["n"] = f"“Connected” means they fought, worked with, taught, belong to or are related to {m.group(1)} (from the wiki)."
         if re.search(r"(deceased|died)\b", c["p"]): c["n"] = SPOIL_SAFE
+    # confirmed lists from the wiki's own structured data (Semantic MediaWiki: Ninja Rank and Kekkei Genkai properties)
+    smw = load("naruto/smw.json", {})
+    def kgs(v): return {x["Page"]["item"][0]["fulltext"] for x in v["kg"] if isinstance(x, dict) and x.get("Page", {}).get("item")}
+    def ch(titles): return [e for e in (find(B, ("char",), t) for t in titles) if e]
+    sets = (("Name a Naruto jonin", "Anyone the wiki lists at jōnin or tokubetsu jōnin rank, like Kakashi.", [t for t, v in smw.items() if {"Jōnin", "Tokubetsu Jōnin"} & set(v["rank"])], "naruto rank"),
+            ("Name a Naruto character with the Sharingan", "Anyone the wiki lists as having the Sharingan, including its advanced forms.", [t for t, v in smw.items() if kgs(v) & {"Sharingan", "Mangekyō Sharingan", "Eternal Mangekyō Sharingan", "Rinne Sharingan"}], "naruto eyes"),
+            ("Name a Naruto character with the Byakugan", "Anyone the wiki lists as having the Byakugan.", [t for t, v in smw.items() if "Byakugan" in kgs(v)], "naruto eyes"))
+    for q_, n_, titles, g_ in sets:
+        ents = ch(titles); print("  naruto", q_, len(titles), len(ents))
+        B.prompt(q_, n_, ents, "char", g=g_, c=1, prio=0, nodup=True, min_answers=10, nogate=True)
     return B
 def op_bounty(f):
     t = re.sub(r"<s>.*?</s>", "", f.get("bounty", ""), flags=re.S)
@@ -207,10 +218,41 @@ def anime(B):
         for r_ in rows:
             if r_["hair"] in hs:
                 e = B.ents.get(("char", norm(r_["name"])))
-                if e and not e["adult"] and r_["work"] not in ("One Piece", "Naruto", "Naruto: Shippuden", "Pokémon"): ents[id(e)] = e
+                if e and not e["adult"]: ents[id(e)] = e
         article = "an" if color[0] in "aeiou" else "a"
         ok = B.prompt(f"Name an anime character with {color} hair", "Hair as drawn in the show. Light and dark shades count.", list(ents.values()), "char", g="char hair", c=1, prio=0, nodup=True, min_answers=20)
         print("  hair", color, len(ents), ok)
+    # roles, jobs, species and eye colors from Wikidata (characters of anime, matched to the characters we already rank)
+    rows = load("wikidata/attrs.json", [])
+    def chars(kind, vals):
+        out = {}
+        for r_ in rows:
+            if r_["kind"] == kind and r_["val"] in vals:
+                e = B.ents.get(("char", norm(r_["name"])))
+                if e and not e["adult"]: out[id(e)] = e
+        return list(out.values())
+    SPECS = (
+        ("Name an anime character who is a ninja", "Ninjas and kunoichi from any series.", "occupation", {"fictional ninja", "kunoichi"}, 20),
+        ("Name an anime character who is a magician or mage", "Anyone who casts spells or does magic as their trade.", "occupation", {"magician"}, 20),
+        ("Name an anime character who is a swordfighter or samurai", "Anyone who fights with a sword.", "occupation", {"swordfighter", "samurai"}, 20),
+        ("Name an anime character who is a high school student", "Students in high school.", "occupation", {"high school student"}, 20),
+        ("Name an anime character who is an adventurer", "Explorers, treasure hunters and dungeon-divers.", "occupation", {"adventurer"}, 20),
+        ("Name an anime character who is a soldier or mercenary", "People who fight for an army or for pay.", "occupation", {"soldier", "mercenary"}, 20),
+        ("Name an anime character who is a mech pilot", "People who pilot giant robots.", "occupation", {"mech pilot"}, 10),
+        ("Name an anime character who is a demon hunter", "People who hunt demons or monsters for a living.", "occupation", {"demon hunter"}, 10),
+        ("Name an anime character who is a demon", "Demons and devils.", "instance", {"fictional demon", "devil in a work of fiction"}, 20),
+        ("Name an anime character who is an elf", "Elves of any kind.", "instance", {"elf in a work of fiction"}, 20),
+        ("Name an anime character who is a vampire", "Vampires of any kind.", "instance", {"vampire in a work of fiction"}, 10),
+        ("Name an anime character with red eyes", "Eyes as drawn in the show.", "eyes", {"red"}, 20),
+        ("Name an anime character with green eyes", "Eyes as drawn in the show.", "eyes", {"green"}, 20),
+        ("Name an anime character with purple eyes", "Eyes as drawn in the show.", "eyes", {"purple"}, 20),
+        ("Name an anime character with blue eyes", "Eyes as drawn in the show.", "eyes", {"blue", "light blue", "dark blue"}, 20),
+        ("Name an anime character with golden or yellow eyes", "Eyes as drawn in the show.", "eyes", {"yellow", "gold", "amber"}, 20),
+        ("Name an anime character with pink eyes", "Eyes as drawn in the show.", "eyes", {"pink"}, 20))
+    for q_, n_, kind, vals, mn in SPECS:
+        ents = chars(kind, vals)
+        ok = B.prompt(q_, n_, ents, "char", g="char " + kind + " " + sorted(vals)[0], c=1, prio=0, nodup=True, min_answers=mn, nogate=True)
+        print("  attr", q_, len(ents), ok)
     return B
 
 def extend(B):

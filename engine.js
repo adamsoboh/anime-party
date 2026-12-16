@@ -182,7 +182,7 @@
   const DAY_MS = 864e5;
   const dayKey = (off = 0) => window.AP_DAY(off);
   const dayNum = () => Math.round((Date.parse(dayKey() + "T00:00:00Z") - Date.UTC(2026, 0, 1)) / DAY_MS) + 1;
-  const DKEY = () => K("dp4:" + dayKey());          // today's Daily Party save
+  const DKEY = () => K("dp5:" + dayKey());          // today's Daily Party save
   function shuffle(arr, seed) {
     const a = arr.slice(); let s = (seed >>> 0) || 1;
     const r = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
@@ -351,6 +351,17 @@
   const ALIST_FIRST = 50, ALIST_STEP = 150;
   // Krillion-style answer list: tier filter chips with counts, a search box, one row per answer (rarest first) with its tier icon and points.
   const aRow = a => `<li style="--c:${TIERS[a.tier].color}"><i class="tsym">${TIERS[a.tier].emoji}</i><span>${esc(a.name)}</span><b>+${TIERS[a.tier].pts}</b></li>`;
+  // The tier-filtered, searchable answer list for one prompt (used after each prompt and under every question on the final screen).
+  function answerBox(p) {
+    const shown = p.answers.filter(a => !a.adult);
+    const groups = [5, 4, 3, 2, 1].map(k => ({ k, list: shown.filter(a => a.tier === k) })).filter(g => g.list.length);
+    return `<div class="abox" data-pid="${p.id}" data-k="0" data-n="${ALIST_FIRST}">
+        <div class="chips"><button type="button" class="chip on" data-chip="0">All <b>${shown.length}</b></button>${groups.map(g => `<button type="button" class="chip" style="--c:${TIERS[g.k].color}" data-chip="${g.k}"><span class="tsym">${TIERS[g.k].emoji}</span> ${TIERS[g.k].name} <b>${g.list.length}</b></button>`).join("")}</div>
+        <input class="asearch" type="search" placeholder="Search ${shown.length} answers…" autocomplete="off" aria-label="Search answers">
+        <ul class="alist">${shown.slice().sort((x, y) => y.tier - x.tier).slice(0, ALIST_FIRST).map(aRow).join("")}</ul>
+        <button type="button" class="more" data-more ${shown.length > ALIST_FIRST ? "" : 'style="display:none"'}>Show more (${shown.length - ALIST_FIRST} left)</button>
+        <div class="acount">${Math.min(ALIST_FIRST, shown.length)} of ${shown.length} answers</div></div>`;
+  }
   function paintList(box, more) {
     const p = OPEN[+box.dataset.pid], k = +box.dataset.k, q = norm(box.querySelector(".asearch").value);
     let list = p.answers.filter(a => !a.adult && (!k || a.tier === k)).sort((x, y) => y.tier - x.tier);
@@ -370,12 +381,7 @@
       ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}
       ${rarer.length ? `<div class="rarer"><span>${t ? "Rarer answers you could have given:" : "Answers that would have worked:"}</span>${rarer.map(a => `<em style="--c:${TIERS[a.tier].color}">${esc(a.name)} <small>${TIERS[a.tier].pts}</small></em>`).join("")}</div>`
                      : `<div class="rarer"><span>Nothing rarer on the list. Top answer! 🎉</span></div>`}
-      <details class="all"><summary>See all ${shown.length} answers</summary><div class="abox" data-pid="${p.id}" data-k="0" data-n="${ALIST_FIRST}">
-        <div class="chips"><button type="button" class="chip on" data-chip="0">All <b>${shown.length}</b></button>${groups.map(g => `<button type="button" class="chip" style="--c:${TIERS[g.k].color}" data-chip="${g.k}"><span class="tsym">${TIERS[g.k].emoji}</span> ${TIERS[g.k].name} <b>${g.list.length}</b></button>`).join("")}</div>
-        <input class="asearch" type="search" placeholder="Search ${shown.length} answers…" autocomplete="off" aria-label="Search answers">
-        <ul class="alist">${shown.slice().sort((x, y) => y.tier - x.tier).slice(0, ALIST_FIRST).map(aRow).join("")}</ul>
-        <button type="button" class="more" data-more ${shown.length > ALIST_FIRST ? "" : 'style="display:none"'}>Show more (${shown.length - ALIST_FIRST} left)</button>
-        <div class="acount">${Math.min(ALIST_FIRST, shown.length)} of ${shown.length} answers</div></div></details>`;
+      <details class="all"><summary>See all ${shown.length} answers</summary>${answerBox(p)}</details>`;
   }
   const enterNext = fn => { keyHandler = e => { if (e.key === "Enter" && !["SUMMARY", "BUTTON", "A", "INPUT", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); fn(); } }; };
 
@@ -422,7 +428,8 @@
         <div class="bigscore">${tot}</div>
         <div class="emrow">${S.results.map(r => r.tier ? TIERS[r.tier].emoji : "⬛").join("")}</div><p class="x2line">✨ Prompt ${S.double + 1} counted double</p>
         <p class="verdict">${verdict(tot / (S.order.length + 1))}</p>
-        <div class="srows">${S.results.map((r, i) => { const t = r.tier ? TIERS[r.tier] : null; return `<div class="srow"><span class="tdot" style="background:${t ? t.color : "#3a3a3a"}"></span><span class="sq">${esc(OPEN[r.pid].q)}</span><span class="sa">${t ? esc(r.answer) : "—"}</span><b>${r.pts || 0}${i === S.double ? " ✨" : ""}</b></div>`; }).join("")}</div>
+        <div class="srows">${S.results.map((r, i) => { const t = r.tier ? TIERS[r.tier] : null; const p = OPEN[r.pid]; return `<details class="srow-d"><summary class="srow"><span class="tdot" style="background:${t ? t.color : "#3a3a3a"}"></span><span class="sq">${esc(p.q)}</span><span class="sa">${t ? esc(r.answer) : "—"}</span><b>${r.pts || 0}${i === S.double ? " ✨" : ""}</b></summary>
+          ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}<p class="mine">${t ? `You said “${esc(r.answer)}” · ${t.emoji} ${t.name}` : "You didn't get this one. Here is everything that counted:"}</p>${answerBox(p)}</details>`; }).join("")}</div>
         <div class="btnrow"><button class="btn" id="share">📋 Share result</button><a class="btn ghost" href="#endless">♾️ Play Endless</a><a class="btn ghost" href="#party">🎉 Party Mode</a></div>
         <p style="margin:16px 0 0;color:var(--muted)">Next party in</p><div class="countdown" id="cd">--:--:--</div></div>`);
       $("#share").onclick = () => share(`🎉 ${D.name} · ${G.name} #${dayNum()}\n${S.results.map(r => r.tier ? TIERS[r.tier].emoji : "⬛").join("")} ${tot} pts (✨2× on #${S.double + 1})`);
