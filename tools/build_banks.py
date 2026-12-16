@@ -116,8 +116,16 @@ class Bank:
             e["al"] = [a for a in e["al"] if (norm(a) in e.get("force", ())) or ((e["kind"], norm(a)) not in forced and len(owner[(e["kind"], norm(a))]) == 1)][:8]
         for e in self.ents.values():   # suggestive or dark names stay accepted but are never listed to players
             if HIDE.search(e["name"]): e["adult"] = True
+        try:
+            from round2 import extend
+            extend(self)
+        except ImportError: pass
         from curate import curate
         self.cands = curate(self.topic, self.cands, self.dropped); keep = self.cands
+        from hints import hint, fix_prompt, FALLBACK
+        for c in keep:
+            c["p"] = fix_prompt(c["p"])
+            if not c["n"]: c["n"] = hint(c["p"]) or FALLBACK
         from curate import legacy_ok
         self.legacy = [l for l in self.legacy if legacy_ok(self.topic, l)]
         used = {id(e): e for c in keep for e in c["ents"]}.values()

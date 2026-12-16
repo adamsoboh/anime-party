@@ -23,8 +23,8 @@ INTEGRITY = """() => { const out = [], tot = {n: 0};
   return {out, n: tot.n}; }"""
 RULES = """() => { const bad = [];
   for (const p of __ap.OPEN) { const A = p.answers, c = [0,0,0,0,0,0]; A.forEach(a => c[a.tier]++);
-    if (A.length < 20) bad.push([p.q, 'under 20 answers']);
-    for (let t = 1; t <= 5; t++) if (!c[t]) bad.push([p.q, 'missing tier ' + t]);
+    if (A.length < 10) bad.push([p.q, 'under 10 answers']);
+    if (A.length >= 20) for (let t = 1; t <= 5; t++) if (!c[t]) bad.push([p.q, 'missing tier ' + t]);
     if (c[5] > 3) bad.push([p.q, 'more than 3 answers at 100']);
     const n = A.length, cl = (x,lo,hi) => Math.max(lo, Math.min(hi, x)), c1 = cl(Math.round(n/100),3,10); if (c[1] !== c1) bad.push([p.q, 'tier1 count ' + c[1] + ' of ' + n]); if (c[2] > 30 || c[3] > 50) bad.push([p.q, 'tier2/3 too big']); }
   return bad; }"""

@@ -98,6 +98,7 @@
   }
   const OPEN = (window.OPEN || []).map((o, i) => {
     const p = { id: i, q: o.p, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };
+    p.thin = (o.e ? o.e.split(",").length : (o.a || "").split("|").length) < 20;   // thin prompts (10 to 19 answers) stay out of the Daily
     Object.defineProperty(p, "idx", { get() { return p._b || (p._b = build(o)); } });
     Object.defineProperty(p, "answers", { get() { return p.idx.answers; } });
     return p;
@@ -181,7 +182,7 @@
   const DAY_MS = 864e5;
   const dayKey = (off = 0) => window.AP_DAY(off);
   const dayNum = () => Math.round((Date.parse(dayKey() + "T00:00:00Z") - Date.UTC(2026, 0, 1)) / DAY_MS) + 1;
-  const DKEY = () => K("dp3:" + dayKey());          // today's Daily Party save
+  const DKEY = () => K("dp4:" + dayKey());          // today's Daily Party save
   function shuffle(arr, seed) {
     const a = arr.slice(); let s = (seed >>> 0) || 1;
     const r = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
@@ -203,6 +204,7 @@
   // the game has enough), each family handing out its prompts in a shuffled order, so nothing repeats until a pass through all
   // prompts is done (1,000 prompts ≈ 140+ days). Computed from day 0 each time, so every player sees the same days.
   const mkRng = seed => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; };
+  const SHAPE = /letters|words|name parts|title shape|name length|name shape/;   // first letter, sounds, word counts: filler types, one per Daily at most
   function famPool(list, seed) { return { list, seed, cyc: 0, fams: null }; }
   function refill(pool) {
     const groups = new Map();
@@ -218,20 +220,22 @@
       if (!pool.fams) refill(pool);
       // one prompt per family per day; a family holding over 20% of what is left may give two, so big families still drain
       let rem = 0; for (const a of pool.fams.values()) rem += a.length;
-      let cands = [...pool.fams].filter(([g, a]) => a.length && (used.get(g) || 0) < (a.length / rem > 0.2 ? 2 : 1));
+      let cands = [...pool.fams].filter(([g, a]) => a.length && (used.get(g) || 0) < (a.length / rem > 0.2 ? 2 : 1) && !(SHAPE.test(g) && (used.get("#shape") || 0) >= 1));   // at most one name-shape prompt a day
       if (!cands.length) cands = [...pool.fams].filter(([g, a]) => a.length);
       if (!cands.length) { refill(pool); continue; }
       const w = cands.map(([, a]) => a.length), tot = w.reduce((x, y) => x + y, 0); let r = rng() * tot, i = 0;
       while (i < cands.length - 1 && (r -= w[i]) > 0) i++;
       const g = cands[i][0];
       out.push(pool.fams.get(g).shift()); used.set(g, (used.get(g) || 0) + 1);
+      if (SHAPE.test(g)) used.set("#shape", (used.get("#shape") || 0) + 1);
     }
     return out;
   }
   function dailyPlan(dn) {
-    const day = Math.max(0, (dn == null ? dayNum() : dn) - 1), sd = hash(G.id + ":v3");
-    let chars = OPEN.filter(p => p.char), other = OPEN.filter(p => !p.char);
-    if (chars.length < 150 || other.length < 500 || chars.length / OPEN.length > 0.35) { other = OPEN.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
+    const day = Math.max(0, (dn == null ? dayNum() : dn) - 1), sd = hash(G.id + ":v4");
+    const DAILY = OPEN.filter(p => !p.thin);
+    let chars = DAILY.filter(p => p.char), other = DAILY.filter(p => !p.char);
+    if (chars.length < 150 || other.length < 500 || chars.length / DAILY.length > 0.35) { other = DAILY.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
     const qc = chars.length ? famPool(chars, sd ^ 0xc) : null, qo = famPool(other, sd);
     let pick = [], seedDay = 0;
     for (let d = 0; d <= day; d++) {

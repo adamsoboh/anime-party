@@ -23,11 +23,11 @@ def plain_only(plain, rx):
         return True
     return f
 RULES = {
- "naruto": {"drop": r"^(naruto:episode|naruto:chapter|char debut|naruto:song|char voice|char blood|jutsu connected|char boruto|char species|char clan|naruto:game)", "cap": {"char name letters": 20, "char name parts": 8, "jutsu letters": 10, "jutsu words": 18, "char connected to": 90, "char nature": 8, "char uses jutsu": 12, "jutsu by user": 20},
+ "naruto": {"drop": r"^(naruto:episode|naruto:chapter|char debut|naruto:song|char voice|char blood|jutsu connected|char boruto|char species|char clan|naruto:game)", "cap": {"char name letters": 20, "char name parts": 8, "jutsu letters": 10, "jutsu words": 18, "char connected to": 30, "char nature": 8, "char uses jutsu": 12, "jutsu by user": 20},
             "fn": [hub_rule(NARUTO_HUBS, NARUTO_PLAIN, r"connected to (.+)$"), plain_only(NARUTO_PLAIN, r"affiliated with (.+)$")]},
- "onepiece": {"drop": r"^(op:chapter|op:episode|op:song|op:cover)", "cap": {"op char name letters": 20, "op char name parts": 8, "op char connected to": 90, "op char category": 14}, "fn": [hub_rule(OP_HUBS, OP_PLAIN, r"connected to (.+)$")]},
- "lol": {"drop": r"^(pro |lol:pro|lol:staff|lol:tft|lol:lorcard|mix |item cost|lol champ stats|lol champ rating|skin price|skin availability|skin year|skin role|ability role|lol champ release|lol champ difficulty|lol:rune|lol:monster|item tier)", "cap": {"skin letters": 20, "ability letters": 12, "item letters": 10, "lol champ name letters": 8, "skin words": 8, "lol champ ability category": 40}, "fn": []},
- "pokemon": {"drop": r"^(pk:moves learned|pk:pokédex words|pk:base stats|pk:size|pk:name length|pk:dex region|pk:egg group|pk:body shape|pk:habitat|pk:abilities|move power|move pp|move accuracy|move generation|move priority|move name|mv:all|ab:)", "cap": {"pk:name letters": 26, "pk:evolution": 40, "pk:generation": 28, "pk:traits": 70}, "fn": [lambda c: not re.search(r"egg cycles|weigh|tall|body shape|base |habitat|egg group|ability|Pokédex|learn", c["p"])]},
+ "onepiece": {"drop": r"^(op:chapter|op:episode|op:song|op:cover)", "cap": {"op char name letters": 20, "op char name parts": 8, "op char connected to": 30, "op char category": 14}, "fn": [hub_rule(OP_HUBS, OP_PLAIN, r"connected to (.+)$")]},
+ "lol": {"drop": r"^(pro |lol:pro|lol:staff|lol:tft|lol:lorcard|mix |item cost|lol champ stats|lol champ rating|skin price|skin availability|skin year|skin role|ability role|lol champ release|item tier)", "cap": {"skin letters": 20, "ability letters": 12, "item letters": 10, "lol champ name letters": 8, "skin words": 8, "lol champ ability category": 40}, "fn": []},
+ "pokemon": {"drop": r"^(pk:pokédex words|pk:base stats|pk:size|pk:name length|pk:dex region|pk:egg group|pk:habitat|move power|move pp|move accuracy|move generation|move priority|move name|mv:all)", "cap": {"pk:name letters": 26, "pk:evolution": 40, "pk:generation": 28, "pk:traits": 70}, "fn": [lambda c: not re.search(r"egg cycles|weigh|tall|base |habitat|egg group|Pokédex", c["p"])]},
 }
 def legacy_ok(topic, p):
     r = RULES.get(topic)
