@@ -9,7 +9,7 @@ cp engine.js games.js style.css public/assets/
 for g in anime naruto onepiece lol pokemon; do
   case $g in
     anime) f="family=Bangers" ;;
-    naruto) f="family=Kaushan+Script" ;;
+    naruto) f="family=Kaushan+Script\&family=Nunito:wght@600;700;800;900" ;;
     onepiece) f="family=Pirata+One" ;;
     lol) f="family=Cinzel:wght@700;900" ;;
     pokemon) f="family=Press+Start+2P\&family=Nunito:wght@600;800" ;;

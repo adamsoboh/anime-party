@@ -143,7 +143,7 @@ body[data-theme="naruto"]{
   --bg:#efe0bd; --bgimg:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.55),transparent 50%),repeating-linear-gradient(90deg,rgba(120,80,30,.05) 0 2px,transparent 2px 9px);
   --panel:#fbf2dc; --panel2:#f1e2bf; --line:#3b2714; --text:#2a1a0c; --muted:#7a5a3a; --accent:#f26b0f; --accent2:#2a1a0c; --onaccent:#fff;
   --good:#3f9b3a; --part:#e8a317; --bad:#c0392b; --topbar:rgba(42,26,12,.92);
-  --logo:"Kaushan Script",cursive; --head:"Kaushan Script",cursive; --radius:6px; --cellr:4px; --bw:2px;
+  --logo:"Kaushan Script",cursive; --head:"Nunito",system-ui,sans-serif; --font:"Nunito",system-ui,sans-serif; --radius:6px; --cellr:4px; --bw:2px;
   --shadow:0 6px 0 rgba(59,39,20,.35); --banner-fallback:radial-gradient(circle at 50% 130%,#ffb347 0 30%,#f26b0f 31% 45%,#2a1a0c 46%);
 }
 body[data-theme="naruto"] .topbar .brand,body[data-theme="naruto"] .topnav a{color:#fbf2dc!important}
@@ -368,4 +368,21 @@ body[data-theme=onepiece] .settings,body[data-theme=onepiece] .sstat{color:#f1de
 .srow-d>summary .sq::after{content:" ▾";color:var(--muted)}.srow-d[open]>summary .sq::after{content:" ▴"}
 .srow-d[open]{padding-bottom:10px}.srow-d .note,.srow-d .mine,.srow-d .abox{margin:6px 10px 0;text-align:left}.srow-d .mine{font-weight:700}
 
-.hint{margin:-4px 0 12px;text-align:center;font-size:.92rem;color:var(--muted,#9aa6b2)}.hint p{margin:2px 0}.hint .ex b{color:#8a97a6;font-weight:700}
+.hint{margin:-4px 0 12px;text-align:center;font-size:.92rem;color:var(--muted,#9aa6b2)}.hint p{margin:2px 0}.hint .ex b{color:var(--text);font-weight:900}
+
+/* Naruto: legible, friendly lettering for everything except the logo */
+body[data-theme="naruto"] .ask .q{font-weight:900;font-size:clamp(22px,4.2vw,32px);letter-spacing:0;line-height:1.2}
+body[data-theme="naruto"] .tierbadge{font-weight:900;font-size:22px;letter-spacing:.3px}
+body[data-theme="naruto"] .btn,body[data-theme="naruto"] .mode,body[data-theme="naruto"] .tabs a{letter-spacing:0;font-weight:800}
+body[data-theme="naruto"] .btn.big{font-size:18px}
+body[data-theme="naruto"] .got{font-weight:800}
+body[data-theme="naruto"] .intro h2,body[data-theme="naruto"] .summary h2{font-weight:900;letter-spacing:0}
+.ptag{font-weight:800}
+/* character art */
+.banner .flank{position:absolute;bottom:0;z-index:1;height:100%;display:flex;align-items:flex-end;pointer-events:none}
+.banner .flank.l{left:1%}.banner .flank.r{right:1%}
+.banner .flank .char{height:112%;width:auto;max-width:34vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.banner .flank.l .char{transform:translateY(8%)}.banner .flank.r .char{transform:translateY(8%) scaleX(1)}
+.intro-art{display:block;margin:-6px auto 4px;height:150px;width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+@media (max-width:760px){.banner .flank .char{height:90%}.intro-art{height:120px}}
+@media (max-width:520px){.banner .flank.l{display:none}}

@@ -19,6 +19,10 @@
   const TIERS = [null, ...(TIER_THEMES[G.id] || TIER_THEMES.anime).map(([name, emoji], i) => ({ name, emoji, pts: TIER_PTS[i], color: TIER_COLORS[i], blurb: TIER_BLURBS[i] }))];
   const MODES = [["daily", "📅", "Daily Party"], ["endless", "♾️", "Endless"], ["party", "🎉", "Party Mode"]];
   const AVATARS = ["🦊", "🐸", "🍜", "⚡", "🌸", "🐉"];
+  // Character art per game (files in images/<game>/<name>.webp). Only Naruto has art so far; missing pictures just disappear.
+  const ART = { naruto: { left: "sasuke", right: "naruto", daily: "kakashi", endless: "jiraiya", party: "team", win: ["minato", "tsunade", "hashirama", "sakura", "bee", "tobirama", "pain", "toads"] } };
+  const artImg = (slot, cls = "") => { const a = ART[G.id] && ART[G.id][slot]; if (!a) return ""; const n = Array.isArray(a) ? a[dayNum() % a.length] : a;
+    return `<img class="char ${cls}" src="${ROOT}images/${G.id}/${n}.webp" alt="" loading="lazy" onerror="this.remove()">`; };
   const COLLAGE = ["jujutsu-kaisen", "chainsaw-man", "death-note", "bleach", "naruto", "one-piece", "demon-slayer", "attack-on-titan",
     "dragon-ball", "my-hero-academia", "hunter-x-hunter", "spy-x-family", "frieren", "one-punch-man", "evangelion", "cowboy-bebop"];
   const $ = (s, el = document) => el.querySelector(s);
@@ -259,7 +263,7 @@
       <div style="display:flex;gap:6px"><button class="iconbtn" id="btnHelp" title="How to play">❔</button></div>
     </header>
     <main class="wrap">
-      <div class="banner" style="--banner-img:url('${ROOT}images/${G.id}/banner.jpg')">${G.id === "anime" ? `<div class="collage" aria-hidden="true">${COLLAGE.map(s => `<img src="${ROOT}images/anime/${s}.jpg" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}<div class="gamehead"><div class="kicker">${D.name}</div><h1 class="logo">${esc(G.name)}</h1><p class="sub">${esc(G.tagline)}</p></div></div>
+      <div class="banner" style="--banner-img:url('${ROOT}images/${G.id}/banner.jpg')">${G.id === "anime" ? `<div class="collage" aria-hidden="true">${COLLAGE.map(s => `<img src="${ROOT}images/anime/${s}.jpg" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}${ART[G.id] ? `<div class="flank l">${artImg("left")}</div><div class="flank r">${artImg("right")}</div>` : ""}<div class="gamehead"><div class="kicker">${D.name}</div><h1 class="logo">${esc(G.name)}</h1><p class="sub">${esc(G.tagline)}</p></div></div>
       <nav class="tabs" id="tabs">${MODES.map(([id, ic, label]) => `<a href="#${id}" data-tab="${id}">${ic} <span>${label}</span><b class="badge" data-badge="${id}"></b></a>`).join("")}</nav>
       <section id="board"></section>
       <div class="others"><h4>More on ${D.name}</h4><div class="minis">${D.games.filter(g => g.id !== G.id).map(g => `<a class="mini" href="${ROOT}${g.path}">${g.icon} ${g.name}</a>`).join("")}</div></div>
@@ -378,12 +382,9 @@
   function revealOpen(p, tier, answerName, mult) {
     const t = tier ? TIERS[tier] : null;
     const shown = p.answers.filter(a => !a.adult);   // adult titles are accepted but never listed
-    const rarer = shown.filter(a => a.tier > (tier || 0)).sort((a, b) => b.tier - a.tier).slice(0, 4);
     const groups = [5, 4, 3, 2, 1].map(k => ({ k, list: shown.filter(a => a.tier === k) })).filter(g => g.list.length);
     return `${t ? `<div class="tierbadge" style="--tc:${t.color}">${t.emoji} ${t.name}</div><div class="got">“${esc(answerName)}” <b style="color:${t.color}">+${t.pts * (mult || 1)}</b>${mult > 1 ? ` <span class="x2">✨ 2×</span>` : ""}</div>`
                 : `<div class="tierbadge miss">${esc(answerName)}</div>`}
-      ${rarer.length ? `<div class="rarer"><span>${t ? "Rarer answers you could have given:" : "Answers that would have worked:"}</span>${rarer.map(a => `<em style="--c:${TIERS[a.tier].color}">${esc(a.name)} <small>${TIERS[a.tier].pts}</small></em>`).join("")}</div>`
-                     : `<div class="rarer"><span>Nothing rarer on the list. Top answer! 🎉</span></div>`}
       `;
   }
   const enterNext = fn => { keyHandler = e => { if (e.key === "Enter" && !["SUMMARY", "BUTTON", "A", "INPUT", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); fn(); } }; };
@@ -400,7 +401,7 @@
     function render() {
       clearInterval(timer); keyHandler = null;
       if (S.phase === "intro") {
-        board(`<div class="card intro"><h2>Today's ${esc(G.name)} Party</h2>
+        board(`<div class="card intro">${artImg("daily", "intro-art")}<h2>Today's ${esc(G.name)} Party</h2>
           <p>${S.order.length} prompts · one minute each · the same for everyone today</p><p class="x2line">✨ Prompt ${S.double + 1} is worth <b>double points</b> today</p>
           <div class="tierlist mini">${TIERS.slice(1).map(t => `<div><span class="tsym" style="--c:${t.color}">${t.emoji}</span><b style="color:${t.color}">${t.name}</b><span>${t.pts}</span></div>`).join("")}</div>
           <p class="hintline">Name something that fits. The rarer it is, the more points you get.</p>
@@ -427,7 +428,7 @@
         return;
       }
       const tot = total();
-      board(`<div class="card summary"><div class="ptag">Daily #${dayNum()} · ${esc(G.name)}</div>
+      board(`<div class="card summary">${artImg("win", "intro-art")}<div class="ptag">Daily #${dayNum()} · ${esc(G.name)}</div>
         <div class="bigscore">${tot}</div>
         <div class="emrow">${S.results.map(r => r.tier ? TIERS[r.tier].emoji : "⬛").join("")}</div><p class="x2line">✨ Prompt ${S.double + 1} counted double</p>
         <p class="verdict">${verdict(tot / (S.order.length + 1))}</p>
@@ -486,7 +487,7 @@
       $("#tsel").onchange = e => { set.secs = +e.target.value; store.set(K("endlessSettings2"), set); if (cur && lives > 0) ask(true); };
     }
     function intro() {
-      frame(`<div class="card intro"><h2>♾️ Endless</h2><p>Nonstop “Name a ___” prompts. Get one answer per prompt. The rarer the answer, the more points.
+      frame(`<div class="card intro">${artImg("endless", "intro-art")}<h2>♾️ Endless</h2><p>Nonstop “Name a ___” prompts. Get one answer per prompt. The rarer the answer, the more points.
         Wrong guesses are free, but passing or running out of time costs a heart. You have ${LIVES}.</p>
         <button class="btn big" id="go">Start ▶</button></div>`);
       $("#go").onclick = () => ask(); enterNext(() => ask());
@@ -510,7 +511,7 @@
       if (score > best()) store.set(K("endlessBest"), score);
       const over = lives <= 0;
       frame(`<div class="card reveal"><div class="ptag">${esc(cur.q)}</div>${revealOpen(cur, r ? r.item.tier : 0, r ? r.label : timeout ? "⏰ Time's up · −1 ❤️" : "Passed · −1 ❤️")}
-        ${over ? `<div class="bigscore">${score}<small> pts</small></div><p class="verdict">Out of hearts after ${count} prompts.${score >= best() && score ? " New best! 🎉" : ""}</p>` : ""}
+        ${over ? `${artImg("win", "intro-art")}<div class="bigscore">${score}<small> pts</small></div><p class="verdict">Out of hearts after ${count} prompts.${score >= best() && score ? " New best! 🎉" : ""}</p>` : ""}
         <button class="btn big" id="next">${over ? "Play again ▶" : "Next prompt ▶"}</button></div>`);
       const go = over ? () => { score = 0; lives = LIVES; count = 0; ask(); } : () => ask();
       $("#next").onclick = go; $("#next").focus({ preventScroll: true }); enterNext(go);
@@ -524,7 +525,7 @@
   function partySetup() {
     let names = store.get("ap:partyNames", ["Player 1", "Player 2", "Player 3"]).slice(0, 6);
     function render() {
-      board(`<div class="card intro"><h2>🎉 Party Mode</h2><p>Pass one device around. Everyone answers the same prompt in turn, and <b>no repeats</b>. Rarer answers score more. A timeout or a pass is a strike, and three strikes knocks you out. Last one standing, or the top score after 8 rounds, wins!</p>
+      board(`<div class="card intro">${artImg("party", "intro-art")}<h2>🎉 Party Mode</h2><p>Pass one device around. Everyone answers the same prompt in turn, and <b>no repeats</b>. Rarer answers score more. A timeout or a pass is a strike, and three strikes knocks you out. Last one standing, or the top score after 8 rounds, wins!</p>
         <div class="players">${names.map((n, i) => `<div class="pl"><span class="av">${AVATARS[i]}</span><input data-i="${i}" value="${esc(n)}" maxlength="16" aria-label="Player ${i + 1} name">${names.length > 2 ? `<button class="iconbtn" data-rm="${i}" aria-label="Remove player">✕</button>` : ""}</div>`).join("")}</div>
         ${names.length < 6 ? `<button class="btn ghost" id="add">+ Add player</button>` : ""}
         <button class="btn big" id="go">Start the party ▶</button></div>`);
