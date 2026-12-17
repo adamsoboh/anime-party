@@ -387,11 +387,13 @@ body[data-theme="naruto"] .intro h2,body[data-theme="naruto"] .summary h2{font-w
 @media (max-width:760px){.banner .flank .char{height:90%}.intro-art{height:120px}}
 @media (max-width:520px){.banner .flank.l{display:none}}
 
-/* side art: one big picture per margin, tucked partly behind the content */
+/* side art: zoomed-in character tiles that fill both margins and scroll with the page */
 .side{display:none}
-@media (min-width:1200px){
-  .side{display:block;position:fixed;top:56%;transform:translateY(-50%);width:calc((100vw - 1100px)/2 + 150px);max-width:560px;z-index:0;pointer-events:none}
-  .side.l{left:-30px}.side.r{right:-30px}
-  .side .char{display:block;width:100%;max-height:78vh;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+@media (min-width:1400px){
+  body[data-theme="naruto"]{position:relative;overflow-x:hidden}
+  .side{display:flex;flex-direction:column;position:absolute;top:58px;bottom:0;width:calc((100vw - 1100px)/2);z-index:0;pointer-events:none;overflow:hidden;background:#2a1a0c}
+  .side.l{left:0;border-right:4px solid #3b2714}.side.r{right:0;border-left:4px solid #3b2714}
+  .side .tile{flex:0 0 auto;width:100%;aspect-ratio:4/5;overflow:hidden;border-bottom:4px solid #3b2714;background:#2a1a0c}
+  .side .tile .char{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transform:scale(1.25)}
   .wrap{position:relative;z-index:1}
 }

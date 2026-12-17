@@ -20,10 +20,10 @@
   const MODES = [["daily", "📅", "Daily Party"], ["endless", "♾️", "Endless"], ["party", "🎉", "Party Mode"]];
   const AVATARS = ["🦊", "🐸", "🍜", "⚡", "🌸", "🐉"];
   // Character art per game (files in images/<game>/<name>.webp). Only Naruto has art so far; missing pictures just disappear.
-  const ART = { naruto: { left: "sasuke", right: "naruto", sideL: ["minato"], sideR: ["tsunade"], daily: "kakashi", endless: "jiraiya", party: "team", win: ["minato", "tsunade", "hashirama", "sakura", "bee", "tobirama", "pain", "toads"] } };
+  const ART = { naruto: { left: "sasuke", right: "naruto", sideL: ["minato", "sakura", "hashirama", "jiraiya", "kakashi", "tobirama"], sideR: ["tsunade", "pain", "bee", "sasuke", "naruto", "toads"], daily: "kakashi", endless: "jiraiya", party: "team", win: ["minato", "tsunade", "hashirama", "sakura", "bee", "tobirama", "pain", "toads"] } };
   const artImg = (slot, cls = "") => { const a = ART[G.id] && ART[G.id][slot]; if (!a) return ""; const n = Array.isArray(a) ? a[dayNum() % a.length] : a;
     return `<img class="char ${cls}" src="${ROOT}images/${G.id}/${n}.webp" alt="" loading="lazy" onerror="this.remove()">`; };
-  const artImg1 = n => `<img class="char" src="${ROOT}images/${G.id}/${n}.webp" alt="" loading="lazy" onerror="this.remove()">`;
+  const artImg1 = n => `<div class="tile"><img class="char" src="${ROOT}images/${G.id}/${n}.webp" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>`;
   const COLLAGE = ["jujutsu-kaisen", "chainsaw-man", "death-note", "bleach", "naruto", "one-piece", "demon-slayer", "attack-on-titan",
     "dragon-ball", "my-hero-academia", "hunter-x-hunter", "spy-x-family", "frieren", "one-punch-man", "evangelion", "cowboy-bebop"];
   const $ = (s, el = document) => el.querySelector(s);
