@@ -8,11 +8,11 @@ cp index.html 404.html public/
 cp engine.js games.js style.css public/assets/
 for g in anime naruto onepiece lol pokemon; do
   case $g in
-    anime) f="family=Bangers" ;;
+    anime) f="family=Bangers\&family=Nunito:wght@600;700;800;900" ;;
     naruto) f="family=Kaushan+Script\&family=Nunito:wght@600;700;800;900" ;;
-    onepiece) f="family=Pirata+One" ;;
+    onepiece) f="family=Pirata+One\&family=Nunito:wght@600;700;800;900" ;;
     lol) f="family=Cinzel:wght@700;900" ;;
-    pokemon) f="family=Press+Start+2P\&family=Nunito:wght@600;800" ;;
+    pokemon) f="family=Press+Start+2P\&family=Nunito:wght@600;700;800;900" ;;
   esac
   mkdir -p public/$g
   sed -e "s/__GAME__/$g/g" -e "s|__FONT__|$f|" page.html > public/$g/index.html

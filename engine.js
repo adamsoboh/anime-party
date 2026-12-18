@@ -20,12 +20,18 @@
   const MODES = [["daily", "📅", "Daily Party"], ["endless", "♾️", "Endless"], ["party", "🎉", "Party Mode"]];
   const AVATARS = ["🦊", "🐸", "🍜", "⚡", "🌸", "🐉"];
   // Character art per game (files in images/<game>/<name>.webp). Only Naruto has art so far; missing pictures just disappear.
-  const ART = { naruto: { left: "sasuke", right: "naruto", sideL: ["minato", "sakura", "hashirama", "jiraiya", "kakashi", "tobirama"], sideR: ["tsunade", "pain", "bee", "sasuke", "naruto", "toads"], daily: "kakashi", endless: "jiraiya", party: "team", win: ["minato", "tsunade", "hashirama", "sakura", "bee", "tobirama", "pain", "toads"] } };
+  const ART = { naruto: { left: "sasuke", right: "naruto", sideL: ["minato", "sakura", "hashirama", "jiraiya", "kakashi", "tobirama"], sideR: ["tsunade", "pain", "bee", "sasuke", "naruto", "toads"], daily: "kakashi", endless: "jiraiya", party: "team", win: ["minato", "tsunade", "hashirama", "sakura", "bee", "tobirama", "pain", "toads"] },
+    onepiece: { left: "zoro", right: "luffy", sideL: ["ace", "sanji", "law", "crocodile", "doflamingo", "smoker", "jinbe", "kuro"], sideR: ["shanks", "teach", "katakuri", "fujitora", "wyper", "zeff", "krieg", "noland"],
+      daily: "strawhats", endless: "shanks", party: "cp9", win: ["kaidou", "zunesha", "chopper", "robin", "hiriluk", "crocus", "gaimon", "galdino", "ganfall-pierre", "dragon", "kalgara", "noland", "law"] },
+    anime: { framed: true, sideL: ["deku", "guts", "itachi", "jojo", "kaneki", "killua"], sideR: ["luffy", "pain", "roger", "sanji", "sasuke-lee", "spike"],
+      daily: "spike", endless: "jojo", party: "luffy", win: ["roger", "sanji", "itachi", "killua", "deku", "kaneki", "sasuke-lee", "pain", "guts"] },
+    pokemon: { left: "charizard", right: "pikachu", wall: true, daily: "pikachu", endless: "charizard", party: "trainers",
+      win: ["mew", "mewtwo", "snorlax", "eevee", "dragonite", "lapras", "jigglypuff", "psyduck", "gyarados", "haunter", "persian", "bulbasaur", "squirtle", "charmander"] } };
   const artImg = (slot, cls = "") => { const a = ART[G.id] && ART[G.id][slot]; if (!a) return ""; const n = Array.isArray(a) ? a[dayNum() % a.length] : a;
+    if (ART[G.id].framed) cls += " framed"; if (n === "trainers") cls += " pixel";
     return `<img class="char ${cls}" src="${ROOT}images/${G.id}/${n}.webp" alt="" loading="lazy" onerror="this.remove()">`; };
   const artImg1 = n => `<div class="tile"><img class="char" src="${ROOT}images/${G.id}/${n}.webp" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>`;
-  const COLLAGE = ["jujutsu-kaisen", "chainsaw-man", "death-note", "bleach", "naruto", "one-piece", "demon-slayer", "attack-on-titan",
-    "dragon-ball", "my-hero-academia", "hunter-x-hunter", "spy-x-family", "frieren", "one-punch-man", "evangelion", "cowboy-bebop"];
+  const COLLAGE = ["deku", "guts", "itachi", "jojo", "kaneki", "killua", "luffy", "pain", "roger", "sanji", "sasuke-lee", "spike"];
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const store = {
@@ -263,9 +269,10 @@
       <nav class="topnav">${D.games.map(g => `<a href="${ROOT}${g.path}" class="${g.id === G.id ? "active" : ""}">${g.icon} ${g.name}</a>`).join("")}</nav>
       <div style="display:flex;gap:6px"><button class="iconbtn" id="btnHelp" title="How to play">❔</button></div>
     </header>
-    ${ART[G.id] ? `<aside class="side l" aria-hidden="true">${ART[G.id].sideL.map(n => artImg1(n)).join("")}</aside><aside class="side r" aria-hidden="true">${ART[G.id].sideR.map(n => artImg1(n)).join("")}</aside>` : ""}
+    ${ART[G.id] ? (ART[G.id].wall ? ["l", "r"].map(k => `<aside class="side wall ${k}" aria-hidden="true" style="background-image:url('${ROOT}images/${G.id}/wall-${k}.webp')"></aside>`).join("")
+      : `<aside class="side l" aria-hidden="true">${ART[G.id].sideL.map(n => artImg1(n)).join("")}</aside><aside class="side r" aria-hidden="true">${ART[G.id].sideR.map(n => artImg1(n)).join("")}</aside>`) : ""}
     <main class="wrap">
-      <div class="banner" style="--banner-img:url('${ROOT}images/${G.id}/banner.jpg')">${G.id === "anime" ? `<div class="collage" aria-hidden="true">${COLLAGE.map(s => `<img src="${ROOT}images/anime/${s}.jpg" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}${ART[G.id] ? `<div class="flank l">${artImg("left")}</div><div class="flank r">${artImg("right")}</div>` : ""}<div class="gamehead"><div class="kicker">${D.name}</div><h1 class="logo">${esc(G.name)}</h1><p class="sub">${esc(G.tagline)}</p></div></div>
+      <div class="banner" style="--banner-img:url('${ROOT}images/${G.id}/banner.jpg')">${G.id === "anime" ? `<div class="collage" aria-hidden="true">${COLLAGE.map(s => `<img src="${ROOT}images/anime/${s}.webp" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}${ART[G.id] && ART[G.id].left ? `<div class="flank l">${artImg("left")}</div><div class="flank r">${artImg("right")}</div>` : ""}<div class="gamehead"><div class="kicker">${D.name}</div><h1 class="logo">${esc(G.name)}</h1><p class="sub">${esc(G.tagline)}</p></div></div>
       <nav class="tabs" id="tabs">${MODES.map(([id, ic, label]) => `<a href="#${id}" data-tab="${id}">${ic} <span>${label}</span><b class="badge" data-badge="${id}"></b></a>`).join("")}</nav>
       <section id="board"></section>
       <div class="others"><h4>More on ${D.name}</h4><div class="minis">${D.games.filter(g => g.id !== G.id).map(g => `<a class="mini" href="${ROOT}${g.path}">${g.icon} ${g.name}</a>`).join("")}</div></div>
