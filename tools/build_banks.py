@@ -120,6 +120,8 @@ class Bank:
             from round2 import extend
             extend(self)
         except ImportError: pass
+        from round3 import extend3
+        extend3(self)
         from curate import curate
         self.cands = curate(self.topic, self.cands, self.dropped); keep = self.cands
         from hints import hint, fix_prompt, FALLBACK
@@ -134,7 +136,10 @@ class Bank:
         prompts = []
         for c in sorted(keep, key=lambda c: c["seq"]):
             ids = sorted(e["id"] for e in c["ents"])
-            prompts.append({"p": c["p"], "n": c["n"], "e": pack(ids), "g": c["g"], **({"c": 1} if c["c"] else {})})
+            byid = sorted(c["ents"], key=lambda e: e["id"]); c1 = max(3, min(10, rnd(len(byid) / 100)))
+            ok = getattr(self, "ex_ok", None) or (lambda e: True)
+            ex = next((e["name"] for e in byid[:c1] if not e["adult"] and ok(e)), "")
+            prompts.append({"p": c["p"], "n": c["n"], "e": pack(ids), "g": c["g"], "x": ex, **({"c": 1} if c["c"] else {})})
         prompts += self.legacy
         fp = out or os.path.join(ROOT, f"data-{self.topic}.js")
         ent = ["/".join([e["name"]] + e["al"]) for e in order]

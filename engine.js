@@ -378,8 +378,9 @@
     box.querySelector(".acount").textContent = `${Math.min(n, list.length)} of ${list.length} answers`;
   }
   function hintBlock(p) {
-    const ex = /^May spoil/i.test(p.note || "") ? null : p.answers.find(a => a.tier === 1 && !a.adult);
-    return `<div class="hint">${p.note ? `<p>💡 ${esc(p.note)}</p>` : ""}${ex ? `<p class="ex">Example (10 pts): <b>${esc(ex.name)}</b></p>` : ""}</div>`;
+    // the build picks the example ("x"); older data falls back to the first 10-point answer
+    const x = /^May spoil/i.test(p.note || "") ? "" : ("x" in p._o ? p._o.x : ((p.answers.find(a => a.tier === 1 && !a.adult) || {}).name || ""));
+    return `<div class="hint">${p.note ? `<p>💡 ${esc(p.note)}</p>` : ""}${x ? `<p class="ex">Example (10 pts): <b>${esc(x)}</b></p>` : ""}</div>`;
   }
   function revealOpen(p, tier, answerName, mult) {
     const t = tier ? TIERS[tier] : null;
