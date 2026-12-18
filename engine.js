@@ -260,6 +260,18 @@
 
   /* ---------- shell ---------- */
   const app = $("#app");
+  // Side art: as many whole tiles as fit the column (each about 4:5), stretched to fill it exactly, so no picture is cut off.
+  function fitSides() {
+    document.querySelectorAll(".side[data-names]").forEach(side => {
+      const W = side.clientWidth, H = side.clientHeight; if (!W || !H) return;
+      const names = side.dataset.names.split(","), want = Math.max(1, Math.round(H / (W * 1.25)));
+      if (side.children.length === want) return;
+      side.innerHTML = Array.from({ length: want }, (_, i) => artImg1(names[i % names.length])).join("");
+    });
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fitSides)).observe(document.body);
+  window.addEventListener("resize", fitSides);
+  if (ART[G.id]) document.body.classList.add("hasart");
   let mode = "daily", timer = null, keyHandler = null;
   function shell() {
     document.title = `${G.name} · ${D.name}: the daily anime guessing game`;
@@ -270,14 +282,14 @@
       <div style="display:flex;gap:6px"><button class="iconbtn" id="btnHelp" title="How to play">❔</button></div>
     </header>
     ${ART[G.id] ? (ART[G.id].wall ? ["l", "r"].map(k => `<aside class="side wall ${k}" aria-hidden="true" style="background-image:url('${ROOT}images/${G.id}/wall-${k}.webp')"></aside>`).join("")
-      : `<aside class="side l" aria-hidden="true">${ART[G.id].sideL.map(n => artImg1(n)).join("")}</aside><aside class="side r" aria-hidden="true">${ART[G.id].sideR.map(n => artImg1(n)).join("")}</aside>`) : ""}
+      : `<aside class="side l" aria-hidden="true" data-names="${ART[G.id].sideL.join(",")}"></aside><aside class="side r" aria-hidden="true" data-names="${ART[G.id].sideR.join(",")}"></aside>`) : ""}
     <main class="wrap">
       <div class="banner" style="--banner-img:url('${ROOT}images/${G.id}/banner.jpg')">${G.id === "anime" ? `<div class="collage" aria-hidden="true">${COLLAGE.map(s => `<img src="${ROOT}images/anime/${s}.webp" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}${ART[G.id] && ART[G.id].left ? `<div class="flank l">${artImg("left")}</div><div class="flank r">${artImg("right")}</div>` : ""}<div class="gamehead"><div class="kicker">${D.name}</div><h1 class="logo">${esc(G.name)}</h1><p class="sub">${esc(G.tagline)}</p></div></div>
       <nav class="tabs" id="tabs">${MODES.map(([id, ic, label]) => `<a href="#${id}" data-tab="${id}">${ic} <span>${label}</span><b class="badge" data-badge="${id}"></b></a>`).join("")}</nav>
       <section id="board"></section>
-      <div class="others"><h4>More on ${D.name}</h4><div class="minis">${D.games.filter(g => g.id !== G.id).map(g => `<a class="mini" href="${ROOT}${g.path}">${g.icon} ${g.name}</a>`).join("")}</div></div>
     </main>
-    <footer>${D.name} is a free, unofficial fan project. ${esc(G.topic)} and all related names belong to their respective owners.<br>Rarity comes from wiki and database popularity, not live player data. Your scores are saved in this browser.</footer>
+    <div class="pagefoot"><div class="others"><h4>More on ${D.name}</h4><div class="minis">${D.games.filter(g => g.id !== G.id).map(g => `<a class="mini" href="${ROOT}${g.path}">${g.icon} ${g.name}</a>`).join("")}</div></div>
+    <footer>${D.name} is a free, unofficial fan project. ${esc(G.topic)} and all related names belong to their respective owners.<br>Rarity comes from wiki and database popularity, not live player data. Your scores are saved in this browser.</footer></div>
     <div class="modal" id="mHelp"><div class="card"><button class="iconbtn x" data-close>✕</button>${helpHTML()}</div></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
     app.addEventListener("click", e => {
