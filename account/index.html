@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Anime Party · player card, streaks and friends</title>
+<meta name="description" content="Your Anime Party player card: streaks, score history, best scores and a friend leaderboard, synced across devices with Google sign-in.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛩️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/account.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../">⛩️ <span>Anime Party</span></a>
+  <nav class="gnav" id="gnav"></nav>
+</header>
+<main class="page">
+  <section class="hero">
+    <div class="eyebrow">Your player card</div>
+    <h1>My Anime Party</h1>
+    <p class="sub">Streaks, scores and friends. One history on every device.</p>
+  </section>
+  <div id="root"><div class="panel"><p class="muted">Loading…</p></div></div>
+</main>
+<footer class="foot"><a href="../privacy/">Privacy</a> · <a href="mailto:anime@animeparty.top">anime@animeparty.top</a><br>Anime Party is a free, unofficial fan project.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/games.js"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/account-page.js"></script>
+</body>
+</html>

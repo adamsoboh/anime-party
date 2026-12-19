@@ -71,7 +71,7 @@
     await sync();
     const pend = LS.get("ap:pendingAdd", null);
     if (pend && profile && profile.username) { LS.del("ap:pendingAdd"); addFriend(pend, true); }
-    else if (pend || (profile && !profile.username)) open("friends");
+
     paintButton(); if (panelOpen()) paint();
     fillFriendsToday();
   }
@@ -147,7 +147,8 @@
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) m.classList.remove("open"); });
     m.addEventListener("click", onClick); m.addEventListener("input", onInput); m.addEventListener("submit", onSubmit);
   }
-  function open(t) { ensureModal(); if (t) tab = t; $("#mAcct").classList.add("open"); paint(); }
+  // the full profile lives on its own page now
+  function open(t) { location.href = ROOT + "account/?g=" + (G ? G.id : "") + (t === "friends" ? "#friends" : ""); }
   function paintButton() {
     const b = $("#btnAcct"); if (!b) return;
     const pic = user && user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture);
@@ -276,7 +277,7 @@
   if (inv) {
     LS.set("ap:pendingAdd", inv.toUpperCase().replace(/[^A-Z0-9_]/g, ""));
     qs.delete("add"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
-    setTimeout(() => { if (!user) { open("friends"); toast("Sign in to accept the friend invite"); } }, 1500);
+    location.replace(ROOT + "account/?add=" + encodeURIComponent(inv));
   }
   window.AP_ACCOUNT = { open, statsFor, localDays };
   paintButton(); init();
