@@ -456,3 +456,14 @@ body[data-theme="anime"] .collage img{filter:grayscale(1) contrast(1.15)}
 .ftoday .mav{width:26px;height:26px;border-radius:7px;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;font-size:15px;border:2px solid rgba(0,0,0,.15)}
 .ftoday .mav img,.ftoday .mav svg{width:100%;height:100%;object-fit:cover;display:block}
 .ftoday .mav .emo{width:100%;height:100%;display:grid;place-items:center}
+/* home page account button */
+.acctlink{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;text-decoration:none;font-weight:800;font-size:14px;color:#231a33!important;background:#ffd166;border:2px solid #231a33;border-radius:999px;padding:5px 14px 5px 6px;box-shadow:0 3px 0 #231a33;transition:transform .08s,box-shadow .08s}
+.acctlink:hover{transform:translateY(-1px);box-shadow:0 4px 0 #231a33}
+.acctlink:active{transform:translateY(2px);box-shadow:0 1px 0 #231a33}
+.acctlink .ai{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;overflow:hidden;border:2px solid #231a33}
+.acctlink .ai img,.acctlink .ai svg{width:100%;height:100%;object-fit:cover;display:block}
+.acctlink .ai .emo{width:100%;height:100%;display:grid;place-items:center}
+.acctlink.in{background:#fff}
+.acctlink .an{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.topbar{flex-wrap:wrap}.acctlink{order:2}.topnav{order:3;width:100%}}
+@media (max-width:640px){.acctlink{margin-left:auto;padding-right:10px}.acctlink .an{max-width:96px}}

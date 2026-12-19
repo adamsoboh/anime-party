@@ -15,6 +15,7 @@
 <header class="topbar">
   <a class="brand" href="./"><span class="mark">⛩️</span>Anime Party</a>
   <nav class="topnav" id="nav"></nav>
+  <a class="acctlink" id="acct" href="account/"><span class="ai">👤</span><span class="an">Sign in</span></a>
 </header>
 <main class="wrap">
   <section class="hero">
@@ -32,6 +33,8 @@
 </main>
 <footer>Anime Party is a free, unofficial fan project and is not affiliated with any of the franchises featured. All names and images belong to their respective owners.</footer>
 <script src="assets/games.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/avatars.js"></script>
 <script>
 {
   const D = window.DOJO;
@@ -61,6 +64,27 @@
     el.textContent = [s/3600,(s%3600)/60,s%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":"); };
   tick(); setInterval(tick, 1000);
 }
+// account button: "Sign in" for guests; picture and name once signed in (sign-in code only loads for signed-in players)
+(function () {
+  const C = window.AP_SUPABASE, a = document.getElementById("acct");
+  if (!C) return;
+  let tok = null; try { tok = JSON.parse(localStorage.getItem("sb-" + new URL(C.url).hostname.split(".")[0] + "-auth-token")); } catch (e) {}
+  const u = tok && (tok.user || (tok.currentSession && tok.currentSession.user));
+  if (!u) return;
+  const md = u.user_metadata || {}, pic = md.picture || md.avatar_url;
+  const esc = s => String(s || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const paint = p => { a.title = "My Anime Party"; a.querySelector(".ai").innerHTML = p && window.AP_AVATARS ? window.AP_AVATARS.html(p) : pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">` : "👤";
+    a.querySelector(".an").textContent = p ? (p.display_name || (p.username ? "@" + p.username : "My profile")) : "My profile"; a.classList.add("in"); };
+  paint(null);
+  const s = document.createElement("script"); s.src = "assets/supabase.js";
+  s.onload = async () => {
+    const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
+    const { data } = await sb.auth.getSession(); if (!data || !data.session) { a.classList.remove("in"); a.querySelector(".ai").textContent = "👤"; a.querySelector(".an").textContent = "Sign in"; return; }
+    const { data: p } = await sb.from("profiles").select("username, display_name, avatar_kind, avatar_value, avatar_bg").eq("id", data.session.user.id).maybeSingle();
+    if (p) paint(p);
+  };
+  document.head.appendChild(s);
+})();
 </script>
 </body>
 </html>
