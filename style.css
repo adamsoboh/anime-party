@@ -448,3 +448,11 @@ body[data-theme="anime"] .collage img{filter:grayscale(1) contrast(1.15)}
 .linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
 .err{color:#e5484d;min-height:1em;margin:6px 0 0;font-size:13px}
 .ftoday{max-width:460px;margin:18px auto 6px;text-align:left}.ftoday h4{text-align:center;margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+#btnAcct .hav{width:24px;height:24px;border-radius:7px;overflow:hidden;display:grid;place-items:center;font-size:15px}
+#btnAcct .hav img,#btnAcct .hav svg{width:100%;height:100%;object-fit:cover;display:block}
+#btnAcct .hav .emo{width:100%;height:100%;display:grid;place-items:center}
+.ftoday .lbp{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:700}
+.ftoday .lbp:hover span{text-decoration:underline}
+.ftoday .mav{width:26px;height:26px;border-radius:7px;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;font-size:15px;border:2px solid rgba(0,0,0,.15)}
+.ftoday .mav img,.ftoday .mav svg{width:100%;height:100%;object-fit:cover;display:block}
+.ftoday .mav .emo{width:100%;height:100%;display:grid;place-items:center}

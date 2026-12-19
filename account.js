@@ -76,7 +76,7 @@
     fillFriendsToday();
   }
   async function loadProfile() {
-    const { data } = await sb.from("profiles").select("id, username, friend_code").eq("id", user.id).maybeSingle();
+    const { data } = await sb.from("profiles").select("id, username, friend_code, display_name, avatar_kind, avatar_value, avatar_bg").eq("id", user.id).maybeSingle();
     profile = data || null;
   }
   // Upload this browser's finished Dailies and Endless bests, then pull everything back
@@ -152,7 +152,7 @@
   function paintButton() {
     const b = $("#btnAcct"); if (!b) return;
     const pic = user && user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture);
-    b.innerHTML = pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">` : "👤";
+    b.innerHTML = profile && window.AP_AVATARS ? `<span class="hav">${window.AP_AVATARS.html(profile)}</span>` : pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">` : "👤";
     b.title = user ? "Your stats and friends" : "Your stats (sign in to sync and add friends)";
   }
   function rowsFor() {
@@ -206,7 +206,7 @@
   function lbTable(lb, compact) {
     if (!lb || !lb.length) return `<p class="muted">Nobody to compare with yet.</p>`;
     return `<table class="lb"><thead><tr><th></th><th>Player</th><th>Today</th>${compact ? "" : "<th>Best</th><th>🔥</th><th>♾️</th>"}</tr></thead><tbody>${lb.map((r, i) =>
-      `<tr class="${r.me ? "me" : ""}"><td>${r.score != null ? i + 1 : ""}</td><td>@${esc(r.username)}</td><td>${r.score != null ? `<b>${r.score}</b>` : `<span class="muted">not yet</span>`}</td>${compact ? "" : `<td>${r.best ?? "–"}</td><td>${r.streak || 0}</td><td>${r.endless ?? "–"}</td>`}</tr>`).join("")}</tbody></table>`;
+      `<tr class="${r.me ? "me" : ""}"><td>${r.score != null ? i + 1 : ""}</td><td><a class="lbp" href="${ROOT}account/?u=${encodeURIComponent(r.username)}">${window.AP_AVATARS ? `<span class="mav">${window.AP_AVATARS.html(r)}</span>` : ""}<span>${esc(r.display_name || "@" + r.username)}${r.tags && r.tags.length ? " " + r.tags.slice(0, 2).map(t => t.emoji ? esc(t.emoji) : "").join("") : ""}</span></a></td><td>${r.score != null ? `<b>${r.score}</b>` : `<span class="muted">not yet</span>`}</td>${compact ? "" : `<td>${r.best ?? "–"}</td><td>${r.streak || 0}</td><td>${r.endless ?? "–"}</td>`}</tr>`).join("")}</tbody></table>`;
   }
   async function paint() {
     const body = $("#acctBody"); if (!body) return;
@@ -246,8 +246,8 @@
     if (f.dataset.form === "uname") {
       const u = f.u.value.trim().toLowerCase(), err = $("#unErr");
       if (!/^[a-z0-9_]{3,20}$/.test(u)) { err.textContent = "Use 3 to 20 letters, numbers or _."; return; }
-      const { error } = await sb.from("profiles").update({ username: u }).eq("id", user.id);
-      if (error) { err.textContent = /duplicate|unique/i.test(error.message) ? "That username is taken." : errText(error); return; }
+      const { error } = await sb.rpc("set_username", { u });
+      if (error) { err.textContent = errText(error); return; }
       await loadProfile(); paintButton();
       const pend = LS.get("ap:pendingAdd", null); if (pend) { LS.del("ap:pendingAdd"); await addFriend(pend); }
       paint(); fillFriendsToday();
