@@ -49,7 +49,7 @@
   };
   document.getElementById("nav").innerHTML = D.games.map(g => `<a href="${g.path}">${g.icon} ${g.name}</a>`).join("");
   document.getElementById("cards").innerHTML = D.games.map((g,i) => {
-    const d = get(`ap:${g.id}:dp:${day}`), eb = get(`ap:${g.id}:endlessBest`) || 0;
+    const d = get(`ap:${g.id}:dp5:${day}`), eb = get(`ap:${g.id}:endlessBest`) || 0;
     const st = get(`ap:${g.id}:stats`);
     const score = d && d.done ? d.results.reduce((t, r) => t + (r.pts || 0), 0) : null;
     const chips = `<span class="chip ${score !== null ? 'ok' : ''}">📅 ${score !== null ? `Today ✓ ${score} pts` : 'Daily Party'}</span><span class="chip">♾️ ${eb ? `Best ${eb}` : 'Endless'}</span>`;
