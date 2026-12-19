@@ -279,7 +279,7 @@
     <header class="topbar">
       <a class="brand" href="${ROOT}"><span class="mark">⛩️</span>${D.name}</a>
       <nav class="topnav">${D.games.map(g => `<a href="${ROOT}${g.path}" class="${g.id === G.id ? "active" : ""}">${g.icon} ${g.name}</a>`).join("")}</nav>
-      <div style="display:flex;gap:6px"><button class="iconbtn" id="btnHelp" title="How to play">❔</button></div>
+      <div style="display:flex;gap:6px"><button class="iconbtn" id="btnAcct" title="Your stats and friends">👤</button><button class="iconbtn" id="btnHelp" title="How to play">❔</button></div>
     </header>
     ${ART[G.id] ? (ART[G.id].wall ? ["l", "r"].map(k => `<aside class="side wall ${k}" aria-hidden="true" style="background-image:url('${ROOT}images/${G.id}/wall-${k}.webp')"></aside>`).join("")
       : `<aside class="side l" aria-hidden="true" data-names="${ART[G.id].sideL.join(",")}"></aside><aside class="side r" aria-hidden="true" data-names="${ART[G.id].sideR.join(",")}"></aside>`) : ""}
@@ -456,10 +456,11 @@
         <p class="verdict">${verdict(tot / (S.order.length + 1))}</p>
         <div class="srows">${S.results.map((r, i) => { const t = r.tier ? TIERS[r.tier] : null; const p = OPEN[r.pid]; return `<details class="srow-d"><summary class="srow"><span class="tdot" style="background:${t ? t.color : "#3a3a3a"}"></span><span class="sq">${esc(p.q)}</span><span class="sa">${t ? esc(r.answer) : "—"}</span><b>${r.pts || 0}${i === S.double ? " ✨" : ""}</b></summary>
           ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}<p class="mine">${t ? `You said “${esc(r.answer)}” · ${t.emoji} ${t.name}` : "You didn't get this one. Here is everything that counted:"}</p>${answerBox(p)}</details>`; }).join("")}</div>
+        <div id="friendsToday"></div>
         <div class="btnrow"><button class="btn" id="share">📋 Share result</button><a class="btn ghost" href="#endless">♾️ Play Endless</a><a class="btn ghost" href="#party">🎉 Party Mode</a></div>
         <p style="margin:16px 0 0;color:var(--muted)">Next party in</p><div class="countdown" id="cd">--:--:--</div></div>`);
       $("#share").onclick = () => share(`🎉 ${D.name} · ${G.name} #${dayNum()}\n${S.results.map(r => r.tier ? TIERS[r.tier].emoji : "⬛").join("")} ${tot} pts (✨2× on #${S.double + 1})`);
-      countdown();
+      countdown(); window.dispatchEvent(new Event("ap:summary"));
     }
     function finish(r) {
       if (S.phase !== "ask") return;
@@ -481,6 +482,7 @@
     st.streak = st.last === dayKey(-1) ? st.streak + 1 : 1; st.maxStreak = Math.max(st.maxStreak, st.streak); st.last = dayKey();
     S.results.forEach(r => st.tiers[r.tier || 0]++);
     store.set(K("stats"), st);
+    window.dispatchEvent(new CustomEvent("ap:daily", { detail: { game: G.id, day: dayKey(), score: tot, save: S } }));
   }
   let cdT;
   function countdown() {
@@ -530,7 +532,7 @@
       clearInterval(timer); count++;
       if (r) { score += TIERS[r.item.tier].pts; if (r.item.tier >= 4) burst(TIERS[r.item.tier].color); }
       else lives--;
-      if (score > best()) store.set(K("endlessBest"), score);
+      if (score > best()) { store.set(K("endlessBest"), score); window.dispatchEvent(new CustomEvent("ap:endless", { detail: { game: G.id, score } })); }
       const over = lives <= 0;
       frame(`<div class="card reveal"><div class="ptag">${esc(cur.q)}</div>${revealOpen(cur, r ? r.item.tier : 0, r ? r.label : timeout ? "⏰ Time's up · −1 ❤️" : "Passed · −1 ❤️")}
         ${over ? `${artImg("win", "intro-art")}<div class="bigscore">${score}<small> pts</small></div><p class="verdict">Out of hearts after ${count} prompts.${score >= best() && score ? " New best! 🎉" : ""}</p>` : ""}
@@ -615,5 +617,8 @@
   }
 
   window.__ap = { checkOpen, OPEN, dailyPlan, dayKey, dayNum };   // used by tests
+  // the account script (account.js) restores a Daily finished on another device and asks for a redraw
+  window.AP_DKEY = day => K("dp5:" + day);
+  window.addEventListener("ap:sync", () => route());
   shell(); route();
 })();

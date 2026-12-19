@@ -5,7 +5,8 @@ set -e
 rm -rf public
 mkdir -p public/assets public/data public/images
 cp index.html 404.html public/
-cp engine.js games.js style.css public/assets/
+cp engine.js games.js style.css account.js config.js public/assets/
+cp vendor/supabase.js public/assets/supabase.js
 for g in anime naruto onepiece lol pokemon; do
   case $g in
     anime) f="family=Bangers\&family=Nunito:wght@600;700;800;900" ;;
