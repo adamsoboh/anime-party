@@ -42,13 +42,6 @@
   const D = window.DOJO;
   const day = window.AP_DAY(), yday = window.AP_DAY(-1);
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
-  const blurbs = {
-    anime:   "Name an anime food, a trope, a Japanese word every fan knows… prompts from all over anime.",
-    naruto:  "Name a jutsu, a ninja tool, a place in the Hidden Leaf… the rarer, the better.",
-    onepiece:"Name a Devil Fruit, a Straw Hat attack, an island… dig deep into the Grand Line.",
-    lol:     "Name an item, a skin line, some League slang… show off your deep League knowledge.",
-    pokemon: "Name a move, an item, a Ghost type… gotta name the rare ones."
-  };
   document.getElementById("nav").innerHTML = D.games.map(g => `<a href="${g.path}">${g.icon} ${g.name}</a>`).join("");
   document.getElementById("cards").innerHTML = D.games.map((g,i) => {
     const d = get(`ap:${g.id}:dp5:${day}`), eb = get(`ap:${g.id}:endlessBest`) || 0;
@@ -58,7 +51,7 @@
     const streak = st && st.streak && (st.last === day || st.last === yday) ? `<span class="chip">🔥 ${st.streak}</span>` : "";
     return `<a class="gcard skin-${g.id} ${i===0?'feature':''}" href="${g.path}">
       <div class="art" style="--art-img:url('images/${g.id}/banner.jpg')"><div class="gi">${g.icon}</div></div>
-      <div class="body"><h3>${g.name}</h3><p>${blurbs[g.id]}</p>
+      <div class="body"><h3>${g.name}</h3>
         <div class="chips">${chips}${streak}</div><span class="play">Play ▶</span></div></a>`;
   }).join("");
   const el = document.getElementById("cd");
