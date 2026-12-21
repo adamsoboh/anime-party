@@ -11,7 +11,7 @@ def title(s): return s.replace("-", " ").title()
 def art(w): return "an" if (w[0].lower() in "aeiou" or (len(w) == 1 and w.lower() in "fhlmnrsx")) else "a"
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV", 5: "V"}
 STATS = {"1": "HP", "2": "Attack", "3": "Defense", "4": "Special Attack", "5": "Special Defense", "6": "Speed"}
-TYPES = {r["id"]: r["identifier"] for r in rows("types") if int(r["id"]) <= 17}
+TYPES = {r["id"]: r["identifier"] for r in rows("types") if int(r["id"]) <= 18}   # 18 = Fairy (was left out, which gave Clefairy no type)
 TYPE_NAMES = {k: title(v) for k, v in TYPES.items()}
 STOP = set("""this that with from they their them have has had will which when what where while into onto over under than then also only very much more most many some such these those there been being were was are and for the its it's not but can could would should about after before again against between during each other out off own same both just once here how why who whom whose any all few nor too then because until""".split())
 

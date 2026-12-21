@@ -108,7 +108,7 @@
     return { answers, exact, buckets, tok };
   }
   const OPEN = (window.OPEN || []).map((o, i) => {
-    const p = { id: i, q: o.p, k: o.k || o.p, off: !!o.r, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };   // k: schedule key (a reworded prompt keeps its old one); off: retired
+    const p = { id: i, q: o.p, k: o.k || o.p, off: !!o.r, rf: o.rf || 0, af: o.af || 0, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };   // k: schedule key (a reworded prompt keeps its old one); off: retired
     p.thin = (o.e ? o.e.split(",").length : (o.a || "").split("|").length) < 20;   // thin prompts (10 to 19 answers) stay out of the Daily
     Object.defineProperty(p, "idx", { get() { return p._b || (p._b = build(o)); } });
     Object.defineProperty(p, "answers", { get() { return p.idx.answers; } });
@@ -245,8 +245,9 @@
   }
   function dailyPlan(dn) {
     const dnum = dn == null ? dayNum() : dn, day = Math.max(0, dnum - 1), sd = hash(G.id + ":v4");
-    // retired prompts leave the Daily from RETIRED_FROM on, so a Daily already under way that day keeps the same prompts for everyone
-    const DAILY = OPEN.filter(p => !p.thin && !(p.off && dnum >= RETIRED_FROM));
+    // retired prompts leave the Daily from their day (rf, or RETIRED_FROM) and added ones join on theirs (af), so a Daily already
+    // under way keeps the same prompts for everyone; Endless and Party use the current set at once
+    const DAILY = OPEN.filter(p => !p.thin && !(p.off && dnum >= (p.rf || RETIRED_FROM)) && !(p.af && dnum < p.af));   // rf/af: day a change starts
     let chars = DAILY.filter(p => p.char), other = DAILY.filter(p => !p.char);
     if (chars.length < 150 || other.length < 500 || chars.length / DAILY.length > 0.35) { other = DAILY.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
     const qc = chars.length ? famPool(chars, sd ^ 0xc) : null, qo = famPool(other, sd);

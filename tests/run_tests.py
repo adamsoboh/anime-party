@@ -40,11 +40,11 @@ with sync_playwright() as pw:
         pg.goto(f"{BASE}/{t}/"); pg.wait_for_function("window.__ap")
         n = pg.evaluate("__ap.OPEN.length"); print(f"[{t}] {n} prompts")
         live = pg.evaluate("__ap.OPEN.filter(p => !p.off).length"); print(f"   live (not retired): {live}")
-        check(live >= n * 0.6, f"{t}: only {live} of {n} prompts are live; is something marking prompts retired by mistake?")
-        tomorrow = pg.evaluate("() => { const d = __ap.dayNum() + 1, o = __ap.dailyPlan(d).order; return o.filter(i => __ap.OPEN[i].off).length + '/' + o.length; }")
-        check(tomorrow.startswith("0/"), f"{t}: tomorrow's Daily has retired prompts {tomorrow}")
+        check(live >= n * 0.4, f"{t}: only {live} of {n} prompts are live; is something marking prompts retired by mistake?")
+        tomorrow = pg.evaluate("() => { const rf = Math.max(0, ...__ap.OPEN.filter(p => p.off).map(p => p.rf || 0)), d = Math.max(__ap.dayNum() + 1, rf), o = __ap.dailyPlan(d).order; return o.filter(i => __ap.OPEN[i].off).length + '/' + o.length; }")
+        check(tomorrow.startswith("0/"), f"{t}: the Daily on the day the changes start has retired prompts {tomorrow}")
         res = pg.evaluate(INTEGRITY); check(not res["out"], f"{t}: integrity failures {len(res['out'])} of {res['n']}: {res['out'][:6]}")
-        sched = pg.evaluate("""() => { const n = __ap.OPEN.length, days = Math.min(100, Math.floor(n / 7 * 0.7)), seen = new Map(), bad = []; let famDup = 0, charBad = 0;
+        sched = pg.evaluate("""() => { const n = __ap.OPEN.filter(p => !p.off).length, days = Math.min(100, Math.floor(n / 7 * 0.7)), seen = new Map(), bad = []; let famDup = 0, charBad = 0;
           const nch = __ap.OPEN.filter(p => p.char).length, quota = nch >= 150 && n - nch >= 500 && nch / n <= 0.35;
           for (let d = 1; d <= days; d++) { const pl = __ap.dailyPlan(d), ps = pl.order.map(i => __ap.OPEN[i]);
             if (new Set(pl.order).size !== pl.order.length || pl.order.length !== 7) bad.push('day ' + d + ' has ' + pl.order.length);

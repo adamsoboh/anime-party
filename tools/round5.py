@@ -18,7 +18,7 @@ def fam(game, name, note, src, prompts, pf):
     for p, ans, *h in prompts:
         ans = sorted(set(a for a in ans if a), key=lambda a: (-pf(a), a))
         if len(ans) < 18: continue
-        ps.append({"p": p, "n": len(ans), "ex": ans[:2], "last": ans[-2:][::-1], "h": h[0] if h else ""})
+        ps.append({"p": p, "n": len(ans), "ex": ans[:2], "last": ans[-2:][::-1], "h": h[0] if h else "", "all": ans})
     return {"game": game, "fam": name, "note": note, "kind": "new", "src": src, "ps": ps} if ps else None
 out = []
 # ---------------- Naruto (Narutopedia structured data) ----------------
