@@ -487,8 +487,8 @@ body[data-theme="hub"] .gcard .body{padding:30px 16px 16px;gap:7px}
 body[data-theme="hub"] .gcard h3{font-size:26px}
 body[data-theme="hub"] .gcard.feature{min-height:0}
 body[data-theme="hub"] .gcard.feature .body{padding:18px 22px}
-.intro{text-align:center;margin:0 0 30px}
-.intro p{color:var(--muted);font-size:18px;margin:0 auto;max-width:34em}
+.homeintro{text-align:center;margin:0 auto 30px}
+.homeintro p{color:var(--muted);font-size:18px;margin:0 auto;max-width:34em}
 /* mode chips on the cards: solid pill in the card's own colours, readable on every skin and in both modes */
 .gcard .chip{background:var(--gp);color:var(--gt)!important;border:1.5px solid var(--gl);opacity:1;font-weight:900}
 .gcard .chip.ok{background:#22c55e;border-color:#178a43;color:#fff!important}
@@ -506,7 +506,7 @@ body[data-theme="hub"] .gcard.feature .body{padding:18px 22px}
   body[data-theme="hub"] .gcard .chip{font-size:11px;padding:3px 7px}
   body[data-theme="hub"] .gcard .play{padding:8px}
   body[data-theme="hub"] .hero{padding:14px 0 0}
-  .intro p{font-size:16px}
+  .homeintro p{font-size:16px}
 }
 @media (max-width:760px){
   body[data-theme="hub"] .gcard.feature .art{height:auto;align-self:stretch}
