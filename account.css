@@ -246,3 +246,12 @@ body{
 .field input{box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
 @media (max-width:920px){#gnav{display:none}}   /* game links: the page already lists every game below */
 .brand{white-space:nowrap}
+/* admin: tag players right from the list */
+.plist .arow{display:block}
+.arow-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.arow-top .plink{flex:1}
+.arow.open{background:var(--soft2);border-radius:12px;padding:11px 10px}
+.qtags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px 48px}
+.qtags p{flex-basis:100%;margin:2px 0 0}
+.qtags .tagtoggle[disabled]{opacity:.3}
+@media (max-width:560px){.qtags{margin-left:0}}

@@ -210,6 +210,7 @@
 
   /* ---------- admin panel (only for admins; the database checks too) ---------- */
   const SWATCH = ["#ff5c8a", "#ffd166", "#3ddc97", "#5ab8ff", "#b69cff", "#ffb26b", "#ff6b6b", "#231a33", "#cfd6e3", "#ffffff"];
+  let adminOpen = null;   // player whose tag picker is open in the admin list
   async function loadAdmin() {
     if (!adminTags) { const { data } = await sb.from("tags").select("id, name, emoji, color").order("created_at"); adminTags = data || []; }
     if (!adminHits) { const { data, error } = await sb.rpc("admin_search", { q: adminQ }); adminHits = error ? [] : (data || []); }
@@ -232,7 +233,10 @@
       <h3 class="sec">Players</h3>
       <form data-form="asearch" class="field"><input name="q" value="${esc(adminQ)}" placeholder="Search username, display name, email or friend code" autocomplete="off"><button class="btn sun">Search</button></form>
       <p class="muted small">${adminQ ? `Results for “${esc(adminQ)}”` : "Newest players"} (${adminHits.length})</p>
-      <ul class="list plist">${adminHits.map(p => `<li>${viewLink(p.username ? p : { ...p, username: p.id }, `${mini(p)}<span class="pn"><b>${esc(p.display_name || (p.username ? "@" + p.username : "(no username yet)"))}</b><small>${p.username && p.display_name ? "@" + esc(p.username) + " · " : ""}${esc(p.email || "")} · joined ${fmtDate(p.joined)}</small>${p.tags && p.tags.length ? `<span class="ptags sm">${p.tags.map(t => tagPill(t)).join("")}</span>` : ""}</span>`)}</li>`).join("")}</ul>
+      <ul class="list plist">${adminHits.map(p => { const open = adminOpen === p.id, has = new Set((p.tags || []).map(t => t.id));
+        return `<li class="arow${open ? " open" : ""}"><div class="arow-top">${viewLink(p.username ? p : { ...p, username: p.id }, `${mini(p)}<span class="pn"><b>${esc(p.display_name || (p.username ? "@" + p.username : "(no username yet)"))}</b><small>${p.username && p.display_name ? "@" + esc(p.username) + " · " : ""}${esc(p.email || "")} · joined ${fmtDate(p.joined)}</small>${p.tags && p.tags.length ? `<span class="ptags sm">${p.tags.map(t => tagPill(t)).join("")}</span>` : ""}</span>`)}
+          <button class="btn sm ${open ? "" : "ghost"}" data-tagsfor="${esc(p.id)}">🏷️ ${open ? "Done" : "Tags"}</button></div>
+          ${open ? `<div class="qtags">${adminTags.length ? adminTags.map(t => `<button class="tagtoggle ${has.has(t.id) ? "on" : ""}" data-qtag="${t.id}" data-quid="${esc(p.id)}">${tagPill(t)}${has.has(t.id) ? " ✓" : ""}</button>`).join("") : `<span class="muted small">Make a tag above first.</span>`}<p class="muted small">Tap a tag to give it, tap again to take it away.</p></div>` : ""}</li>`; }).join("")}</ul>
     </section>`;
   }
   function footHTML() {
@@ -396,6 +400,17 @@
     if (t.dataset.emo) { Object.assign(pick, { avatar_kind: "emoji", avatar_value: t.dataset.emo, avatar_bg: pick.avatar_bg || "#ffd166", file: null }); return paintPicker(); }
     if (t.dataset.bg) { Object.assign(pick, { avatar_bg: t.dataset.bg }); if (pick.avatar_kind !== "emoji") Object.assign(pick, { avatar_kind: "emoji", avatar_value: "🍥", file: null }); return paintPicker(); }
     // admin
+    if (t.dataset.tagsfor) { adminOpen = adminOpen === t.dataset.tagsfor ? null : t.dataset.tagsfor; return render(); }
+    if (t.dataset.qtag) {
+      const tid = +t.dataset.qtag, uid = t.dataset.quid, on = t.classList.contains("on"), hit = (adminHits || []).find(h => h.id === uid);
+      t.disabled = true;
+      const { error } = await sb.rpc(on ? "admin_take_tag" : "admin_give_tag", { uid, tid });
+      t.disabled = false;
+      if (error) return toast(errText(error));
+      if (hit) hit.tags = on ? (hit.tags || []).filter(x => x.id !== tid) : [...(hit.tags || []), adminTags.find(x => x.id === tid)].filter(Boolean);
+      if (profile && uid === profile.id) await loadProfile();
+      toast(on ? "Tag removed" : "Tag given 🎉"); return render();
+    }
     if (t.dataset.tagto) {
       const tid = +t.dataset.tagto, on = t.classList.contains("on");
       const { error } = await sb.rpc(on ? "admin_take_tag" : "admin_give_tag", { uid: viewData.id, tid });
