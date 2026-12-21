@@ -10,23 +10,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Kaushan+Script&family=Pirata+One&family=Cinzel:wght@700&family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<script src="assets/theme.js"></script>
 </head>
 <body data-theme="hub">
 <header class="topbar">
   <a class="brand" href="./"><span class="mark">⛩️</span>Anime Party</a>
   <nav class="topnav" id="nav"></nav>
-  <div class="hubright"><button class="iconbtn modebtn" data-mode-toggle title="Light or dark mode" aria-label="Switch between light and dark mode"><span class="mi-l">🌙</span><span class="mi-d">☀️</span></button>
-  <a class="acctlink" id="acct" href="account/"><span class="ai">👤</span><span class="an">Sign in</span></a></div>
+  <a class="acctlink" id="acct" href="account/"><span class="ai">👤</span><span class="an">Sign in</span></a>
 </header>
 <main class="wrap">
   <section class="hero">
     <h1>Anime Party</h1>
     <div class="tag">The daily anime guessing game</div>
+  </section>
+  <section class="cards" id="cards"></section>
+  <section class="intro">
     <p>“Name a jutsu.” “Name a Devil Fruit.” “Name an anime food.” Any right answer counts, but the rarer your answer, the more points you score. Seven new prompts every day for all anime, Naruto, One Piece, League of Legends and Pokémon.</p>
     <div class="reset">⏳ New prompts at midnight Eastern, in <b id="cd">--:--:--</b></div>
   </section>
-  <section class="cards" id="cards"></section>
   <section class="how">
     <div class="card"><h4>🎯 Go rare</h4><p>Every prompt asks you to name something. Obvious answers score 10 points. Rarer ones score up to 100, from Protagonist all the way to Lost Episode.</p></div>
     <div class="card"><h4>⏱️ One minute</h4><p>Keep guessing until the timer runs out. Typos and nicknames are fine. One prompt each day is worth ✨ double points.</p></div>

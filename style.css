@@ -468,75 +468,49 @@ body[data-theme="anime"] .collage img{filter:grayscale(1) contrast(1.15)}
 @media (max-width:640px){.topbar{flex-wrap:wrap}.acctlink{order:2}.topnav{order:3;width:100%}}
 @media (max-width:640px){.acctlink{margin-left:auto;padding-right:10px}.acctlink .an{max-width:96px}}
 
-/* ================= LIGHT / DARK MODE =================
-   html[data-mode] is set by theme.js (light by default, saved per device).
-   Each skin keeps its own identity; the blocks below give the opposite-mode palette for each one. */
-html[data-mode="dark"]{color-scheme:dark}
-html[data-mode="light"]{color-scheme:light}
-.modebtn{line-height:1;display:inline-grid;place-items:center}
-.modebtn .mi-d,html[data-mode="dark"] .modebtn .mi-l{display:none}
-html[data-mode="dark"] .modebtn .mi-d{display:inline}
-.hubright{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-@media (max-width:640px){.hubright{order:2;margin-left:auto}.hubright .acctlink{margin-left:0}}
-
-/* shared light-mode details (hairlines and search boxes were tuned for dark panels) */
-html[data-mode="light"] .alist li{border-bottom-color:rgba(0,0,0,.08)}
-html[data-mode="light"] .asearch{border-color:rgba(0,0,0,.18);background:rgba(0,0,0,.03)}
-
-/* ---- All Anime: light = manga paper with pink halftone ---- */
-html[data-mode="light"] body[data-theme="anime"]{
-  --bg:#fff7fb; --bgimg:radial-gradient(circle at 1px 1px,rgba(255,46,136,.20) 1.2px,transparent 1.6px) 0 0/14px 14px;
-  --panel:#fff; --panel2:#ffe9f3; --line:#ff2e88; --text:#1b1440; --muted:#665b8f; --accent:#ff2e88; --accent2:#0098b3;
-  --shadow:6px 6px 0 #1b1440; --topbar:rgba(255,255,255,.9);
-}
-html[data-mode="light"] body[data-theme="anime"] .side,html[data-mode="light"] body[data-theme="anime"] .side .tile{background:#fff}
-
-/* ---- Home: light ---- */
-html[data-mode="light"] body[data-theme="hub"]{
-  --bg:#fff7fb; --bgimg:radial-gradient(circle at 1px 1px,rgba(255,46,136,.16) 1.2px,transparent 1.6px) 0 0/16px 16px,radial-gradient(900px 500px at 15% -10%,rgba(255,46,136,.16),transparent 60%),radial-gradient(900px 500px at 90% 0%,rgba(0,190,230,.14),transparent 60%);
-  --panel:#fff; --panel2:#ffe9f3; --line:#e7d5ea; --text:#1b1440; --muted:#5d5381; --accent:#ff2e88; --accent2:#0098b3; --topbar:rgba(255,255,255,.9);
-}
-html[data-mode="light"] body[data-theme="hub"] .hero h1{-webkit-text-stroke:3px #1b1440;paint-order:stroke fill;text-shadow:5px 5px 0 #ff2e88,10px 10px 0 #1b1440}
-html[data-mode="light"] body[data-theme="hub"] .hero .tag{color:#0089a3}
-html[data-mode="light"] body[data-theme="hub"] .gcard{box-shadow:0 12px 26px rgba(27,20,64,.16)}
-
-/* ---- One Piece: light = daytime sea (panels stay wanted-poster parchment) ---- */
-html[data-mode="light"] body[data-theme="onepiece"]{
-  --bg:#bfe3ff; --bgimg:radial-gradient(ellipse 60px 12px at 50% 100%,rgba(255,255,255,.45) 60%,transparent 62%) 0 0/120px 40px,linear-gradient(#eaf6ff,#86c5f2);
-  --shadow:0 8px 22px rgba(7,40,80,.25);
-}
-html[data-mode="light"] body[data-theme="onepiece"] :is(.others h4,.yesterday,footer,.counter,.legend,.progress,.settings,.sstat){color:#0b2f52}
-html[data-mode="light"] body[data-theme="onepiece"] .yesterday b{color:#06203b}
-html[data-mode="light"] body[data-theme="onepiece"] .grid .h{color:#0b2f52}
-
-/* ---- League: light = hextech daylight, ivory and gold ---- */
-html[data-mode="light"] body[data-theme="lol"]{
-  --bg:#f4efe4; --bgimg:radial-gradient(ellipse at 50% 0%,rgba(10,170,160,.12),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(190,150,80,.16),transparent 60%);
-  --panel:#fffdf7; --panel2:#f3ead6; --line:#b8975a; --text:#142030; --muted:#6a6352; --accent:#a8833a; --accent2:#0a8f84; --onaccent:#fff;
-  --good:#1e9c6b; --part:#c89b3c; --bad:#b03a46; --topbar:rgba(255,253,247,.92);
-  --shadow:0 0 0 1px #dcc79c,0 10px 24px rgba(80,60,20,.14);
-}
-
-/* ---- Naruto: dark = the village at night ---- */
-html[data-mode="dark"] body[data-theme="naruto"]{
-  --bg:#17110a; --bgimg:radial-gradient(ellipse at 20% 10%,rgba(242,107,15,.14),transparent 50%),repeating-linear-gradient(90deg,rgba(255,220,170,.025) 0 2px,transparent 2px 9px);
-  --panel:#291c10; --panel2:#352515; --line:#6e4c29; --text:#f6e9cc; --muted:#caa87e; --accent:#f26b0f; --accent2:#ffb347; --onaccent:#fff;
-  --shadow:0 6px 0 rgba(0,0,0,.55);
-}
-html[data-mode="dark"] body[data-theme="naruto"] .card{border-top-color:#0e0905;border-bottom-color:#0e0905}
-html[data-mode="dark"] body[data-theme="naruto"] :is(.ask .q,.intro h2){color:#f6e9cc}
-
-/* ---- Pokémon: dark = night-mode dex ---- */
-html[data-mode="dark"] body[data-theme="pokemon"]{
-  --bg:#14151b; --bgimg:linear-gradient(#8a0a20 0 260px,transparent 260px);
-  --panel:#22242d; --panel2:#2c2f3a; --line:#08080a; --text:#eef0f4; --muted:#a3a9b6; --accent:#ff3355; --accent2:#6f9bff;
-  --topbar:#6e0618; --shadow:0 6px 0 #000;
-}
-
-/* fixes found while checking both modes */
+/* contrast fixes */
 .gcard .chip{color:var(--gt);border-color:var(--gl);background:transparent}   /* the answer-list .chip rule further up was overriding these */
 .gcard .chip.ok{background:#22c55e;border-color:#22c55e;color:#fff}
 .emo.letter{color:#231a33}                                                        /* letter avatars sit on a bright colour in both modes */
 body[data-theme="onepiece"] .card .yesterday{color:var(--muted)}                  /* "Daily #" sits on parchment, not on the sea */
-html[data-mode="light"] .tierlist b{filter:brightness(.62) saturate(1.5)}        /* tier colours were picked for dark panels */
+body:is([data-theme="naruto"],[data-theme="pokemon"]) .tierlist b{filter:brightness(.62) saturate(1.5)}   /* tier colours were picked for dark panels */
 body[data-theme="onepiece"] .tierlist b{filter:brightness(.62) saturate(1.5)}
+
+/* Home: compact header so every game card is on screen; the intro and countdown sit under the cards */
+body[data-theme="hub"] .hero{padding:22px 0 0}
+body[data-theme="hub"] .hero h1{font-size:clamp(44px,7vw,78px)}
+body[data-theme="hub"] .hero .tag{font-size:clamp(17px,2.4vw,24px);margin-top:8px}
+body[data-theme="hub"] .cards{margin:20px 0 26px}
+body[data-theme="hub"] .gcard{min-height:0}
+body[data-theme="hub"] .gcard .art{height:96px}
+body[data-theme="hub"] .gcard .body{padding:30px 16px 16px;gap:7px}
+body[data-theme="hub"] .gcard h3{font-size:26px}
+body[data-theme="hub"] .gcard.feature{min-height:0}
+body[data-theme="hub"] .gcard.feature .body{padding:18px 22px}
+.intro{text-align:center;margin:0 0 30px}
+.intro p{color:var(--muted);font-size:18px;margin:0 auto;max-width:34em}
+/* mode chips on the cards: solid pill in the card's own colours, readable on every skin and in both modes */
+.gcard .chip{background:var(--gp);color:var(--gt)!important;border:1.5px solid var(--gl);opacity:1;font-weight:900}
+.gcard .chip.ok{background:#22c55e;border-color:#178a43;color:#fff!important}
+@media (max-width:760px){
+  body[data-theme="hub"] .cards{grid-template-columns:1fr 1fr;gap:12px}
+  body[data-theme="hub"] .gcard.feature{grid-column:1/-1;flex-direction:row}
+  body[data-theme="hub"] .gcard.feature .art{min-height:0;flex:0 0 38%}
+  body[data-theme="hub"] .gcard.feature .art .gi{left:auto;right:-22px;top:50%;bottom:auto;transform:translateY(-50%)}
+  body[data-theme="hub"] .gcard.feature .body{padding:14px 14px 14px 32px}
+  body[data-theme="hub"] .gcard p{display:none}
+  body[data-theme="hub"] .gcard .art{height:64px}
+  body[data-theme="hub"] .gcard .art .gi{width:44px;height:44px;font-size:22px;bottom:-20px}
+  body[data-theme="hub"] .gcard .body{padding:26px 12px 12px;gap:6px}
+  body[data-theme="hub"] .gcard h3{font-size:21px}
+  body[data-theme="hub"] .gcard .chip{font-size:11px;padding:3px 7px}
+  body[data-theme="hub"] .gcard .play{padding:8px}
+  body[data-theme="hub"] .hero{padding:14px 0 0}
+  .intro p{font-size:16px}
+}
+@media (max-width:760px){
+  body[data-theme="hub"] .gcard.feature .art{height:auto;align-self:stretch}
+  body[data-theme="hub"] .gcard.skin-lol h3{font-size:16px;letter-spacing:0}
+  body[data-theme="hub"] .gcard .chips{gap:4px}
+  body[data-theme="hub"] .gcard .chip{font-size:10.5px;padding:2px 6px}
+}

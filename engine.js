@@ -14,7 +14,7 @@
     naruto:   [["Academy Student", "🪨"], ["Genin", "💧"], ["Chunin", "🔥"], ["Jonin", "🔮"], ["Hokage", "👑"]],
     onepiece: [["Deckhand", "⚓"], ["Rookie Pirate", "🌊"], ["Devil Fruit User", "🍎"], ["Yonko", "🔮"], ["Pirate King", "👑"]],
     lol:      [["Iron", "⛓️"], ["Diamond", "💎"], ["Master", "🩸"], ["Grandmaster", "🔮"], ["Challenger", "🏆"]],
-    pokemon:  [["Geodude", "🪨"], ["Squirtle", "💧"], ["Charizard", "🔥"], ["Gengar", "👻"], ["Legendary", "🌟"]]
+    pokemon:  [["Rookie Trainer", "🎒"], ["Ace Trainer", "🎯"], ["Gym Leader", "🏅"], ["Elite Four", "⚔️"], ["Champion", "🏆"]]
   };
   const TIERS = [null, ...(TIER_THEMES[G.id] || TIER_THEMES.anime).map(([name, emoji], i) => ({ name, emoji, pts: TIER_PTS[i], color: TIER_COLORS[i], blurb: TIER_BLURBS[i] }))];
   const MODES = [["daily", "📅", "Daily Party"], ["endless", "♾️", "Endless"], ["party", "🎉", "Party Mode"]];
@@ -282,7 +282,7 @@
     <header class="topbar">
       <a class="brand" href="${ROOT}"><span class="mark">⛩️</span>${D.name}</a>
       <nav class="topnav">${D.games.map(g => `<a href="${ROOT}${g.path}" class="${g.id === G.id ? "active" : ""}">${g.icon} ${g.name}</a>`).join("")}</nav>
-      <div style="display:flex;gap:6px"><button class="iconbtn modebtn" data-mode-toggle title="Light or dark mode" aria-label="Switch between light and dark mode"><span class="mi-l">🌙</span><span class="mi-d">☀️</span></button><button class="iconbtn" id="btnAcct" title="Your stats and friends">👤</button><button class="iconbtn" id="btnHelp" title="How to play">❔</button></div>
+      <div style="display:flex;gap:6px"><button class="iconbtn" id="btnAcct" title="Your stats and friends">👤</button><button class="iconbtn" id="btnHelp" title="How to play">❔</button></div>
     </header>
     ${ART[G.id] ? (ART[G.id].wall ? ["l", "r"].map(k => `<aside class="side wall ${k}" aria-hidden="true" style="background-image:url('${ROOT}images/${G.id}/wall-${k}.webp')"></aside>`).join("")
       : `<aside class="side l" aria-hidden="true" data-names="${ART[G.id].sideL.join(",")}"></aside><aside class="side r" aria-hidden="true" data-names="${ART[G.id].sideR.join(",")}"></aside>`) : ""}

@@ -231,24 +231,16 @@ body.noscroll{overflow:hidden}
   .mfoot .row.end{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.mfoot .btn{width:100%;justify-content:center}
   .emogrid{grid-template-columns:repeat(6,1fr)}
 }
-
-/* ---------- light / dark mode (theme.js sets html[data-mode]; light is the default) ---------- */
-html[data-mode="dark"]{color-scheme:dark}
-html[data-mode="dark"] body{
+/* ---------- night palette (the profile page is always dark) ---------- */
+html{color-scheme:dark}
+body{
   --paper:#16111e; --ink:#050308; --inksoft:#bcb0d2; --lav:#2e2444;
   --text:#f5effd; --card:#241c33; --soft:#1b1526; --soft2:#1d1729; --hair:rgba(255,255,255,.12); --mline:#352a4b; --link:#ff86ab; --errc:#ff6b88;
   --t1:#3d1f35; --t2:#3a3120; --t3:#183a2e; --t4:#182c42; --t6:#3b281d; --rk2:#c9cfdc; --rk3:#f0b88c; --off-bg:#1b1526;
   --pcard:linear-gradient(135deg,#3d1f35 0,#241c33 45%,#182c42 100%); --admin:linear-gradient(160deg,#3a3120 0,#241c33 40%);
   --bodybg:radial-gradient(circle,rgba(255,92,138,.13) 1.2px,transparent 1.6px) 0 0/16px 16px,radial-gradient(1000px 520px at 10% -10%,#3a1630 0,transparent 60%),radial-gradient(900px 520px at 100% 0,#10304a 0,transparent 60%),var(--paper);
 }
-html[data-mode="dark"] .panel{box-shadow:var(--off) var(--off) 0 #000,var(--off) var(--off) 0 1px rgba(255,92,138,.35)}
-html[data-mode="dark"] .who .title:not(.adm){background:#000}
-html[data-mode="dark"] .modal{background:rgba(0,0,0,.7)}
-html[data-mode="dark"] .field input{box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
-/* the toggle in the top bar */
-.modebtn{flex:0 0 auto;width:40px;height:40px;display:inline-grid;place-items:center;font-size:18px;line-height:1;border:2px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.08);cursor:pointer;padding:0}
-.modebtn:hover{background:rgba(255,255,255,.18)}
-.modebtn .mi-d,html[data-mode="dark"] .modebtn .mi-l{display:none}
-html[data-mode="dark"] .modebtn .mi-d{display:inline}
-.bar .gnav{margin-left:auto}
-@media (max-width:640px){.bar .gnav{order:3;width:100%;margin-left:0}.bar .modebtn{margin-left:auto}}
+.panel{box-shadow:var(--off) var(--off) 0 #000,var(--off) var(--off) 0 1px rgba(255,92,138,.35)}
+.who .title:not(.adm){background:#000}
+.modal{background:rgba(0,0,0,.7)}
+.field input{box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}

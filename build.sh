@@ -5,7 +5,7 @@ set -e
 rm -rf public
 mkdir -p public/assets public/data public/images
 cp index.html 404.html public/
-cp engine.js games.js style.css account.js config.js theme.js public/assets/
+cp engine.js games.js style.css account.js config.js public/assets/
 cp vendor/supabase.js public/assets/supabase.js
 cp account.css account-page.js avatars.js public/assets/
 mkdir -p public/account public/privacy && cp account/index.html public/account/ && cp privacy/index.html public/privacy/
