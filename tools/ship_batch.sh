@@ -12,4 +12,5 @@ python3 tools/plan_onepiece.py "$D" > /tmp/plan_onepiece.out; grep "live now" /t
 python3 tools/plan_lol.py "$D" > /tmp/plan_lol.out; grep "live now" /tmp/plan_lol.out
 (cd tools && python3 plan_pokemon.py "$D" > /tmp/plan_pokemon.out; tail -2 /tmp/plan_pokemon.out)
 python3 tools/plan_anime.py "$D"
+git reset -q -- data-*.js
 sh build.sh >/dev/null
