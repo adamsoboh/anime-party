@@ -29,3 +29,15 @@ window.DOJO = {
     return Math.max(0, Math.ceil((hi - now) / 1000));
   };
 })();
+
+/* One-time reset of the Dec 21 2026 Daily: its prompts were replaced mid-day, so old saves for that day are cleared
+   on every device and everyone replays it. (Server rows for that day were cleared too.) */
+(function () {
+  try {
+    if (localStorage.getItem("ap:reset:2026-12-21")) return;
+    const drop = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^ap:\w+:dp\d+:2026-12-21$/.test(k || "")) drop.push(k); }
+    drop.forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("ap:reset:2026-12-21", "1");
+  } catch (e) {}
+})();
