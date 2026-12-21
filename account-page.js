@@ -283,22 +283,25 @@
   function openPicker() {
     pick = { avatar_kind: profile.avatar_kind, avatar_value: profile.avatar_value, avatar_bg: profile.avatar_bg, display_name: profile.display_name, username: profile.username, file: null };
     pickTab = { preset: "set", emoji: "emoji", upload: "upload" }[profile.avatar_kind] || "set";
-    paintPicker(); $("#mPick").classList.add("open");
+    paintPicker(); $("#mPick").classList.add("open"); document.body.classList.add("noscroll");
   }
   const EMOJI = ["🍥", "🍙", "🍜", "⚡", "🔥", "🌸", "🦊", "🐉", "👒", "⚔️", "🏴‍☠️", "🥷", "🧙", "👑", "💎", "🌙", "⭐", "🎮", "🐱", "🐼", "👻", "🤖", "😎", "🥰"];
   function paintPicker() {
-    const tabs = [["set", "🎨 Anime set"], ["emoji", "😀 Emoji"], ["upload", "📷 Upload"], ["google", `${GOOGLE} Google`]];
+    const tabs = [["set", "🎨 Anime"], ["emoji", "😀 Emoji"], ["upload", "📷 Upload"], ["google", `${GOOGLE} Google`]];
     let body = "";
-    if (pickTab === "set") body = `<div class="avgrid">${AV.list.map(a => `<button class="avpick ${pick.avatar_kind === "preset" && pick.avatar_value === a.id ? "on" : ""}" data-preset="${a.id}" title="${esc(a.name)}">${AV.svg(a.id)}</button>`).join("")}</div>`;
+    if (pickTab === "set") body = `<div class="avgrid">${AV.list.map(a => { const on = pick.avatar_kind === "preset" && pick.avatar_value === a.id;
+      return `<button class="avpick ${on ? "on" : ""}" data-preset="${a.id}" aria-pressed="${on}"><span class="pic">${AV.svg(a.id)}</span><span class="nm">${esc(a.name)}</span>${on ? `<span class="tick">✓</span>` : ""}</button>`; }).join("")}</div>`;
     if (pickTab === "emoji") body = `<div class="field"><input id="emoIn" maxlength="8" placeholder="Type or paste any emoji" value="${pick.avatar_kind === "emoji" ? esc(pick.avatar_value) : ""}"></div>
       <div class="emogrid">${EMOJI.map(e => `<button class="emopick" data-emo="${e}">${e}</button>`).join("")}</div><h3 class="sec">Background</h3>
       <div class="swatches">${AV.colors.map(c => `<button class="sw ${pick.avatar_bg === c ? "on" : ""}" style="background:${c}" data-bg="${c}"></button>`).join("")}</div>`;
     if (pickTab === "upload") body = `<label class="drop"><input type="file" id="upIn" accept="image/png,image/jpeg,image/webp,image/gif,image/heic"><b>Choose a picture</b><span class="muted">PNG, JPG or WebP. We crop it to a square and shrink it.</span></label>`;
     if (pickTab === "google") { const g = user.user_metadata && (user.user_metadata.picture || user.user_metadata.avatar_url);
       body = `<div class="signin"><p>${g ? "Use the picture from your Google account." : "Your Google account has no picture."}</p>${g ? `<button class="btn ghost" data-act="usegoogle">${GOOGLE} Use my Google photo</button>` : ""}</div>`; }
-    $("#pickBody").innerHTML = `<div class="pickhead"><div class="avatar big">${pick.file ? `<img src="${pick.file.url}" alt="">` : AV.html(pick)}</div><div><h2>Your picture</h2><p class="muted">Friends see it on leaderboards and your profile.</p></div></div>
-      <div class="chips">${tabs.map(t => `<button class="chip ${pickTab === t[0] ? "on" : ""}" data-ptab="${t[0]}">${t[1]}</button>`).join("")}</div>${body}
-      <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" data-act="savepic">Save picture</button></div><p class="err" id="pickErr"></p>`;
+    $("#pickBody").innerHTML = `<div class="mhead"><div class="pickhead"><div class="avatar big">${pick.file ? `<img src="${pick.file.url}" alt="">` : AV.html(pick)}</div><div><h2>Your picture</h2><p class="muted">Friends see it on leaderboards and your profile.</p></div></div>
+      <div class="ptabs">${tabs.map(t => `<button class="ptab ${pickTab === t[0] ? "on" : ""}" data-ptab="${t[0]}">${t[1]}</button>`).join("")}</div></div>
+      <div class="mbody">${body}</div>
+      <div class="mfoot"><p class="err" id="pickErr"></p><div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" data-act="savepic">Save picture</button></div></div>`;
+    const sel = $("#pickBody .avpick.on"); if (sel) sel.scrollIntoView({ block: "nearest" });
   }
   async function shrink(file) {
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file isn't a picture we can read")); i.src = URL.createObjectURL(file); });
@@ -322,8 +325,10 @@
     const { error } = await sb.rpc("set_avatar", { kind, val, bg });
     if (error) { err.textContent = errText(error); return; }
     clearUploads(user.id, kind === "upload" ? val : null);
-    await loadProfile(); lbCache = {}; adminHits = null; $("#mPick").classList.remove("open"); toast("Picture saved ✨"); render();
+    await loadProfile(); lbCache = {}; adminHits = null; closePick(); toast("Picture saved ✨"); render();
   }
+
+  function closePick() { $("#mPick").classList.remove("open"); document.body.classList.remove("noscroll"); }
 
   /* ---------- render ---------- */
   let renderN = 0;
@@ -377,15 +382,17 @@
   /* ---------- events ---------- */
   document.addEventListener("click", async e => {
     if (e.target.closest("[data-home]")) { e.preventDefault(); return go(null); }
-    const t = e.target.closest("button"); if (!t) { if (e.target.id === "mPick") $("#mPick").classList.remove("open"); return; }
-    if (t.dataset.close !== undefined) return $("#mPick").classList.remove("open");
+    const t = e.target.closest("button"); if (!t) { if (e.target.id === "mPick") closePick(); return; }
+    if (t.dataset.close !== undefined) return closePick();
     if (t.dataset.view) return go(t.dataset.view);
     if (t.dataset.g) { gsel = t.dataset.g; LS.set("ap:lastGame", gsel); return render(); }
     if (t.dataset.rm) { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = "Tap again to remove"; return; } await sb.rpc("remove_friend", { who: t.dataset.rm }); lbCache = {}; friends = null; return render(); }
     if (t.dataset.pick) { const i = $("[data-form=add] input"); i.value = t.dataset.pick; $("#sugg").innerHTML = ""; return; }
     // picture picker
     if (t.dataset.ptab) { pickTab = t.dataset.ptab; return paintPicker(); }
-    if (t.dataset.preset) { Object.assign(pick, { avatar_kind: "preset", avatar_value: t.dataset.preset, file: null }); return paintPicker(); }
+    if (t.dataset.preset) { Object.assign(pick, { avatar_kind: "preset", avatar_value: t.dataset.preset, file: null });
+      document.querySelectorAll("#pickBody .avpick").forEach(b => { const on = b === t; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); const k = b.querySelector(".tick"); if (on && !k) b.insertAdjacentHTML("beforeend", `<span class="tick">✓</span>`); if (!on && k) k.remove(); });
+      $(".pickhead .avatar").innerHTML = AV.html(pick); return; }
     if (t.dataset.emo) { Object.assign(pick, { avatar_kind: "emoji", avatar_value: t.dataset.emo, avatar_bg: pick.avatar_bg || "#ffd166", file: null }); return paintPicker(); }
     if (t.dataset.bg) { Object.assign(pick, { avatar_bg: t.dataset.bg }); if (pick.avatar_kind !== "emoji") Object.assign(pick, { avatar_kind: "emoji", avatar_value: "🍥", file: null }); return paintPicker(); }
     // admin
@@ -447,7 +454,7 @@
     if (e.target.id !== "upIn" || !e.target.files[0]) return;
     try { pick.file = await shrink(e.target.files[0]); paintPicker(); } catch (er) { $("#pickErr").textContent = er.message; }
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") $("#mPick").classList.remove("open"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePick(); });
   document.addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
     if (f.dataset.form === "add") { const who = f.who.value.trim(); if (!who) return; LS.del("ap:pendingAdd"); await addFriend(who); }

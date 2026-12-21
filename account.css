@@ -191,3 +191,39 @@ h3.sec:after{content:"";flex:1;height:3px;background:repeating-linear-gradient(9
 .list.kv li span{color:var(--inksoft)}.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
 .small{font-size:13px}
 .plist li{justify-content:flex-start}
+/* ---------- picture picker v2: header and buttons stay put, only the choices scroll ---------- */
+body.noscroll{overflow:hidden}
+.modal{align-items:center}
+.mcard{display:flex;flex-direction:column;max-height:min(760px,92vh);padding:0;overflow:hidden}
+#pickBody{display:flex;flex-direction:column;min-height:0;flex:1}
+.mhead{padding:20px 22px 12px;border-bottom:3px solid #f1e6ee}
+.mbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 22px}
+.mfoot{padding:12px 22px 16px;border-top:3px solid #f1e6ee;background:#fff}
+.mfoot .row.end{margin-top:0}.mfoot .err{margin:0 0 8px}.mfoot .err:empty{display:none}
+.xbtn{z-index:2}
+.pickhead{margin-bottom:12px;padding-right:44px}
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#f6eef3;border:var(--bw) solid var(--ink);border-radius:16px;padding:5px}
+.ptab{display:flex;align-items:center;justify-content:center;gap:5px;font:inherit;font-weight:900;font-size:14px;color:var(--ink);background:transparent;border:0;border-radius:11px;padding:9px 4px;cursor:pointer;white-space:nowrap}
+.ptab svg{width:16px;height:16px}
+.ptab.on{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--ink)}
+.ptab:active{transform:translateY(1px)}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;max-height:none;overflow:visible;padding:2px}
+.avpick{position:relative;display:block;width:100%;aspect-ratio:auto;padding:0 0 6px;border-radius:16px;background:#fff;text-align:center;font:inherit}
+.avpick .pic{display:block;position:relative;width:100%;padding-top:100%;border-bottom:var(--bw) solid var(--ink);overflow:hidden;border-radius:13px 13px 0 0}
+.avpick .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.avpick .nm{display:block;font-weight:900;font-size:12px;line-height:1.15;padding:5px 4px 0;color:var(--ink)}
+.avpick.on{outline:none;background:var(--pink)}.avpick.on .nm{color:#fff}
+.avpick .tick{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--mint);border:var(--bw) solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
+.emopick{aspect-ratio:auto;height:52px}
+@media (max-width:640px){
+  .modal{padding:0;align-items:flex-end}
+  .mcard{width:100%;max-height:none;height:92vh;height:92dvh;border-radius:22px 22px 0 0;box-shadow:0 -4px 0 var(--ink);border-bottom:0;animation:sheet .22s ease-out}
+  @keyframes sheet{from{transform:translateY(40px);opacity:0}}
+  .mhead{padding:16px 16px 10px}.mbody{padding:14px 16px}.mfoot{padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .pickhead{gap:12px;margin-bottom:10px}.pickhead h2{font-size:26px}.pickhead p{font-size:13px}
+  .avatar.big{width:72px;height:72px}
+  .ptab{font-size:13px;padding:9px 2px;flex-direction:column;gap:2px}
+  .avgrid{grid-template-columns:repeat(3,1fr);gap:12px}
+  .mfoot .row.end{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.mfoot .btn{width:100%;justify-content:center}
+  .emogrid{grid-template-columns:repeat(6,1fr)}
+}

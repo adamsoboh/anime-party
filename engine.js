@@ -108,7 +108,7 @@
     return { answers, exact, buckets, tok };
   }
   const OPEN = (window.OPEN || []).map((o, i) => {
-    const p = { id: i, q: o.p, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };
+    const p = { id: i, q: o.p, k: o.k || o.p, off: !!o.x, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };   // k: schedule key (a reworded prompt keeps its old one); off: retired
     p.thin = (o.e ? o.e.split(",").length : (o.a || "").split("|").length) < 20;   // thin prompts (10 to 19 answers) stay out of the Daily
     Object.defineProperty(p, "idx", { get() { return p._b || (p._b = build(o)); } });
     Object.defineProperty(p, "answers", { get() { return p.idx.answers; } });
@@ -202,7 +202,7 @@
   }
   // Prompts are grouped into question families ("Pokémon that learn a move", "anime of a year"...). Rotation takes one
   // prompt per family before any family repeats, so a big family can't swamp the rotation.
-  const byHash = arr => arr.slice().sort((x, y) => hash(x.q) - hash(y.q) || (x.q < y.q ? -1 : 1));   // stable whatever the build order
+  const byHash = arr => arr.slice().sort((x, y) => hash(x.k) - hash(y.k) || (x.k < y.k ? -1 : 1));   // stable whatever the build order
   function fairOrder(list, seed) {
     const groups = new Map();
     for (const p of byHash(list)) { if (!groups.has(p.g)) groups.set(p.g, []); groups.get(p.g).push(p); }
@@ -210,10 +210,11 @@
     for (const [g, ps] of groups) shuffle(ps.map(p => p.id), seed ^ hash(g)).forEach((id, j) => keyed.push([(j + ((hash(g + id) ^ seed) >>> 0) / 4294967296 * 0.999) / Math.sqrt(ps.length), id]));
     return keyed.sort((x, y) => x[0] - y[0]).map(k => k[1]);
   }
-  const fairPool = seed => fairOrder(OPEN, seed >>> 0 || 1);
+  const fairPool = seed => fairOrder(OPEN.filter(p => !p.off), seed >>> 0 || 1);
   // Daily: a fixed schedule. Every day takes 7 prompts from 7 different question families (1–2 of them character prompts when
   // the game has enough), each family handing out its prompts in a shuffled order, so nothing repeats until a pass through all
   // prompts is done (1,000 prompts ≈ 140+ days). Computed from day 0 each time, so every player sees the same days.
+  const RETIRED_FROM = Math.round((Date.UTC(2026, 11, 21) - Date.UTC(2026, 0, 1)) / DAY_MS) + 1;   // Dec 21, 2026
   const mkRng = seed => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; };
   const SHAPE = /letters|words|name parts|title shape|name length|name shape/;   // first letter, sounds, word counts: filler types, one per Daily at most
   function famPool(list, seed) { return { list, seed, cyc: 0, fams: null }; }
@@ -243,8 +244,9 @@
     return out;
   }
   function dailyPlan(dn) {
-    const day = Math.max(0, (dn == null ? dayNum() : dn) - 1), sd = hash(G.id + ":v4");
-    const DAILY = OPEN.filter(p => !p.thin);
+    const dnum = dn == null ? dayNum() : dn, day = Math.max(0, dnum - 1), sd = hash(G.id + ":v4");
+    // retired prompts leave the Daily from RETIRED_FROM on, so a Daily already under way that day keeps the same prompts for everyone
+    const DAILY = OPEN.filter(p => !p.thin && !(p.off && dnum >= RETIRED_FROM));
     let chars = DAILY.filter(p => p.char), other = DAILY.filter(p => !p.char);
     if (chars.length < 150 || other.length < 500 || chars.length / DAILY.length > 0.35) { other = DAILY.slice(); chars = []; }   // too few character prompts for a 1–2 a day quota
     const qc = chars.length ? famPool(chars, sd ^ 0xc) : null, qo = famPool(other, sd);

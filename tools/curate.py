@@ -30,9 +30,16 @@ RULES = {
  "pokemon": {"drop": r"^(pk:pokédex words|pk:base stats|pk:size|pk:name length|pk:dex region|pk:egg group|pk:habitat|move power|move pp|move accuracy|move generation|move priority|move name|mv:all)", "cap": {"pk:name letters": 26, "pk:evolution": 40, "pk:generation": 28, "pk:traits": 70}, "fn": [lambda c: not re.search(r"egg cycles|weigh|tall|base |habitat|egg group|Pokédex", c["p"])]},
 }
 def legacy_ok(topic, p):
+    if wordplay(p.get("p", "")): return False
     r = RULES.get(topic)
     return not (r and (re.search(r["drop"], p.get("g", ""), re.I) or re.search(r"pro player|pro_player", p.get("p", ""), re.I) or p.get("g", "").startswith("lol:mix")))
 def curate(topic, cands, dropped):
+    kept = []
+    for c in cands:
+        if wordplay(c["p"]): dropped.append((c["p"], "wordplay")); continue
+        if topic == "naruto" and not naruto_fix(c): dropped.append((c["p"], "unreliable or unclear")); continue
+        kept.append(c)
+    cands = kept
     r = RULES.get(topic)
     if not r: return cands
     rng = random.Random(17); out = []; byg = collections.defaultdict(list)
@@ -47,3 +54,22 @@ def curate(topic, cands, dropped):
         if cap and len(lst) > cap: lst.sort(key=lambda c: (c["prio"], rng.random())); dropped.append((g, "capped")); lst = lst[:cap]
         keep += lst
     return sorted(keep, key=lambda c: c["seq"])
+
+
+# Wordplay prompts (spelling, not knowledge) are out for every game: first/last letter, letter counts, double letters,
+# vowels, single letters or letter chunks inside a name, word counts. Whole-word prompts ("a jutsu with “Shadow” in its name") stay.
+WORDPLAY_I = re.compile(r"\b(starts?|begins?|ends?) with\b|\bexactly \d+ letters?\b|\b\d+ or more (letters|vowels)\b|double letter|\bJ, Q, X or Z\b|\bvowels?\b|\bhas \d+ words?\b", re.I)
+WORDPLAY_C = re.compile(r"\bwith an? [A-Z] in (its|their) name\b|“[a-z]{1,5}” in (its|their) name")
+def wordplay(text): return bool(WORDPLAY_I.search(text) or WORDPLAY_C.search(text))
+# Naruto wiki "classification" labels: keep the big, clear ones in plain words; drop the rest (and their male/living variants).
+NARUTO_CLASS = {"Medical-nin": ("Name a medical-nin (medical ninja) in Naruto", "Characters the wiki lists as medical-nin."),
+                "Missing-nin": ("Name a missing-nin (rogue ninja) in Naruto", "Characters the wiki lists as missing-nin."),
+                "Summon": ("Name a summoned animal or creature in Naruto", "Creatures the wiki lists as summons.")}
+def naruto_fix(c):
+    """Returns False to drop the prompt; rewrites the 'classified as' prompts it keeps."""
+    if c["g"] == "char uses jutsu": return False   # built from page links, so it lists characters who only fought or met the jutsu
+    m = re.match(r"Name an? (.*?)Naruto character classified as (.+)$", c["p"])
+    if not m: return True
+    if m.group(1).strip() or m.group(2) not in NARUTO_CLASS: return False
+    c["p"], c["n"] = NARUTO_CLASS[m.group(2)]
+    return True
