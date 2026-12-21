@@ -108,7 +108,7 @@
     return { answers, exact, buckets, tok };
   }
   const OPEN = (window.OPEN || []).map((o, i) => {
-    const p = { id: i, q: o.p, k: o.k || o.p, off: !!o.x, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };   // k: schedule key (a reworded prompt keeps its old one); off: retired
+    const p = { id: i, q: o.p, k: o.k || o.p, off: !!o.r, note: o.n || "", char: !!o.c, g: o.g || ("q" + i), _o: o, _b: null };   // k: schedule key (a reworded prompt keeps its old one); off: retired
     p.thin = (o.e ? o.e.split(",").length : (o.a || "").split("|").length) < 20;   // thin prompts (10 to 19 answers) stay out of the Daily
     Object.defineProperty(p, "idx", { get() { return p._b || (p._b = build(o)); } });
     Object.defineProperty(p, "answers", { get() { return p.idx.answers; } });
