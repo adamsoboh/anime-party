@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rounds 4 and 5: new prompts and cuts</title>
+<meta name="claude:search" content="Combined review form for five trivia games: proposed new prompt families with answer counts and example answers, and groups of live prompts to keep or cut. Rate each card 1 to 10, mark single prompts, add notes, and copy all ratings as text.">
+<style>:root{--bg:#0f141b;--card:#18202b;--line:#2a3646;--text:#e8edf3;--mut:#93a1b3;--gold:#ffd54a;--grn:#3ddc84;--red:#ff6b6b;--blue:#6cb8ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:rgba(15,20,27,.97);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{margin:0 0 4px;font-size:18px}.sub{color:var(--mut);font-size:13px;margin:0 0 10px;max-width:860px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:13px;min-height:36px}.tab.on{border-color:var(--gold);color:var(--gold)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.btn{background:var(--gold);color:#1a1400;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:36px}
+main{max-width:860px;margin:0 auto;padding:10px 14px 80px}
+.r{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.r.add{border-left:4px solid var(--grn)}.r.cut{border-left:4px solid var(--red)}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ty{font-weight:700;font-size:16px}.tag{font-size:11px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
+.tag.k-add{color:var(--grn);border-color:var(--grn)}.tag.k-cut{color:var(--red);border-color:var(--red)}
+.q{margin:6px 0 8px;font-size:13px;color:var(--blue)}
+.rate{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.rate button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#0f141b;color:var(--text);font-weight:700;cursor:pointer}.rate button.on{background:var(--gold);color:#1a1400;border-color:var(--gold)}
+.note{width:100%;margin-top:8px;background:#0f141b;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 9px;font:inherit;font-size:16px}
+textarea.out{width:100%;height:200px;margin-top:10px;background:#0f141b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;display:none}
+.ps{margin:8px 0 4px;padding:0;list-style:none;border-top:1px solid var(--line)}.ps li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ps .t{flex:1}.ps b{color:#fff;font-weight:600;font-size:14px}.ps .m{color:var(--mut)}.thin{color:#ffb347;font-weight:700}
+.x{flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#0f141b;color:var(--mut);cursor:pointer;font-weight:700}
+li.off .t{opacity:.45;text-decoration:line-through}li.off .x{background:var(--red);color:#1a0000;border-color:var(--red)}
+.r.cut li.off .t{opacity:1;text-decoration:none}.r.cut li.off .x{background:var(--grn);color:#002010;border-color:var(--grn)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}.sum b{display:block;font-size:20px;color:#fff}.src{font-size:12px;color:var(--mut);margin-top:4px}
+.how{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.how b{color:var(--text)}
+details summary{cursor:pointer;color:var(--gold);font-size:13px;margin-top:4px;min-height:32px;display:flex;align-items:center}
+@media (max-width:600px){header{position:static}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><header><h1>Rounds 4 and 5: new prompts and cuts</h1>
+<p class="sub">Green cards add prompts: rate 1 to 10 like before. Red cards are live prompts that might go: 10 = keep them all, 1 = cut them all. Tap ✕ on a single prompt to drop it from a green card, or to keep it from a red card.</p>
+<div class="tabs" id="tabs"></div><div class="bar"><span id="prog"></span><label><input type="checkbox" id="un"> unrated only</label><button class="btn" id="cp">Copy all ratings</button></div><textarea class="out" id="out" readonly></textarea></header>
+<main id="list"></main>
+<script>
+{
+const DATA=__DATA__;
+const F=DATA.F,SUM=DATA.S,TABS=["All",...SUM.map(s=>s.g)];
+let S={};try{S=JSON.parse(localStorage.getItem("r45")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("r45",JSON.stringify(S))}catch(e){}},$=id=>document.getElementById(id);let tab=0;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const st=k=>S[k]||(S[k]={});
+const rate=k=>`<div class="rate">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-v="${n}" class="${(S[k]||{}).v==n?"on":""}" aria-label="Rate ${n}">${n}</button>`).join("")}</div><input class="note" id="note-${k}" placeholder="Notes (rename a prompt, other ideas)" value="${esc((S[k]||{}).n||"")}">`;
+function li(f,p,i){const k="f"+f.id,off=((S[k]||{}).x||[]).includes(i);
+ return `<li class="${off?"off":""}"><button class="x" data-x="${i}" aria-label="${f.kind=="add"?"Drop":"Keep"} this prompt">✕</button><span class="t"><b>${esc(p.p)}</b>${p.h?`<br><span class="m">${esc(p.h)}</span>`:""}<br>${p.n} answers${p.n<20?' <span class="thin">thin</span>':""}${p.ex.length?` · 10 pts: ${esc(p.ex.join(", "))}`:""}${p.last.length?` · rarest: ${esc(p.last.join(", "))}`:""}</span></li>`}
+function card(f){const k="f"+f.id,ps=f.ps,lim=f.kind=="add"?30:8,show=ps.slice(0,lim),more=ps.slice(lim);
+ return `<div class="r ${f.kind}" data-k="${k}"><div class="top"><span class="ty">${esc(f.fam)}</span><span class="tag k-${f.kind}">${f.kind=="add"?"Add":"Cut?"}</span><span class="tag">${esc(f.game)}</span><span class="tag">${esc(f.round)}</span><span class="tag">${ps.length} prompt${ps.length>1?"s":""}</span></div>
+ <ul class="ps">${show.map((p,i)=>li(f,p,i)).join("")}</ul>${more.length?`<details><summary>Show ${more.length} more</summary><ul class="ps">${more.map((p,i)=>li(f,p,i+lim)).join("")}</ul></details>`:""}
+ <div class="src">Source: ${esc(f.src)}</div>${f.note?`<div class="q">${esc(f.note)}</div>`:""}${rate(k)}</div>`}
+function render(){$("tabs").innerHTML=TABS.map((t,i)=>`<button class="tab ${i==tab?"on":""}" data-t="${i}">${esc(t)}</button>`).join("");
+ const un=$("un").checked,ok=k=>!un||!(S[k]||{}).v,T=TABS[tab];let h="";
+ if(tab==0)h+=`<div class="sum">${SUM.map(s=>`<div>${esc(s.g)}<b>${s.now}${s.add?` → ${s.now+s.add}`:""}</b>${s.add?`live now, +${s.add} if every green card passes`:"live now"}</div>`).join("")}</div>
+  <div class="how"><b>Rules I used:</b> only wiki lists or structured data, never links between pages and never spelling. Each prompt has 20+ answers unless marked thin. When building, I'd strip wiki leftovers like “(game)” or “(jutsu)” from answer names.</div>`;
+ h+=F.filter(f=>(tab==0||f.game==T)&&ok("f"+f.id)).map(card).join("");
+ $("list").innerHTML=h;$("prog").textContent=F.filter(f=>(S["f"+f.id]||{}).v).length+" of "+F.length+" cards rated"}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.t!==undefined){tab=+t.dataset.t;render();scrollTo(0,0);return}
+ const r=t.closest(".r");
+ if(t.dataset.v&&r){const s=st(r.dataset.k);s.v=s.v==t.dataset.v?0:+t.dataset.v;save();r.querySelectorAll(".rate button").forEach(b=>b.classList.toggle("on",b.dataset.v==s.v));$("prog").textContent=F.filter(f=>(S["f"+f.id]||{}).v).length+" of "+F.length+" cards rated";return}
+ if(t.dataset.x!==undefined&&r){const s=st(r.dataset.k),i=+t.dataset.x;s.x=s.x||[];s.x=s.x.includes(i)?s.x.filter(y=>y!==i):[...s.x,i];save();t.closest("li").classList.toggle("off",s.x.includes(i));return}
+ if(t.id=="cp"){const L=[];F.forEach(f=>{const s=S["f"+f.id];if(!s||!(s.v||s.n||(s.x||[]).length))return;
+   const marked=(s.x||[]).sort((a,b)=>a-b).map(i=>f.ps[i].p);
+   L.push(`${f.game} | ${f.kind=="add"?"Add":"Cut?"} ${f.fam} (${f.ps.length}) | ${s.v||"-"}/10${marked.length?` | ${f.kind=="add"?"drop":"keep"}: ${marked.join("; ")}`:""}${s.n?" | note: "+s.n:""}`)});
+  const o=$("out");o.style.display="block";o.value=L.join("\n")||"Nothing rated yet.";o.select();try{navigator.clipboard.writeText(o.value).then(()=>{t.textContent="Copied!";setTimeout(()=>t.textContent="Copy all ratings",1500)},()=>{})}catch(x){}}});
+document.addEventListener("input",e=>{if(e.target.classList.contains("note")){const s=st(e.target.closest(".r").dataset.k);s.n=e.target.value;save()}});
+$("un").addEventListener("change",render);
+addEventListener("claude:export",e=>e.detail.setRows("#list",F.flatMap(f=>f.ps.map(p=>({Game:f.game,Card:f.fam,Kind:f.kind=="add"?"Add":"Cut?",Prompt:p.p,Answers:p.n,Rating:(S["f"+f.id]||{}).v||""})))));
+render();
+}
+</script></body></html>
