@@ -42,7 +42,7 @@ class Bank:
         self.by = {}
         for i, e in enumerate(self.ENT):
             for n in e.split("/"): self.by.setdefault(n.strip().lower(), i)
-        self.orig_thin = [self.thin(r) for r in self.rows]
+        self.orig_thin = [self.thin(r) for r in self.rows]; self.unthinned = set()
     # ---------- helpers
     def live(self): return [(i, r) for i, r in enumerate(self.rows) if not r.get("r")]
     def find(self, text):
@@ -95,16 +95,41 @@ class Bank:
         r.update(new)
         if r.get("x") and r["x"] not in self.names(i): r["x"] = self.names(i)[0]
         self.log.append(("answers", r["p"], f"removed {n} ({why})")); return n
-    def add_answers(self, i, names, why):
+    def add_answers(self, i, names, why, unthin_ok=False, aliases=None, pool=None):
+        """unthin_ok: a thin prompt (kept out of the Daily) may grow past 20 answers; it then joins the Daily from the
+        start day only (af), so every earlier day's Daily is unchanged."""
         if isinstance(i, str): i = self.find(i)
         r = self.rows[i]
         if not r.get("e"): raise ValueError("add_answers works on list prompts only")
-        ids = unpack(r["e"]); new = [self.ent_id(n) for n in names]; new = [j for j in new if j not in ids]
+        ids = unpack(r["e"]); have = set(ids)
+        def pick(n):   # several answers can share a name (an item and a skin line, say): use the one this prompt or its pool already has
+            c = [j for j, e in enumerate(self.ENT) if n.strip().lower() in (x.strip().lower() for x in e.split("/"))] if n.strip().lower() in self.by else []
+            for grp in (have, pool or set()):
+                for j in c:
+                    if j in grp: return j
+            return self.ent_id(n, (aliases or {}).get(n, ()))
+        new = [pick(n) for n in names]; new = list(dict.fromkeys(j for j in new if j not in have))
         if not new: return 0
         cand = dict(r, e=pack(ids + new))
         if self.thin(cand) != self.thin(r):
-            self.log.append(("skipped", r["p"], f"adding {why} would change thin status")); return 0
+            if not (unthin_ok and self.thin(r) and not self.thin(cand)):
+                self.log.append(("skipped", r["p"], f"adding {why} would change thin status")); return 0
+            cand["af"] = max(r.get("af", 0), self.day); self.unthinned.add(i)
+            self.log.append(("joins Daily", r["p"], f"now {len(ids) + len(new)} answers, in the Daily from the start day"))
         r.update(cand); self.log.append(("answers", r["p"], f"added {len(new)} ({why})")); return len(new)
+    def reorder(self, key):
+        """Re-rank every answer: entities are re-sorted by key(id) (lower = more popular = fewer points) and every
+        prompt's ids and the adult list are remapped. Prompt order and answer sets don't change."""
+        order = sorted(range(len(self.ENT)), key=lambda i: (key(i), i))
+        new_of = {old: new for new, old in enumerate(order)}
+        self.ENT = [self.ENT[o] for o in order]
+        for r in self.rows:
+            if r.get("e"): r["e"] = pack([new_of[j] for j in unpack(r["e"])])
+        self.ADULT = pack([new_of[j] for j in unpack(self.ADULT)])
+        self.by = {}
+        for i, e in enumerate(self.ENT):
+            for n in e.split("/"): self.by.setdefault(n.strip().lower(), i)
+        self.log.append(("re-rank", "all answers", f"{len(order)} answers re-ranked"))
     def add(self, p, note, family, names, example=None, aliases=None):
         if any(r["p"] == p or r.get("k") == p for r in self.rows): raise ValueError(f"{self.topic}: duplicate prompt {p!r}")
         seen, ids = set(), []
@@ -125,7 +150,7 @@ class Bank:
         self.ENT[i] = "/".join([new] + [a for a in parts if a != new]); self.by[new.lower()] = i
     def save(self):
         for i, r in enumerate(self.rows):
-            if i < len(self.orig_thin) and not r.get("r") and self.thin(r) != self.orig_thin[i]:
+            if i < len(self.orig_thin) and not r.get("r") and self.thin(r) != self.orig_thin[i] and i not in self.unthinned:
                 raise RuntimeError(f"{self.topic}: thin status changed for {r['p']!r}")
         body = ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in self.rows)
         out = (self.head + "window.ENT = " + json.dumps(self.ENT, ensure_ascii=False, separators=(",", ":")) + ";\n"

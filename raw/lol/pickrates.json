@@ -1,0 +1,1717 @@
+{
+"source": "lolprofile.net, 30-day ranked, fetched 2026-12-22",
+"champions": {
+"Aatrox": {
+"pick": 5.7,
+"win": 49.8,
+"ban": 0.1,
+"games": 173600.0
+},
+"Ahri": {
+"pick": 11.2,
+"win": 50.9,
+"ban": 0.1,
+"games": 338400.0
+},
+"Akali": {
+"pick": 11.1,
+"win": 48.5,
+"ban": 0.2,
+"games": 336200.0
+},
+"Akshan": {
+"pick": 2.5,
+"win": 48.1,
+"ban": 0.0,
+"games": 75100.0
+},
+"Alistar": {
+"pick": 5.2,
+"win": 50.4,
+"ban": 0.0,
+"games": 156600.0
+},
+"Ambessa": {
+"pick": 3.9,
+"win": 48.4,
+"ban": 0.0,
+"games": 117000.0
+},
+"Amumu": {
+"pick": 4.5,
+"win": 51.7,
+"ban": 0.0,
+"games": 135200.0
+},
+"Anivia": {
+"pick": 2.8,
+"win": 49.2,
+"ban": 0.0,
+"games": 84900.0
+},
+"Annie": {
+"pick": 3.6,
+"win": 51.9,
+"ban": 0.0,
+"games": 108800.0
+},
+"Aphelios": {
+"pick": 4.8,
+"win": 49.8,
+"ban": 0.0,
+"games": 147000.0
+},
+"Ashe": {
+"pick": 8.9,
+"win": 48.5,
+"ban": 0.0,
+"games": 268500.0
+},
+"Aurelion Sol": {
+"pick": 2.8,
+"win": 51.7,
+"ban": 0.0,
+"games": 85200.0
+},
+"Aurora": {
+"pick": 2.9,
+"win": 50.3,
+"ban": 0.0,
+"games": 87700.0
+},
+"Azir": {
+"pick": 2.1,
+"win": 47.7,
+"ban": 0.0,
+"games": 64700.0
+},
+"Bard": {
+"pick": 2.7,
+"win": 48.1,
+"ban": 0.0,
+"games": 83000.0
+},
+"Bel'Veth": {
+"pick": 2.8,
+"win": 52.7,
+"ban": 0.0,
+"games": 84800.0
+},
+"Blitzcrank": {
+"pick": 7.8,
+"win": 49.8,
+"ban": 0.2,
+"games": 237800.0
+},
+"Brand": {
+"pick": 5.3,
+"win": 50.2,
+"ban": 0.1,
+"games": 160500.0
+},
+"Braum": {
+"pick": 4.5,
+"win": 51.9,
+"ban": 0.0,
+"games": 137400.0
+},
+"Briar": {
+"pick": 6.1,
+"win": 51.5,
+"ban": 0.2,
+"games": 183700.0
+},
+"Caitlyn": {
+"pick": 16.0,
+"win": 48.9,
+"ban": 0.3,
+"games": 486000.0
+},
+"Camille": {
+"pick": 4.3,
+"win": 49.2,
+"ban": 0.0,
+"games": 130500.0
+},
+"Cassiopeia": {
+"pick": 1.6,
+"win": 47.5,
+"ban": 0.0,
+"games": 49200.0
+},
+"Cho'Gath": {
+"pick": 10.3,
+"win": 51.5,
+"ban": 0.1,
+"games": 313400.0
+},
+"Corki": {
+"pick": 4.1,
+"win": 50.0,
+"ban": 0.0,
+"games": 123200.0
+},
+"Darius": {
+"pick": 10.3,
+"win": 50.0,
+"ban": 0.2,
+"games": 312900.0
+},
+"Diana": {
+"pick": 7.8,
+"win": 50.0,
+"ban": 0.1,
+"games": 237600.0
+},
+"Dr. Mundo": {
+"pick": 5.0,
+"win": 51.1,
+"ban": 0.0,
+"games": 150100.0
+},
+"Draven": {
+"pick": 3.8,
+"win": 48.4,
+"ban": 0.1,
+"games": 116600.0
+},
+"Ekko": {
+"pick": 10.2,
+"win": 51.2,
+"ban": 0.1,
+"games": 308500.0
+},
+"Elise": {
+"pick": 2.5,
+"win": 49.8,
+"ban": 0.0,
+"games": 75700.0
+},
+"Evelynn": {
+"pick": 2.9,
+"win": 49.4,
+"ban": 0.0,
+"games": 88600.0
+},
+"Ezreal": {
+"pick": 18.6,
+"win": 45.9,
+"ban": 0.1,
+"games": 562800.0
+},
+"Fiddlesticks": {
+"pick": 2.8,
+"win": 49.8,
+"ban": 0.0,
+"games": 86100.0
+},
+"Fiora": {
+"pick": 3.8,
+"win": 50.7,
+"ban": 0.0,
+"games": 113700.0
+},
+"Fizz": {
+"pick": 6.7,
+"win": 51.2,
+"ban": 0.1,
+"games": 202400.0
+},
+"Galio": {
+"pick": 6.6,
+"win": 51.3,
+"ban": 0.0,
+"games": 199500.0
+},
+"Gangplank": {
+"pick": 4.7,
+"win": 49.5,
+"ban": 0.1,
+"games": 141800.0
+},
+"Garen": {
+"pick": 9.2,
+"win": 51.3,
+"ban": 0.1,
+"games": 278800.0
+},
+"Gnar": {
+"pick": 4.0,
+"win": 48.8,
+"ban": 0.0,
+"games": 121400.0
+},
+"Gragas": {
+"pick": 3.1,
+"win": 49.1,
+"ban": 0.0,
+"games": 95500.0
+},
+"Graves": {
+"pick": 5.9,
+"win": 49.3,
+"ban": 0.1,
+"games": 177600.0
+},
+"Gwen": {
+"pick": 5.1,
+"win": 51.2,
+"ban": 0.0,
+"games": 153300.0
+},
+"Hecarim": {
+"pick": 3.3,
+"win": 48.0,
+"ban": 0.0,
+"games": 101100.0
+},
+"Heimerdinger": {
+"pick": 3.0,
+"win": 50.4,
+"ban": 0.1,
+"games": 91900.0
+},
+"Hwei": {
+"pick": 4.4,
+"win": 51.1,
+"ban": 0.0,
+"games": 133900.0
+},
+"Illaoi": {
+"pick": 4.1,
+"win": 50.8,
+"ban": 0.1,
+"games": 125700.0
+},
+"Irelia": {
+"pick": 6.4,
+"win": 49.1,
+"ban": 0.1,
+"games": 193800.0
+},
+"Ivern": {
+"pick": 1.3,
+"win": 48.7,
+"ban": 0.0,
+"games": 38900.0
+},
+"Janna": {
+"pick": 2.8,
+"win": 51.6,
+"ban": 0.0,
+"games": 84400.0
+},
+"Jarvan IV": {
+"pick": 6.3,
+"win": 50.6,
+"ban": 0.0,
+"games": 191800.0
+},
+"Jax": {
+"pick": 7.6,
+"win": 49.3,
+"ban": 0.1,
+"games": 230800.0
+},
+"Jayce": {
+"pick": 5.8,
+"win": 46.4,
+"ban": 0.0,
+"games": 176300.0
+},
+"Jhin": {
+"pick": 18.4,
+"win": 49.7,
+"ban": 0.1,
+"games": 557500.0
+},
+"Jinx": {
+"pick": 11.0,
+"win": 51.0,
+"ban": 0.1,
+"games": 334500.0
+},
+"K'Sante": {
+"pick": 3.3,
+"win": 45.5,
+"ban": 0.0,
+"games": 98700.0
+},
+"Kai'Sa": {
+"pick": 17.3,
+"win": 49.4,
+"ban": 0.1,
+"games": 523400.0
+},
+"Kalista": {
+"pick": 3.1,
+"win": 48.6,
+"ban": 0.0,
+"games": 93700.0
+},
+"Karma": {
+"pick": 5.5,
+"win": 48.6,
+"ban": 0.0,
+"games": 168000.0
+},
+"Karthus": {
+"pick": 1.9,
+"win": 49.0,
+"ban": 0.0,
+"games": 58700.0
+},
+"Kassadin": {
+"pick": 2.4,
+"win": 50.1,
+"ban": 0.0,
+"games": 73400.0
+},
+"Katarina": {
+"pick": 7.0,
+"win": 50.0,
+"ban": 0.1,
+"games": 212100.0
+},
+"Kayle": {
+"pick": 3.5,
+"win": 51.8,
+"ban": 0.0,
+"games": 107600.0
+},
+"Kayn": {
+"pick": 10.1,
+"win": 50.1,
+"ban": 0.1,
+"games": 305600.0
+},
+"Kennen": {
+"pick": 2.3,
+"win": 49.4,
+"ban": 0.0,
+"games": 69600.0
+},
+"Kha'Zix": {
+"pick": 4.8,
+"win": 48.0,
+"ban": 0.0,
+"games": 144700.0
+},
+"Kindred": {
+"pick": 2.5,
+"win": 48.7,
+"ban": 0.0,
+"games": 74600.0
+},
+"Kled": {
+"pick": 1.7,
+"win": 50.2,
+"ban": 0.0,
+"games": 52100.0
+},
+"Kog'Maw": {
+"pick": 3.1,
+"win": 53.1,
+"ban": 0.0,
+"games": 93900.0
+},
+"LeBlanc": {
+"pick": 4.4,
+"win": 49.2,
+"ban": 0.1,
+"games": 133600.0
+},
+"Lee Sin": {
+"pick": 9.5,
+"win": 46.7,
+"ban": 0.1,
+"games": 289300.0
+},
+"Leona": {
+"pick": 9.3,
+"win": 51.7,
+"ban": 0.2,
+"games": 281600.0
+},
+"Lillia": {
+"pick": 4.9,
+"win": 51.7,
+"ban": 0.1,
+"games": 150100.0
+},
+"Lissandra": {
+"pick": 5.0,
+"win": 50.6,
+"ban": 0.0,
+"games": 152500.0
+},
+"Locke": {
+"pick": 5.6,
+"win": 47.6,
+"ban": 0.2,
+"games": 168900.0
+},
+"Lucian": {
+"pick": 7.1,
+"win": 48.2,
+"ban": 0.0,
+"games": 215700.0
+},
+"Lulu": {
+"pick": 9.0,
+"win": 50.0,
+"ban": 0.1,
+"games": 272700.0
+},
+"Lux": {
+"pick": 16.8,
+"win": 50.3,
+"ban": 0.1,
+"games": 510200.0
+},
+"Malphite": {
+"pick": 10.6,
+"win": 50.7,
+"ban": 0.2,
+"games": 320600.0
+},
+"Malzahar": {
+"pick": 7.8,
+"win": 51.3,
+"ban": 0.2,
+"games": 237700.0
+},
+"Maokai": {
+"pick": 3.0,
+"win": 51.1,
+"ban": 0.0,
+"games": 91300.0
+},
+"Master Yi": {
+"pick": 8.0,
+"win": 49.4,
+"ban": 0.2,
+"games": 241300.0
+},
+"Mel": {
+"pick": 5.3,
+"win": 48.9,
+"ban": 0.1,
+"games": 160400.0
+},
+"Milio": {
+"pick": 5.3,
+"win": 52.0,
+"ban": 0.0,
+"games": 161400.0
+},
+"Miss Fortune": {
+"pick": 14.6,
+"win": 51.2,
+"ban": 0.1,
+"games": 442500.0
+},
+"Mordekaiser": {
+"pick": 8.8,
+"win": 51.2,
+"ban": 0.2,
+"games": 266700.0
+},
+"Morgana": {
+"pick": 7.9,
+"win": 50.3,
+"ban": 0.3,
+"games": 240200.0
+},
+"Naafiri": {
+"pick": 5.2,
+"win": 50.4,
+"ban": 0.1,
+"games": 158700.0
+},
+"Nami": {
+"pick": 8.9,
+"win": 52.0,
+"ban": 0.0,
+"games": 269600.0
+},
+"Nasus": {
+"pick": 4.8,
+"win": 50.7,
+"ban": 0.1,
+"games": 146200.0
+},
+"Nautilus": {
+"pick": 11.1,
+"win": 49.0,
+"ban": 0.2,
+"games": 336600.0
+},
+"Neeko": {
+"pick": 3.3,
+"win": 48.5,
+"ban": 0.0,
+"games": 101500.0
+},
+"Nidalee": {
+"pick": 1.6,
+"win": 46.2,
+"ban": 0.0,
+"games": 48900.0
+},
+"Nilah": {
+"pick": 1.2,
+"win": 51.7,
+"ban": 0.0,
+"games": 35900.0
+},
+"Nocturne": {
+"pick": 5.4,
+"win": 50.0,
+"ban": 0.1,
+"games": 163600.0
+},
+"Nunu & Willump": {
+"pick": 2.7,
+"win": 47.9,
+"ban": 0.0,
+"games": 80800.0
+},
+"Olaf": {
+"pick": 3.0,
+"win": 50.2,
+"ban": 0.0,
+"games": 91400.0
+},
+"Orianna": {
+"pick": 3.5,
+"win": 47.7,
+"ban": 0.0,
+"games": 106000.0
+},
+"Ornn": {
+"pick": 3.9,
+"win": 51.3,
+"ban": 0.0,
+"games": 117600.0
+},
+"Pantheon": {
+"pick": 9.6,
+"win": 48.9,
+"ban": 0.0,
+"games": 292100.0
+},
+"Poppy": {
+"pick": 2.9,
+"win": 50.0,
+"ban": 0.0,
+"games": 89400.0
+},
+"Pyke": {
+"pick": 5.9,
+"win": 48.3,
+"ban": 0.2,
+"games": 177800.0
+},
+"Qiyana": {
+"pick": 5.8,
+"win": 46.3,
+"ban": 0.1,
+"games": 175500.0
+},
+"Quinn": {
+"pick": 2.2,
+"win": 48.8,
+"ban": 0.0,
+"games": 66800.0
+},
+"Rakan": {
+"pick": 4.0,
+"win": 51.0,
+"ban": 0.0,
+"games": 120200.0
+},
+"Rammus": {
+"pick": 2.2,
+"win": 52.3,
+"ban": 0.1,
+"games": 67800.0
+},
+"Rek'Sai": {
+"pick": 1.0,
+"win": 50.0,
+"ban": 0.0,
+"games": 31600.0
+},
+"Rell": {
+"pick": 3.6,
+"win": 51.7,
+"ban": 0.0,
+"games": 110000.0
+},
+"Renata Glasc": {
+"pick": 1.6,
+"win": 51.3,
+"ban": 0.0,
+"games": 49600.0
+},
+"Renekton": {
+"pick": 5.3,
+"win": 49.8,
+"ban": 0.0,
+"games": 160900.0
+},
+"Rengar": {
+"pick": 3.9,
+"win": 45.4,
+"ban": 0.0,
+"games": 118200.0
+},
+"Riven": {
+"pick": 3.1,
+"win": 48.3,
+"ban": 0.0,
+"games": 93700.0
+},
+"Rumble": {
+"pick": 1.5,
+"win": 47.3,
+"ban": 0.0,
+"games": 45700.0
+},
+"Ryze": {
+"pick": 2.1,
+"win": 48.4,
+"ban": 0.0,
+"games": 63400.0
+},
+"Samira": {
+"pick": 5.0,
+"win": 49.6,
+"ban": 0.1,
+"games": 152400.0
+},
+"Sejuani": {
+"pick": 3.2,
+"win": 51.6,
+"ban": 0.0,
+"games": 97000.0
+},
+"Senna": {
+"pick": 5.6,
+"win": 50.6,
+"ban": 0.0,
+"games": 168600.0
+},
+"Seraphine": {
+"pick": 10.5,
+"win": 51.0,
+"ban": 0.1,
+"games": 317100.0
+},
+"Sett": {
+"pick": 9.6,
+"win": 50.7,
+"ban": 0.1,
+"games": 289800.0
+},
+"Shaco": {
+"pick": 6.7,
+"win": 48.5,
+"ban": 0.3,
+"games": 204200.0
+},
+"Shen": {
+"pick": 4.6,
+"win": 50.6,
+"ban": 0.0,
+"games": 139000.0
+},
+"Shyvana": {
+"pick": 5.2,
+"win": 52.7,
+"ban": 0.1,
+"games": 158400.0
+},
+"Singed": {
+"pick": 2.2,
+"win": 51.5,
+"ban": 0.0,
+"games": 67700.0
+},
+"Sion": {
+"pick": 7.0,
+"win": 52.8,
+"ban": 0.0,
+"games": 212500.0
+},
+"Sivir": {
+"pick": 3.7,
+"win": 51.3,
+"ban": 0.0,
+"games": 110800.0
+},
+"Skarner": {
+"pick": 1.4,
+"win": 48.5,
+"ban": 0.0,
+"games": 41600.0
+},
+"Smolder": {
+"pick": 7.7,
+"win": 52.2,
+"ban": 0.0,
+"games": 232700.0
+},
+"Sona": {
+"pick": 2.9,
+"win": 52.3,
+"ban": 0.0,
+"games": 88900.0
+},
+"Soraka": {
+"pick": 4.1,
+"win": 51.5,
+"ban": 0.0,
+"games": 124300.0
+},
+"Swain": {
+"pick": 6.9,
+"win": 49.9,
+"ban": 0.1,
+"games": 210600.0
+},
+"Sylas": {
+"pick": 13.1,
+"win": 48.7,
+"ban": 0.1,
+"games": 398100.0
+},
+"Syndra": {
+"pick": 6.4,
+"win": 49.4,
+"ban": 0.1,
+"games": 194800.0
+},
+"Tahm Kench": {
+"pick": 6.7,
+"win": 49.6,
+"ban": 0.1,
+"games": 202300.0
+},
+"Taliyah": {
+"pick": 3.7,
+"win": 49.1,
+"ban": 0.0,
+"games": 111100.0
+},
+"Talon": {
+"pick": 4.8,
+"win": 49.1,
+"ban": 0.1,
+"games": 146400.0
+},
+"Taric": {
+"pick": 1.5,
+"win": 52.7,
+"ban": 0.0,
+"games": 45800.0
+},
+"Teemo": {
+"pick": 7.9,
+"win": 51.1,
+"ban": 0.2,
+"games": 239500.0
+},
+"Thresh": {
+"pick": 11.6,
+"win": 50.1,
+"ban": 0.1,
+"games": 351100.0
+},
+"Tristana": {
+"pick": 7.3,
+"win": 49.5,
+"ban": 0.1,
+"games": 220300.0
+},
+"Trundle": {
+"pick": 3.8,
+"win": 50.0,
+"ban": 0.0,
+"games": 116400.0
+},
+"Tryndamere": {
+"pick": 4.1,
+"win": 50.6,
+"ban": 0.0,
+"games": 124100.0
+},
+"Twisted Fate": {
+"pick": 4.4,
+"win": 49.5,
+"ban": 0.0,
+"games": 133400.0
+},
+"Twitch": {
+"pick": 6.8,
+"win": 50.5,
+"ban": 0.1,
+"games": 206900.0
+},
+"Udyr": {
+"pick": 2.0,
+"win": 49.6,
+"ban": 0.0,
+"games": 61300.0
+},
+"Urgot": {
+"pick": 2.7,
+"win": 50.3,
+"ban": 0.0,
+"games": 83100.0
+},
+"Varus": {
+"pick": 4.5,
+"win": 49.2,
+"ban": 0.0,
+"games": 135300.0
+},
+"Vayne": {
+"pick": 7.7,
+"win": 49.5,
+"ban": 0.1,
+"games": 232200.0
+},
+"Veigar": {
+"pick": 8.9,
+"win": 51.3,
+"ban": 0.0,
+"games": 268700.0
+},
+"Vel'Koz": {
+"pick": 5.8,
+"win": 51.3,
+"ban": 0.0,
+"games": 176900.0
+},
+"Vex": {
+"pick": 4.0,
+"win": 51.1,
+"ban": 0.1,
+"games": 120000.0
+},
+"Vi": {
+"pick": 5.4,
+"win": 49.5,
+"ban": 0.0,
+"games": 163800.0
+},
+"Viego": {
+"pick": 9.7,
+"win": 50.3,
+"ban": 0.1,
+"games": 294200.0
+},
+"Viktor": {
+"pick": 6.1,
+"win": 50.6,
+"ban": 0.0,
+"games": 185300.0
+},
+"Vladimir": {
+"pick": 5.0,
+"win": 51.4,
+"ban": 0.1,
+"games": 152400.0
+},
+"Volibear": {
+"pick": 7.5,
+"win": 49.9,
+"ban": 0.0,
+"games": 226200.0
+},
+"Warwick": {
+"pick": 8.0,
+"win": 51.7,
+"ban": 0.1,
+"games": 241500.0
+},
+"Wukong": {
+"pick": 6.7,
+"win": 52.5,
+"ban": 0.1,
+"games": 204000.0
+},
+"Xayah": {
+"pick": 7.4,
+"win": 51.5,
+"ban": 0.0,
+"games": 223000.0
+},
+"Xerath": {
+"pick": 6.2,
+"win": 50.8,
+"ban": 0.1,
+"games": 189200.0
+},
+"Xin Zhao": {
+"pick": 3.1,
+"win": 50.4,
+"ban": 0.0,
+"games": 92600.0
+},
+"Yasuo": {
+"pick": 15.5,
+"win": 49.8,
+"ban": 0.3,
+"games": 470300.0
+},
+"Yone": {
+"pick": 14.6,
+"win": 50.1,
+"ban": 0.1,
+"games": 442500.0
+},
+"Yorick": {
+"pick": 4.5,
+"win": 50.4,
+"ban": 0.1,
+"games": 135000.0
+},
+"Yunara": {
+"pick": 8.6,
+"win": 50.2,
+"ban": 0.1,
+"games": 261500.0
+},
+"Yuumi": {
+"pick": 5.0,
+"win": 49.5,
+"ban": 0.1,
+"games": 151600.0
+},
+"Zaahen": {
+"pick": 4.7,
+"win": 51.4,
+"ban": 0.0,
+"games": 142500.0
+},
+"Zac": {
+"pick": 3.1,
+"win": 50.7,
+"ban": 0.0,
+"games": 94900.0
+},
+"Zed": {
+"pick": 10.9,
+"win": 48.3,
+"ban": 0.3,
+"games": 331900.0
+},
+"Zeri": {
+"pick": 3.5,
+"win": 51.5,
+"ban": 0.0,
+"games": 105500.0
+},
+"Ziggs": {
+"pick": 3.4,
+"win": 50.4,
+"ban": 0.0,
+"games": 102400.0
+},
+"Zilean": {
+"pick": 2.6,
+"win": 51.6,
+"ban": 0.0,
+"games": 77600.0
+},
+"Zoe": {
+"pick": 3.9,
+"win": 48.6,
+"ban": 0.0,
+"games": 117900.0
+},
+"Zyra": {
+"pick": 5.0,
+"win": 51.4,
+"ban": 0.1,
+"games": 151500.0
+}
+},
+"items": {
+"Infinity Edge": {
+"pick": 12.9,
+"games": 3906670,
+"win": 54.9,
+"cost": 3500
+},
+"Shadowflame": {
+"pick": 11.8,
+"games": 3581579,
+"win": 52.0,
+"cost": 3200
+},
+"Spellslinger's Shoes": {
+"pick": 10.2,
+"games": 3103813,
+"win": 51.3,
+"cost": 1100
+},
+"Lord Dominik's Regards": {
+"pick": 9.5,
+"games": 2870824,
+"win": 55.4,
+"cost": 3300
+},
+"Zhonya's Hourglass": {
+"pick": 8.8,
+"games": 2671609,
+"win": 52.8,
+"cost": 3250
+},
+"The Collector": {
+"pick": 8.7,
+"games": 2629287,
+"win": 50.6,
+"cost": 3000
+},
+"Death's Dance": {
+"pick": 6.7,
+"games": 2022426,
+"win": 55.7,
+"cost": 3300
+},
+"Luden's Echo": {
+"pick": 6.7,
+"games": 2029789,
+"win": 49.9,
+"cost": 2750
+},
+"Rabadon's Deathcap": {
+"pick": 6.6,
+"games": 2008798,
+"win": 56.2,
+"cost": 3500
+},
+"Liandry's Torment": {
+"pick": 6.5,
+"games": 1961859,
+"win": 52.0,
+"cost": 3000
+},
+"Black Cleaver": {
+"pick": 6.2,
+"games": 1871566,
+"win": 52.0,
+"cost": 3000
+},
+"Stormsurge": {
+"pick": 6.2,
+"games": 1871111,
+"win": 51.6,
+"cost": 2800
+},
+"Voltaic Cyclosword": {
+"pick": 5.8,
+"games": 1759316,
+"win": 50.1,
+"cost": 3000
+},
+"Blade of The Ruined King": {
+"pick": 5.6,
+"games": 1691645,
+"win": 50.5,
+"cost": 3200
+},
+"Kraken Slayer": {
+"pick": 5.6,
+"games": 1698040,
+"win": 50.3,
+"cost": 3000
+},
+"Thornmail": {
+"pick": 5.3,
+"games": 1601297,
+"win": 52.1,
+"cost": 2450
+},
+"Trinity Force": {
+"pick": 5.2,
+"games": 1565251,
+"win": 50.7,
+"cost": 3333
+},
+"Locket of the Iron Solari": {
+"pick": 5.1,
+"games": 1536994,
+"win": 51.6,
+"cost": 2200
+},
+"Blackfire Torch": {
+"pick": 4.6,
+"games": 1401755,
+"win": 51.1,
+"cost": 2800
+},
+"Malignance": {
+"pick": 4.5,
+"games": 1370475,
+"win": 51.0,
+"cost": 2700
+},
+"Lich Bane": {
+"pick": 4.1,
+"games": 1237933,
+"win": 51.0,
+"cost": 2900
+},
+"Rylai's Crystal Scepter": {
+"pick": 4.1,
+"games": 1252064,
+"win": 52.5,
+"cost": 2600
+},
+"Immortal Shieldbow": {
+"pick": 3.8,
+"games": 1158055,
+"win": 54.0,
+"cost": 3000
+},
+"Hubris": {
+"pick": 3.7,
+"games": 1121419,
+"win": 50.9,
+"cost": 2800
+},
+"Eclipse": {
+"pick": 3.6,
+"games": 1085371,
+"win": 48.9,
+"cost": 2900
+},
+"Dusk and Dawn": {
+"pick": 3.4,
+"games": 1018498,
+"win": 52.8,
+"cost": 3100
+},
+"Guardian Angel": {
+"pick": 3.3,
+"games": 993021,
+"win": 61.0,
+"cost": 3200
+},
+"Stridebreaker": {
+"pick": 3.1,
+"games": 942357,
+"win": 52.1,
+"cost": 3300
+},
+"Heartsteel": {
+"pick": 3.0,
+"games": 901769,
+"win": 51.6,
+"cost": 3000
+},
+"Guinsoo's Rageblade": {
+"pick": 3.0,
+"games": 900014,
+"win": 51.8,
+"cost": 3000
+},
+"Essence Reaver": {
+"pick": 2.9,
+"games": 869845,
+"win": 50.4,
+"cost": 3050
+},
+"Hextech Rocketbelt": {
+"pick": 2.8,
+"games": 858137,
+"win": 50.1,
+"cost": 2650
+},
+"Moonstone Renewer": {
+"pick": 2.8,
+"games": 836964,
+"win": 52.9,
+"cost": 2200
+},
+"Hexoptics C": {
+"pick": 2.7,
+"games": 822319,
+"win": 52.0,
+"cost": 442800
+},
+"Yun Tal Wildarrows": {
+"pick": 2.7,
+"games": 826278,
+"win": 51.8,
+"cost": 3000
+},
+"Spear of Shojin": {
+"pick": 2.7,
+"games": 804990,
+"win": 53.2,
+"cost": 3100
+},
+"Spirit Visage": {
+"pick": 2.6,
+"games": 799920,
+"win": 54.3,
+"cost": 2700
+},
+"Mortal Reminder": {
+"pick": 2.5,
+"games": 753086,
+"win": 51.2,
+"cost": 3000
+},
+"Runaan's Hurricane": {
+"pick": 2.5,
+"games": 770087,
+"win": 53.7,
+"cost": 2650
+},
+"Rapid Firecannon": {
+"pick": 2.5,
+"games": 753223,
+"win": 54.0,
+"cost": 2650
+},
+"Knight's Vow": {
+"pick": 2.5,
+"games": 772289,
+"win": 56.4,
+"cost": 2300
+},
+"Riftmaker": {
+"pick": 2.5,
+"games": 765043,
+"win": 53.4,
+"cost": 3100
+},
+"Statikk Shiv": {
+"pick": 2.4,
+"games": 737572,
+"win": 50.8,
+"cost": 3000
+},
+"Youmuu's Ghostblade": {
+"pick": 2.4,
+"games": 735528,
+"win": 50.8,
+"cost": 2800
+},
+"Navori Flickerblade": {
+"pick": 2.4,
+"games": 716237,
+"win": 53.0,
+"cost": 2650
+},
+"Bloodthirster": {
+"pick": 2.2,
+"games": 676693,
+"win": 56.5,
+"cost": 3400
+},
+"Chainlaced Crushers": {
+"pick": 2.2,
+"games": 662305,
+"win": 47.8,
+"cost": 1250
+},
+"Phantom Dancer": {
+"pick": 2.1,
+"games": 633560,
+"win": 54.1,
+"cost": 2650
+},
+"Dead Man's Plate": {
+"pick": 2.1,
+"games": 648621,
+"win": 54.4,
+"cost": 2900
+},
+"Frozen Heart": {
+"pick": 2.0,
+"games": 596611,
+"win": 53.4,
+"cost": 2500
+},
+"Gunmetal Greaves": {
+"pick": 2.0,
+"games": 594909,
+"win": 50.5,
+"cost": 1100
+},
+"Zeke's Convergence": {
+"pick": 1.9,
+"games": 563233,
+"win": 53.2,
+"cost": 2200
+},
+"Sunfire Aegis": {
+"pick": 1.9,
+"games": 567733,
+"win": 53.2,
+"cost": 2800
+},
+"Nashor's Tooth": {
+"pick": 1.9,
+"games": 565391,
+"win": 51.6,
+"cost": 2900
+},
+"Terminus": {
+"pick": 1.9,
+"games": 563132,
+"win": 54.7,
+"cost": 3000
+},
+"Ardent Censer": {
+"pick": 1.9,
+"games": 581169,
+"win": 54.0,
+"cost": 2200
+},
+"Edge of Night": {
+"pick": 1.9,
+"games": 582892,
+"win": 53.9,
+"cost": 3000
+},
+"Jak'Sho, The Protean": {
+"pick": 1.9,
+"games": 585984,
+"win": 55.4,
+"cost": 3200
+},
+"Bastionbreaker": {
+"pick": 1.8,
+"games": 544760,
+"win": 51.5,
+"cost": 3000
+},
+"Sterak's Gage": {
+"pick": 1.8,
+"games": 543099,
+"win": 56.7,
+"cost": 3200
+},
+"Void Staff": {
+"pick": 1.8,
+"games": 549180,
+"win": 53.0,
+"cost": 3000
+},
+"Hextech Gunblade": {
+"pick": 1.8,
+"games": 534362,
+"win": 48.4,
+"cost": 3000
+},
+"Umbral Glaive": {
+"pick": 1.8,
+"games": 553956,
+"win": 48.5,
+"cost": 2800
+},
+"Echoes of Helia": {
+"pick": 1.8,
+"games": 555440,
+"win": 52.8,
+"cost": 2200
+},
+"Kaenic Rookern": {
+"pick": 1.7,
+"games": 526260,
+"win": 54.0,
+"cost": 2900
+},
+"Axiom Arc": {
+"pick": 1.7,
+"games": 513793,
+"win": 52.7,
+"cost": 2750
+},
+"Randuin's Omen": {
+"pick": 1.6,
+"games": 492910,
+"win": 51.8,
+"cost": 2700
+},
+"Endless Hunger": {
+"pick": 1.5,
+"games": 458255,
+"win": 57.5,
+"cost": 3100
+},
+"Mejai's Soulstealer": {
+"pick": 1.5,
+"games": 441052,
+"win": 78.3,
+"cost": 1500
+},
+"Maw of Malmortius": {
+"pick": 1.5,
+"games": 449155,
+"win": 53.0,
+"cost": 3100
+},
+"Titanic Hydra": {
+"pick": 1.5,
+"games": 441640,
+"win": 53.4,
+"cost": 3300
+},
+"Imperial Mandate": {
+"pick": 1.5,
+"games": 446015,
+"win": 53.0,
+"cost": 2400
+},
+"Serylda's Grudge": {
+"pick": 1.5,
+"games": 459692,
+"win": 52.2,
+"cost": 3000
+},
+"Profane Hydra": {
+"pick": 1.5,
+"games": 467268,
+"win": 49.9,
+"cost": 2850
+},
+"Unending Despair": {
+"pick": 1.4,
+"games": 417231,
+"win": 55.9,
+"cost": 2800
+},
+"Stormrazor": {
+"pick": 1.4,
+"games": 414266,
+"win": 52.9,
+"cost": 3200
+},
+"Rod of Ages": {
+"pick": 1.4,
+"games": 420671,
+"win": 50.0,
+"cost": 2600
+},
+"Serpent's Fang": {
+"pick": 1.4,
+"games": 423912,
+"win": 49.7,
+"cost": 2500
+},
+"Ravenous Hydra": {
+"pick": 1.3,
+"games": 395671,
+"win": 51.7,
+"cost": 3300
+},
+"Mikael's Blessing": {
+"pick": 1.3,
+"games": 385575,
+"win": 53.7,
+"cost": 2300
+},
+"Shurelya's Battlesong": {
+"pick": 1.2,
+"games": 366728,
+"win": 55.0,
+"cost": 2200
+},
+"Bandlepipes": {
+"pick": 1.2,
+"games": 350650,
+"win": 56.4,
+"cost": 2300
+},
+"Sundered Sky": {
+"pick": 1.2,
+"games": 352730,
+"win": 52.3,
+"cost": 3100
+},
+"Wit's End": {
+"pick": 1.1,
+"games": 327446,
+"win": 52.4,
+"cost": 2800
+},
+"Force of Nature": {
+"pick": 1.1,
+"games": 339934,
+"win": 54.1,
+"cost": 2800
+},
+"Hollow Radiance": {
+"pick": 1.1,
+"games": 340682,
+"win": 52.0,
+"cost": 2800
+},
+"Experimental Hexplate": {
+"pick": 1.0,
+"games": 298585,
+"win": 53.3,
+"cost": 3000
+},
+"Morellonomicon": {
+"pick": 1.0,
+"games": 310483,
+"win": 49.3,
+"cost": 2850
+},
+"Overlord's Bloodmail": {
+"pick": 0.8,
+"games": 245693,
+"win": 57.5,
+"cost": 3300
+},
+"Fiendhunter Bolts": {
+"pick": 0.8,
+"games": 240740,
+"win": 53.6,
+"cost": 2650
+},
+"Redemption": {
+"pick": 0.8,
+"games": 256354,
+"win": 55.3,
+"cost": 2300
+},
+"Armored Advance": {
+"pick": 0.8,
+"games": 247893,
+"win": 50.6,
+"cost": 1200
+},
+"Banshee's Veil": {
+"pick": 0.7,
+"games": 213186,
+"win": 53.9,
+"cost": 3000
+},
+"Swiftmarch": {
+"pick": 0.7,
+"games": 213775,
+"win": 51.2,
+"cost": 1000
+},
+"Hullbreaker": {
+"pick": 0.7,
+"games": 201864,
+"win": 54.0,
+"cost": 3000
+},
+"Iceborn Gauntlet": {
+"pick": 0.7,
+"games": 222747,
+"win": 50.2,
+"cost": 2900
+},
+"Warmog's Armor": {
+"pick": 0.6,
+"games": 169925,
+"win": 55.2,
+"cost": 3100
+},
+"Protoplasm Harness": {
+"pick": 0.5,
+"games": 143922,
+"win": 57.7,
+"cost": 2600
+},
+"Cryptbloom": {
+"pick": 0.5,
+"games": 139699,
+"win": 55.1,
+"cost": 3000
+},
+"Horizon Focus": {
+"pick": 0.5,
+"games": 143727,
+"win": 52.7,
+"cost": 2700
+},
+"Cosmic Drive": {
+"pick": 0.5,
+"games": 159687,
+"win": 53.8,
+"cost": 3000
+},
+"Mercurial Scimitar": {
+"pick": 0.4,
+"games": 122131,
+"win": 57.2,
+"cost": 3200
+},
+"Immortal Path": {
+"pick": 0.4,
+"games": 114834,
+"win": 52.8,
+"cost": 1100
+},
+"Staff of Flowing Water": {
+"pick": 0.4,
+"games": 116774,
+"win": 56.9,
+"cost": 2250
+},
+"Bloodletter's Curse": {
+"pick": 0.4,
+"games": 130611,
+"win": 54.1,
+"cost": 2900
+},
+"Chempunk Chainsword": {
+"pick": 0.3,
+"games": 79021,
+"win": 49.2,
+"cost": 3000
+},
+"Dawncore": {
+"pick": 0.3,
+"games": 96900,
+"win": 57.7,
+"cost": 2500
+},
+"Abyssal Mask": {
+"pick": 0.3,
+"games": 106099,
+"win": 56.8,
+"cost": 2650
+},
+"Actualizer": {
+"pick": 0.1,
+"games": 36142,
+"win": 54.8,
+"cost": 2800
+},
+"Archangel's Staff": {
+"pick": 0.1,
+"games": 16985,
+"win": 43.4,
+"cost": 2900
+},
+"Manamune": {
+"pick": 0.1,
+"games": 30120,
+"win": 47.6,
+"cost": 2900
+},
+"Winter's Approach": {
+"pick": 0.0,
+"games": 10228,
+"win": 51.3,
+"cost": 2400
+}
+}
+}

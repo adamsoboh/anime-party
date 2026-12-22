@@ -1,0 +1,860 @@
+{
+"Aatrox": [
+[
+"I",
+"Blood Well"
+],
+[
+"Q",
+"Dark Flight"
+],
+[
+"W",
+"Blood Thirst / Blood Price"
+],
+[
+"E",
+"Blades of Torment"
+],
+[
+"R",
+"Massacre"
+]
+],
+"Ahri": [
+[
+"I",
+"Vastayan Grace"
+]
+],
+"Akali": [
+[
+"I",
+"Twin Disciplines"
+],
+[
+"Q",
+"Mark of the Assassin"
+],
+[
+"E",
+"Crescent Slash"
+],
+[
+"R",
+"Shadow Dance"
+],
+[
+"I",
+"Twin Disciplines"
+],
+[
+"Q",
+"Mark of the Assassin"
+],
+[
+"E",
+"Crescent Slash"
+],
+[
+"R",
+"Shadow Dance"
+]
+],
+"Ashe": [
+[
+"I",
+"Focus"
+]
+],
+"Aurelion Sol": [
+[
+"I",
+"Center of the Universe"
+],
+[
+"Q",
+"Starsurge"
+],
+[
+"W",
+"Celestial Expansion"
+],
+[
+"E",
+"Comet of Legend"
+],
+[
+"R",
+"Voice of Light"
+]
+],
+"Cassiopeia": [
+[
+"I",
+"Aspect of the Serpent"
+],
+[
+"I",
+"Deadly Cadence"
+]
+],
+"Corki": [
+[
+"W",
+"Special Delivery"
+],
+[
+"I",
+"Hextech Shrapnel Shells"
+]
+],
+"Draven": [
+[
+"I",
+"Wicked Blades"
+]
+],
+"Evelynn": [
+[
+"I",
+"Shadow Walk"
+],
+[
+"W",
+"Dark Frenzy"
+],
+[
+"E",
+"Ravage"
+],
+[
+"R",
+"Agony's Embrace"
+],
+[
+"I",
+"Determined Killer"
+],
+[
+"W",
+"Shadow Walk"
+],
+[
+"E",
+"Ravage"
+],
+[
+"R",
+"Malice and Spite"
+]
+],
+"Fiddlesticks": [
+[
+"I",
+"Dread"
+],
+[
+"I",
+"Dread"
+],
+[
+"I",
+"Dread"
+],
+[
+"W",
+"Drain"
+],
+[
+"E",
+"Dark Wind"
+]
+],
+"Fiora": [
+[
+"I",
+"Duelist"
+],
+[
+"E",
+"Burst of Speed"
+],
+[
+"R",
+"Blade Waltz"
+]
+],
+"Fizz": [
+[
+"E",
+"Playful / Trickster"
+]
+],
+"Galio": [
+[
+"I",
+"Runic Skin"
+],
+[
+"Q",
+"Resolute Smite"
+],
+[
+"W",
+"Bulwark"
+],
+[
+"E",
+"Righteous Gust"
+],
+[
+"R",
+"Idol of Durand"
+]
+],
+"Gangplank": [
+[
+"I",
+"Grog-Soaked Blade"
+],
+[
+"E",
+"Raise Morale"
+]
+],
+"Graves": [
+[
+"I",
+"True Grit"
+],
+[
+"Q",
+"Buckshot"
+]
+],
+"Heimerdinger": [
+[
+"I",
+"Techmaturgical Repair Bots"
+],
+[
+"I",
+"Techmaturgical Repair Bots"
+],
+[
+"E",
+"CH-1 Concussion Grenade"
+]
+],
+"Irelia": [
+[
+"W",
+"Hiten Style"
+],
+[
+"E",
+"Equilibrium Strike"
+],
+[
+"R",
+"Transcendent Blades"
+]
+],
+"Jax": [
+[
+"R",
+"Grandmaster's Might"
+]
+],
+"Karma": [
+[
+"Q",
+"Heavenly Wave"
+],
+[
+"W",
+"Spirit Bond"
+],
+[
+"E",
+"Soul Shield"
+]
+],
+"Katarina": [
+[
+"Q",
+"Bouncing Blades"
+],
+[
+"W",
+"Killer Instincts"
+]
+],
+"Kayle": [
+[
+"I",
+"Holy Fervor"
+],
+[
+"Q",
+"Reckoning"
+],
+[
+"W",
+"Divine Blessing"
+],
+[
+"E",
+"Righteous Fury"
+],
+[
+"R",
+"Intervention"
+]
+],
+"LeBlanc": [
+[
+"Q",
+"Shatter Orb"
+],
+[
+"R",
+"Mimic Shatter Orb"
+],
+[
+"R",
+"Shadow of the Rose"
+]
+],
+"Lee Sin": [
+[
+"I",
+"Sight Unseeing"
+],
+[
+"W",
+"Iron Fist"
+],
+[
+"E",
+"Way of Agility"
+],
+[
+"R",
+"Unleash the Beast"
+],
+[
+"W",
+"Iron Fist"
+],
+[
+"E",
+"Way of Agility"
+],
+[
+"R",
+"Unleash the Beast"
+]
+],
+"Malphite": [
+[
+"W",
+"Brutal Strikes"
+]
+],
+"Malzahar": [
+[
+"I",
+"Summon Voidling"
+],
+[
+"W",
+"Null Zone"
+]
+],
+"Maokai": [
+[
+"Q",
+"Arcane Smash"
+],
+[
+"R",
+"Vengeful Maelstrom"
+]
+],
+"Mordekaiser": [
+[
+"I",
+"Iron Man"
+],
+[
+"Q",
+"Mace of Spades"
+],
+[
+"W",
+"Harvester of Sorrow"
+],
+[
+"E",
+"Siphon of Destruction"
+],
+[
+"R",
+"Children of the Grave"
+],
+[
+"I",
+"Iron Man"
+],
+[
+"Q",
+"Mace of Spades"
+],
+[
+"W",
+"Creeping Death"
+],
+[
+"E",
+"Siphon of Destruction"
+],
+[
+"R",
+"Children of the Grave"
+]
+],
+"Olaf": [
+[
+"W",
+"Vicious Strikes"
+]
+],
+"Pantheon": [
+[
+"I",
+"Aegis Protection"
+],
+[
+"Q",
+"Spear Shot"
+],
+[
+"W",
+"Aegis of Zeonia"
+],
+[
+"E",
+"Heartseeker Strike"
+],
+[
+"R",
+"Grand Skyfall"
+]
+],
+"Poppy": [
+[
+"I",
+"Valiant Fighter"
+],
+[
+"Q",
+"Devastating Blow"
+],
+[
+"W",
+"Paragon of Demacia"
+],
+[
+"R",
+"Diplomatic Immunity"
+]
+],
+"Quinn": [
+[
+"Q",
+"Aerial Assault"
+]
+],
+"Rammus": [
+[
+"E",
+"Puncturing Taunt"
+],
+[
+"R",
+"Tremors"
+]
+],
+"Rell": [
+[
+"E",
+"Attract and Repel"
+]
+],
+"Ryze": [
+[
+"R",
+"Desperate Power"
+],
+[
+"R",
+"Desperate Power"
+]
+],
+"Sejuani": [
+[
+"I",
+"Frost Armor"
+],
+[
+"W",
+"Flail of the Northern Winds"
+],
+[
+"I",
+"Frost"
+],
+[
+"W",
+"Northern Winds"
+]
+],
+"Shen": [
+[
+"I",
+"Ki Strike"
+],
+[
+"Q",
+"Vorpal Blade"
+],
+[
+"W",
+"Feint"
+]
+],
+"Shyvana": [
+[
+"I",
+"Fury of the Dragonborn"
+],
+[
+"Q",
+"Twin Bite"
+],
+[
+"W",
+"Burnout"
+],
+[
+"E",
+"Flame Breath"
+]
+],
+"Singed": [
+[
+"I",
+"Empowered Bulwark"
+]
+],
+"Sion": [
+[
+"I",
+"Feel No Pain"
+],
+[
+"Q",
+"Cryptic Gaze"
+],
+[
+"W",
+"Death's Caress"
+],
+[
+"E",
+"Enrage"
+],
+[
+"R",
+"Cannibalism"
+]
+],
+"Skarner": [
+[
+"I",
+"Crystal Spires"
+],
+[
+"I",
+"Crystallizing Sting"
+],
+[
+"I",
+"Energize"
+],
+[
+"Q",
+"Crystal Slash"
+],
+[
+"W",
+"Crystalline Exoskeleton"
+],
+[
+"E",
+"Fracture"
+],
+[
+"Q",
+"Crystal Slash"
+],
+[
+"W",
+"Crystalline Exoskeleton"
+],
+[
+"E",
+"Fracture"
+]
+],
+"Soraka": [
+[
+"I",
+"Consecration"
+]
+],
+"Swain": [
+[
+"I",
+"Carrion Renewal"
+],
+[
+"Q",
+"Decrepify"
+],
+[
+"E",
+"Torment"
+]
+],
+"Tahm Kench": [
+[
+"R",
+"Abyssal Voyage"
+]
+],
+"Talon": [
+[
+"I",
+"Mercy"
+],
+[
+"E",
+"Cutthroat"
+]
+],
+"Taric": [
+[
+"I",
+"Gemcraft"
+],
+[
+"I",
+"Gemcraft"
+],
+[
+"I",
+"Gemcraft"
+],
+[
+"Q",
+"Imbue"
+],
+[
+"W",
+"Shatter"
+],
+[
+"R",
+"Radiance"
+],
+[
+"R",
+"Radiance"
+]
+],
+"Trundle": [
+[
+"I",
+"Decompose"
+],
+[
+"Q",
+"Rabid Bite"
+],
+[
+"W",
+"Contaminate"
+],
+[
+"E",
+"Pillar of Filth"
+],
+[
+"R",
+"Agony"
+]
+],
+"Udyr": [
+[
+"I",
+"Monkey's Agility"
+],
+[
+"Q",
+"Tiger Stance"
+],
+[
+"W",
+"Turtle Stance"
+],
+[
+"E",
+"Bear Stance"
+],
+[
+"R",
+"Phoenix Stance"
+]
+],
+"Urgot": [
+[
+"I",
+"Zaun-Touched Bolt Augmenter"
+],
+[
+"Q",
+"Acid Hunter"
+],
+[
+"W",
+"Terror Capacitor"
+],
+[
+"E",
+"Noxian Corrosive Charge"
+],
+[
+"R",
+"Hyper-Kinetic Position Reverser"
+]
+],
+"Volibear": [
+[
+"I",
+"Chosen of the Storm"
+],
+[
+"Q",
+"Rolling Thunder"
+],
+[
+"W",
+"Frenzy"
+],
+[
+"E",
+"Majestic Roar"
+],
+[
+"R",
+"Thunder Claws"
+]
+],
+"Warwick": [
+[
+"I",
+"Eternal Thirst"
+],
+[
+"Q",
+"Hungering Strike"
+],
+[
+"W",
+"Hunter's Call"
+],
+[
+"E",
+"Blood Scent"
+]
+],
+"Wukong": [
+[
+"W",
+"Decoy"
+]
+],
+"Xin Zhao": [
+[
+"I",
+"Challenge"
+]
+],
+"Yorick": [
+[
+"I",
+"Unholy Covenant"
+],
+[
+"Q",
+"Omen of War"
+],
+[
+"W",
+"Omen of Pestilence"
+],
+[
+"E",
+"Omen of Famine"
+],
+[
+"R",
+"Omen of Death"
+]
+],
+"Yuumi": [
+[
+"I",
+"Bop 'n' Block"
+]
+],
+"Zac": [
+[
+"Q",
+"Stretching Strike"
+]
+],
+"Zilean": [
+[
+"I",
+"Heightened Learning"
+],
+[
+"W",
+"Recall"
+]
+],
+"Zyra": [
+[
+"I",
+"Rise of the Thorns"
+],
+[
+"Q",
+"Deadly Bloom"
+]
+]
+}
