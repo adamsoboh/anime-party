@@ -58,16 +58,26 @@
   const ENT = window.ENT || [];
   const unpack = str => { const out = []; if (!str) return out; let v = 0; for (const t of str.split(",")) { v += parseInt(t, 36); out.push(v); } return out; };
   const ADULT = new Set(unpack(window.ADULT || ""));
-  // Tiers by rank inside the prompt (answers are stored most common first): the first 3-10 answers are tier 1 (10 pts),
-  // the next 10-30 tier 2 (30), the next 30-50 tier 3 (60), the rest tier 4 (85), and the 3 rarest are tier 5 (100).
-  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-  function tierOf(r, n) {
-    const c1 = clamp(Math.round(n / 100), 3, 10);
-    const c2 = Math.min(clamp(Math.round(n / 30), 10, 30), Math.round(n * .2));
-    const c3 = Math.min(clamp(Math.round(n / 20), 30, 50), Math.round(n * .3));
-    const top = n >= 50 ? 3 : 2;
-    return r >= n - top ? 5 : r < c1 ? 1 : r < c1 + c2 ? 2 : r < c1 + c2 + c3 ? 3 : 4;
+  // Tiers by rank inside the prompt (answers are stored most common first). Share of the list in each tier, 10/30/60/85/100 pts:
+  // up to 173 answers 5% / 17% / 43% / 30% / 5%; 600 or more 2% / 6% / 17% / 73% / 2%; in between it blends gradually.
+  // Every tier keeps at least one answer.
+  const SHARE_MID = [.05, .17, .43, .30, .05], SHARE_BIG = [.02, .06, .17, .73, .02];
+  const tierCut = {};
+  function cuts(n) {
+    if (tierCut[n]) return tierCut[n];
+    const t = Math.max(0, Math.min(1, (n - 173) / (600 - 173)));
+    const sh = SHARE_MID.map((m, k) => m + (SHARE_BIG[k] - m) * t);
+    const c = []; let acc = 0;
+    for (let k = 0; k < 4; k++) { acc += sh[k]; c.push(Math.round(acc * n)); }
+    c[0] = Math.max(1, c[0]); for (let k = 1; k < 4; k++) c[k] = Math.max(c[k], c[k - 1] + 1);
+    c[3] = Math.min(c[3], n - 1);
+    return (tierCut[n] = c);
   }
+  function tierOf(r, n) {
+    const c = cuts(n);
+    return r < c[0] ? 1 : r < c[1] ? 2 : r < c[2] ? 3 : r < c[3] ? 4 : 5;
+  }
+
   function parts(o) {
     if (o.e != null) { const ids = unpack(o.e), n = ids.length; return ids.map((id, r) => ({ names: ENT[id].split("/").map(s => s.trim()).filter(Boolean), tier: tierOf(r, n), adult: ADULT.has(id) })); }
     // hand-written prompts carry a rough tier per answer; order by it, then apply the same rank-based tiers as everything else

@@ -25,8 +25,9 @@ RULES = """() => { const bad = [];
   for (const p of __ap.OPEN) { const A = p.answers, c = [0,0,0,0,0,0]; A.forEach(a => c[a.tier]++);
     if (A.length < 10) bad.push([p.q, 'under 10 answers']);
     if (A.length >= 20) for (let t = 1; t <= 5; t++) if (!c[t]) bad.push([p.q, 'missing tier ' + t]);
-    if (c[5] > 3) bad.push([p.q, 'more than 3 answers at 100']);
-    const n = A.length, cl = (x,lo,hi) => Math.max(lo, Math.min(hi, x)), c1 = cl(Math.round(n/100),3,10); if (c[1] !== c1) bad.push([p.q, 'tier1 count ' + c[1] + ' of ' + n]); if (c[2] > 30 || c[3] > 50) bad.push([p.q, 'tier2/3 too big']); }
+    // shares of the list per tier: 5/17/43/30/5% up to 173 answers, 2/6/17/73/2% from 600, blended in between (±1 answer per tier for rounding)
+    const n = A.length; if (n >= 20) { const t = Math.max(0, Math.min(1, (n - 173) / 427)), M = [.05,.17,.43,.30,.05], G = [.02,.06,.17,.73,.02];
+      for (let k = 1; k <= 5; k++) { const want = n * (M[k-1] + (G[k-1] - M[k-1]) * t); if (Math.abs(c[k] - want) > 1.5) bad.push([p.q, 'tier ' + k + ' has ' + c[k] + ' of ' + n + ', expected about ' + Math.round(want)]); } } }
   return bad; }"""
 def prompt_index(page, sub):
     return page.evaluate("""s => { const exact = s[0] === '='; const q = exact ? s.slice(1) : s;
