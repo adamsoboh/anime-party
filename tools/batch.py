@@ -103,7 +103,7 @@ class Bank:
         if not r.get("e"): raise ValueError("add_answers works on list prompts only")
         ids = unpack(r["e"]); have = set(ids)
         def pick(n):   # several answers can share a name (an item and a skin line, say): use the one this prompt or its pool already has
-            c = [j for j, e in enumerate(self.ENT) if n.strip().lower() in (x.strip().lower() for x in e.split("/"))] if n.strip().lower() in self.by else []
+            c = self._multi().get(n.strip().lower(), [])
             for grp in (have, pool or set()):
                 for j in c:
                     if j in grp: return j
@@ -117,6 +117,13 @@ class Bank:
             cand["af"] = max(r.get("af", 0), self.day); self.unthinned.add(i)
             self.log.append(("joins Daily", r["p"], f"now {len(ids) + len(new)} answers, in the Daily from the start day"))
         r.update(cand); self.log.append(("answers", r["p"], f"added {len(new)} ({why})")); return len(new)
+    def _multi(self):   # every answer id for each name or alias (rebuilt when answers are added)
+        if getattr(self, "_mi_len", -1) != len(self.ENT):
+            m = {}
+            for j, e in enumerate(self.ENT):
+                for x in e.split("/"): m.setdefault(x.strip().lower(), []).append(j)
+            self._mi, self._mi_len = m, len(self.ENT)
+        return self._mi
     def reorder(self, key):
         """Re-rank every answer: entities are re-sorted by key(id) (lower = more popular = fewer points) and every
         prompt's ids and the adult list are remapped. Prompt order and answer sets don't change."""
@@ -125,7 +132,7 @@ class Bank:
         self.ENT = [self.ENT[o] for o in order]
         for r in self.rows:
             if r.get("e"): r["e"] = pack([new_of[j] for j in unpack(r["e"])])
-        self.ADULT = pack([new_of[j] for j in unpack(self.ADULT)])
+        self.ADULT = pack([new_of[j] for j in unpack(self.ADULT)]); self._mi_len = -1
         self.by = {}
         for i, e in enumerate(self.ENT):
             for n in e.split("/"): self.by.setdefault(n.strip().lower(), i)

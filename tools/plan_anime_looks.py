@@ -45,9 +45,19 @@ for c in A:
         if hs & cols: byprompt[q].append(nm)
     for q, cols in EYES.items():
         if c.get("eye", "") in cols: byprompt[q].append(nm)
+# shades fans see differently from ACDB's single color (an answer counts if any source lists the color)
+EXTRA = {"Name an anime character with purple hair": ["Hitoshi Shinsou", "Kyoka Jiro", "Hinata Hyuuga", "Shinobu Kocho", "Sakura Matou"]}
+# hand-picked 10-point examples: the best-known correct answer (the bank's own order put odd names first)
+EXAMPLES = {"Name an anime character with red hair": "Shanks", "Name an anime character with orange hair": "Ichigo Kurosaki",
+            "Name an anime character with purple hair": "Yoruichi Shihouin", "Name an anime character with green hair": "Zoro Roronoa",
+            "Name an anime character with white or silver hair": "Satoru Gojou", "Name an anime character with pink hair": "Zero Two"}
 for q in list(HAIR) + list(EYES):
-    B.add_answers(B.find(q), byprompt[q], "characters ACDB lists with that color", pool=set(pool))
-    i = B.find(q); B.example(i, B.names(i)[0], "best-known answer")   # the 10-point example is the most popular answer
+    B.add_answers(B.find(q), byprompt[q] + EXTRA.get(q, []), "characters ACDB lists with that color", pool=set(pool))
+    i = B.find(q); ex = EXAMPLES.get(q)
+    if ex:
+        hit = next((n for n in B.names(i) if norm(n) == norm(ex) or norm(ex) in {norm(a) for a in B.ENT[B.by[n.lower()]].split("/")}), None)
+        if hit: B.example(i, hit, "best-known answer")
+        else: print("example not in answers:", q, ex)
 B.save()
 for x in B.log: print(*x, sep=" | ")
 print("ACDB characters matched to the answer bank:", matched, "| not in the bank:", unmatched)
