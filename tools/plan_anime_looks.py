@@ -92,6 +92,27 @@ for q in list(HAIR) + list(EYES):
         hit = next((n for n in B.names(i) if norm(n) == norm(ex) or norm(ex) in {norm(a) for a in B.ENT[B.by[n.lower()]].split("/")}), None)
         if hit: B.example(i, hit, "best-known answer")
         else: print("example not in answers:", q, ex)
+# the bank can hold the same character twice (two entries with the same name). Merge any pair the character list
+# now shows twice: keep the entry it already had, fold the other's aliases into it, and swap it out of every prompt.
+from batch import pack
+ids_now = unpack(B.rows[CHAR_PROMPT]["e"]); first = {}; merged = []
+orig_pool = set(unpack(B.orig_rows[CHAR_PROMPT]["e"])) if hasattr(B, "orig_rows") else set()
+for j in ids_now:
+    k = norm(B.ENT[j].split("/")[0])
+    if k not in first: first[k] = j; continue
+    a, b = first[k], j
+    if (a in orig_pool) == (b in orig_pool): continue          # both were already there: leave the bank's own entries alone
+    keep, drop = (a, b) if a in orig_pool else (b, a)
+    first[k] = keep; new_ids.pop(drop, None)
+    same = len(B.ENT[keep].split("/")[0].split()) >= 2           # a full name (Toshinori Yagi) is the same person; a one-word name (Haku) may not be
+    if same:
+        al = B.ENT[keep].split("/"); al += [x for x in B.ENT[drop].split("/") if x.lower() not in {y.lower() for y in al}]
+        B.ENT[keep] = "/".join(al); merged.append(B.ENT[keep].split("/")[0])
+    for r in B.rows:
+        if r.get("e"):
+            e = unpack(r["e"])
+            if drop in e: r["e"] = pack(sorted(set((keep if x == drop else x) if same else x for x in e if same or x != drop)))
+if merged: B.log.append(("merged", "Name an anime character", ", ".join(merged)))
 # new characters get a fair rank instead of landing last (100 points): leads rank with the bank's top 8%,
 # other named roles with the middle of the bank. Everything else keeps its order.
 if added_new:

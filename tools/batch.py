@@ -38,6 +38,7 @@ class Bank:
         self.ENT = json.loads(re.search(r"window\.ENT = (\[.*?\]);\n", src).group(1))
         self.ADULT = json.loads(re.search(r"window\.ADULT = (\".*?\");\n", src).group(1))
         self.rows = [json.loads(l.rstrip(",")) for l in src.split("\n") if l.startswith('{"p"')]
+        self.orig_rows = [dict(r) for r in self.rows]
         self.day = daynum(start); self.log = []
         self.by = {}
         for i, e in enumerate(self.ENT):
