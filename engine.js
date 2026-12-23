@@ -306,6 +306,7 @@
     <div class="modal" id="mHelp"><div class="card"><button class="iconbtn x" data-close>✕</button>${helpHTML()}</div></div>
     <div class="modal" id="mReport"><div class="card report"><button class="iconbtn x" data-close>✕</button><h3>🚩 Report a missing answer</h3>
       <p class="rq" id="rQ"></p><label>Answer you think should count<input id="rA" maxlength="80" autocomplete="off" placeholder="Type the answer"></label>
+      <div class="rtier"><span class="rlab">How rare should it be? <span class="opt">(optional)</span></span><div class="rtiers" id="rT" role="radiogroup" aria-label="Your suggested score">${TIERS.slice(1).map(t => `<button type="button" role="radio" aria-checked="false" data-rt="${t.pts}" title="${esc(t.name)}">${t.emoji}<b>${t.pts}</b><small>${esc(t.name)}</small></button>`).join("")}</div></div>
       <label>Note <span class="opt">(optional)</span><input id="rN" maxlength="300" autocomplete="off" placeholder="Where it's from, another name for it…"></label>
       <p class="rmsg" id="rMsg"></p><button class="btn big" id="rSend">Send report</button></div></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
@@ -316,6 +317,8 @@
       if (more) { paintList(more.closest(".abox"), true); return; }
       const rep = e.target.closest("[data-report]");
       if (rep) { openReport(+rep.dataset.report, rep.dataset.mode); return; }
+      const rt = e.target.closest("[data-rt]");
+      if (rt) { const on = rt.getAttribute("aria-checked") !== "true"; $("#rT").querySelectorAll("[data-rt]").forEach(b => b.setAttribute("aria-checked", String(on && b === rt))); return; }
       if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) e.target.closest(".modal").classList.remove("open");
     });
     $("#rSend").onclick = sendReport; $("#rA").onkeydown = e => { if (e.key === "Enter") sendReport(); };
@@ -411,7 +414,7 @@
   const reportBtn = (p, mode, cls = "") => `<button type="button" class="reportbtn ${cls}" data-report="${p.id}" data-mode="${mode}">🚩 Missing an answer? Report it</button>`;
   let REP = null;
   function openReport(pid, mode) {
-    REP = { p: OPEN[pid], mode }; $("#rQ").textContent = REP.p.q; $("#rA").value = ""; $("#rN").value = ""; $("#rMsg").textContent = ""; $("#rMsg").className = "rmsg";
+    REP = { p: OPEN[pid], mode }; $("#rQ").textContent = REP.p.q; $("#rA").value = ""; $("#rN").value = ""; $("#rT").querySelectorAll("[data-rt]").forEach(b => b.setAttribute("aria-checked", "false")); $("#rMsg").textContent = ""; $("#rMsg").className = "rmsg";
     $("#rSend").disabled = false; $("#mReport").classList.add("open"); setTimeout(() => $("#rA").focus(), 50);
   }
   // Suggested score for a reported answer: if the game knows that name from another list, put it where its popularity
@@ -433,7 +436,7 @@
     if (m.kind === "ok") { msg.textContent = `Good news: “${ans}” already counts, as ${m.label || m.item.name}.`; msg.className = "rmsg ok"; return; }
     btn.disabled = true; msg.textContent = "Sending…"; msg.className = "rmsg";
     const closest = m.item ? m.item.name : (m.options ? m.options.join(" / ") : "");
-    const ok = window.AP_ACCOUNT && window.AP_ACCOUNT.report ? await window.AP_ACCOUNT.report({ game: G.id, mode: REP.mode, prompt: REP.p.q, prompt_index: REP.p.id, answer: ans, note: $("#rN").value.trim() || null, closest: closest || null, ...(s => ({ suggested_pts: s.pts === "" ? null : s.pts, suggested_basis: s.basis }))(suggestScore(REP.p, ans)) }) : false;
+    const ok = window.AP_ACCOUNT && window.AP_ACCOUNT.report ? await window.AP_ACCOUNT.report({ game: G.id, mode: REP.mode, prompt: REP.p.q, prompt_index: REP.p.id, answer: ans, note: $("#rN").value.trim() || null, closest: closest || null, player_pts: +($("#rT [aria-checked=true]")?.dataset.rt || 0) || null, ...(s => ({ suggested_pts: s.pts === "" ? null : s.pts, suggested_basis: s.basis }))(suggestScore(REP.p, ans)) }) : false;
     if (ok) { msg.textContent = "Thanks! It's on the review list."; msg.className = "rmsg ok"; setTimeout(() => $("#mReport").classList.remove("open"), 1400); }
     else { msg.textContent = "Couldn't send it right now. Please try again in a bit."; btn.disabled = false; }
   }
