@@ -10,11 +10,11 @@
   const TIER_COLORS = ["#8a97a6", "#4dd2e8", "#ff6b6b", "#b388ff", "#ffd54a"], TIER_PTS = [10, 30, 60, 85, 100];
   const TIER_BLURBS = ["the answer everyone gives", "well known", "a solid pick", "a deep cut", "the rarest answers"];
   const TIER_THEMES = {
-    anime:    [["Background Extra", "☁️"], ["Side Character", "🧊"], ["Rival", "🔥"], ["Final Boss", "🔮"], ["Plot Twist", "⭐"]],
-    naruto:   [["Academy Student", "🪨"], ["Genin", "💧"], ["Chunin", "🔥"], ["Jonin", "🔮"], ["Hokage", "👑"]],
-    onepiece: [["Deckhand", "⚓"], ["Rookie Pirate", "🌊"], ["Devil Fruit User", "🍎"], ["Yonko", "🔮"], ["Pirate King", "👑"]],
-    lol:      [["Iron", "⛓️"], ["Diamond", "💎"], ["Master", "🩸"], ["Grandmaster", "🔮"], ["Challenger", "🏆"]],
-    pokemon:  [["Rookie Trainer", "🎒"], ["Ace Trainer", "🎯"], ["Gym Leader", "🏅"], ["Elite Four", "⚔️"], ["Champion", "🏆"]]
+    anime:    [["Background Extra", "👤"], ["Side Character", "🎎"], ["Rival", "⚔️"], ["Final Boss", "😈"], ["Plot Twist", "✨"]],
+    naruto:   [["Academy Student", "🌱"], ["Genin", "🗡️"], ["Chunin", "🍜"], ["Jonin", "🥷"], ["Hokage", "👑"]],
+    onepiece: [["Deckhand", "🧹"], ["Rookie Pirate", "⛵"], ["Devil Fruit User", "🍈"], ["Yonko", "☠️"], ["Pirate King", "👒"]],
+    lol:      [["Iron", "🪨"], ["Diamond", "💎"], ["Master", "🔮"], ["Grandmaster", "🔥"], ["Challenger", "🌟"]],
+    pokemon:  [["Rookie Trainer", "🧢"], ["Ace Trainer", "🥈"], ["Gym Leader", "🏅"], ["Elite Four", "⚔️"], ["Champion", "🏆"]]
   };
   const TIERS = [null, ...(TIER_THEMES[G.id] || TIER_THEMES.anime).map(([name, emoji], i) => ({ name, emoji, pts: TIER_PTS[i], color: TIER_COLORS[i], blurb: TIER_BLURBS[i] }))];
   const MODES = [["daily", "📅", "Daily Party"], ["endless", "♾️", "Endless"], ["party", "🎉", "Party Mode"]];
