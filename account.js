@@ -279,6 +279,18 @@
     qs.delete("add"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
     location.replace(ROOT + "account/?add=" + encodeURIComponent(inv));
   }
-  window.AP_ACCOUNT = { open, statsFor, localDays };
+  // answer reports: one per device per answer; the database adds the username itself
+  async function report(r) {
+    let dev = localStorage.getItem("ap:device");
+    if (!dev) { dev = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("ap:device", dev); }
+    const row = { ...r, device: dev.slice(0, 64) };
+    try {
+      if (sb) { const { error } = await sb.from("answer_reports").insert(row); return !error || error.code === "23505"; }
+      if (!CFG) return false;
+      const res = await fetch(CFG.url + "/rest/v1/answer_reports", { method: "POST", headers: { apikey: CFG.key, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) });
+      return res.ok || res.status === 409;
+    } catch (e) { return false; }
+  }
+  window.AP_ACCOUNT = { open, statsFor, localDays, report };
   paintButton(); init();
 })();

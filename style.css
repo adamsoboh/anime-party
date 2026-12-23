@@ -532,3 +532,11 @@ body[data-theme="hub"] .gcard.feature .body{justify-content:center}
 .alsoplay a.coffee{display:inline-block;border:0;background:#ffdd00;color:#1b1b1b;padding:5px 12px;border-radius:999px;margin-left:4px}
 body[data-theme="onepiece"] .alsoplay{color:#cfe3f5}
 body[data-theme="onepiece"] .alsoplay a:not(.coffee){color:#fff}
+
+/* report a missing answer */
+.reportbtn{display:block;margin:10px auto 2px;background:none;border:1px dashed var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.reportbtn:hover{color:var(--text);border-color:var(--accent)}
+.card.report{max-width:460px}.card.report h3{margin:0 0 6px}.card.report .rq{color:var(--muted);margin:0 0 12px;font-weight:700}
+.card.report label{display:block;font-size:13px;font-weight:800;margin:10px 0 4px}.card.report .opt{font-weight:400;color:var(--muted)}
+.card.report input{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:16px}
+.rmsg{min-height:20px;font-size:14px;color:var(--muted);margin:10px 0}.rmsg.ok{color:var(--good,#22c55e);font-weight:800}

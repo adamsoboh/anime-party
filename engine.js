@@ -304,14 +304,21 @@
     <div class="pagefoot"><div class="others"><h4>More on ${D.name}</h4><div class="minis">${D.games.filter(g => g.id !== G.id).map(g => `<a class="mini" href="${ROOT}${g.path}">${g.icon} ${g.name}</a>`).join("")}</div><p class="alsoplay">Also try <a href="https://www.petriparty.xyz/" target="_blank" rel="noopener">🧫 Petri Party</a>, another party game · <a class="coffee" href="https://buymeacoffee.com/animeparty.top" target="_blank" rel="noopener">☕ Buy me a coffee</a></p></div>
     <footer>${D.name} is a free, unofficial fan project. ${esc(G.topic)} and all related names belong to their respective owners.<br>Rarity comes from wiki and database popularity, not live player data. Your scores are saved in this browser.</footer></div>
     <div class="modal" id="mHelp"><div class="card"><button class="iconbtn x" data-close>✕</button>${helpHTML()}</div></div>
+    <div class="modal" id="mReport"><div class="card report"><button class="iconbtn x" data-close>✕</button><h3>🚩 Report a missing answer</h3>
+      <p class="rq" id="rQ"></p><label>Answer you think should count<input id="rA" maxlength="80" autocomplete="off" placeholder="Type the answer"></label>
+      <label>Note <span class="opt">(optional)</span><input id="rN" maxlength="300" autocomplete="off" placeholder="Where it's from, another name for it…"></label>
+      <p class="rmsg" id="rMsg"></p><button class="btn big" id="rSend">Send report</button></div></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
     app.addEventListener("click", e => {
       const chip = e.target.closest("[data-chip]");
       if (chip) { const box = chip.closest(".abox"); box.dataset.k = chip.dataset.chip; box.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === chip)); paintList(box, false); return; }
       const more = e.target.closest("[data-more]");
       if (more) { paintList(more.closest(".abox"), true); return; }
+      const rep = e.target.closest("[data-report]");
+      if (rep) { openReport(+rep.dataset.report, rep.dataset.mode); return; }
       if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) e.target.closest(".modal").classList.remove("open");
     });
+    $("#rSend").onclick = sendReport; $("#rA").onkeydown = e => { if (e.key === "Enter") sendReport(); };
     app.addEventListener("input", e => { if (e.target.classList.contains("asearch")) paintList(e.target.closest(".abox"), false); });
     $("#btnHelp").onclick = () => $("#mHelp").classList.add("open");
     if (!store.get("ap:seenHelp", false)) { $("#mHelp").classList.add("open"); store.set("ap:seenHelp", true); }
@@ -400,6 +407,25 @@
         <button type="button" class="more" data-more ${shown.length > ALIST_FIRST ? "" : 'style="display:none"'}>Show more (${shown.length - ALIST_FIRST} left)</button>
         <div class="acount">${Math.min(ALIST_FIRST, shown.length)} of ${shown.length} answers</div></div>`;
   }
+  // "Report a missing answer": players send an answer they think should count; it lands in the owner's review sheet
+  const reportBtn = (p, mode) => `<button type="button" class="reportbtn" data-report="${p.id}" data-mode="${mode}">🚩 Missing an answer? Report it</button>`;
+  let REP = null;
+  function openReport(pid, mode) {
+    REP = { p: OPEN[pid], mode }; $("#rQ").textContent = REP.p.q; $("#rA").value = ""; $("#rN").value = ""; $("#rMsg").textContent = ""; $("#rMsg").className = "rmsg";
+    $("#rSend").disabled = false; $("#mReport").classList.add("open"); setTimeout(() => $("#rA").focus(), 50);
+  }
+  async function sendReport() {
+    if (!REP) return;
+    const ans = $("#rA").value.trim(), msg = $("#rMsg"), btn = $("#rSend");
+    if (!ans) { msg.textContent = "Type the answer first."; return; }
+    const m = match(REP.p, ans);
+    if (m.kind === "ok") { msg.textContent = `Good news: “${ans}” already counts, as ${m.label || m.item.name}.`; msg.className = "rmsg ok"; return; }
+    btn.disabled = true; msg.textContent = "Sending…"; msg.className = "rmsg";
+    const closest = m.item ? m.item.name : (m.options ? m.options.join(" / ") : "");
+    const ok = window.AP_ACCOUNT && window.AP_ACCOUNT.report ? await window.AP_ACCOUNT.report({ game: G.id, mode: REP.mode, prompt: REP.p.q, prompt_index: REP.p.id, answer: ans, note: $("#rN").value.trim() || null, closest: closest || null }) : false;
+    if (ok) { msg.textContent = "Thanks! It's on the review list."; msg.className = "rmsg ok"; setTimeout(() => $("#mReport").classList.remove("open"), 1400); }
+    else { msg.textContent = "Couldn't send it right now. Please try again in a bit."; btn.disabled = false; }
+  }
   function paintList(box, more) {
     const p = OPEN[+box.dataset.pid], k = +box.dataset.k, q = norm(box.querySelector(".asearch").value);
     let list = p.answers.filter(a => !a.adult && (!k || a.tier === k)).sort((x, y) => y.tier - x.tier);
@@ -468,7 +494,7 @@
         <div class="emrow">${S.results.map(r => r.tier ? TIERS[r.tier].emoji : "⬛").join("")}</div><p class="x2line">✨ Prompt ${S.double + 1} counted double</p>
         <p class="verdict">${verdict(tot / (S.order.length + 1))}</p>
         <div class="srows">${S.results.map((r, i) => { const t = r.tier ? TIERS[r.tier] : null; const p = OPEN[r.pid]; return `<details class="srow-d"><summary class="srow"><span class="tdot" style="background:${t ? t.color : "#3a3a3a"}"></span><span class="sq">${esc(p.q)}</span><span class="sa">${t ? esc(r.answer) : "—"}</span><b>${r.pts || 0}${i === S.double ? " ✨" : ""}</b></summary>
-          ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}<p class="mine">${t ? `You said “${esc(r.answer)}” · ${t.emoji} ${t.name}` : "You didn't get this one. Here is everything that counted:"}</p>${answerBox(p)}</details>`; }).join("")}</div>
+          ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}<p class="mine">${t ? `You said “${esc(r.answer)}” · ${t.emoji} ${t.name}` : "You didn't get this one. Here is everything that counted:"}</p>${answerBox(p)}${reportBtn(p, "daily")}</details>`; }).join("")}</div>
         <div id="friendsToday"></div>
         <div class="btnrow"><button class="btn" id="share">📋 Share result</button><a class="btn ghost" href="#endless">♾️ Play Endless</a><a class="btn ghost" href="#party">🎉 Party Mode</a></div>
         <p style="margin:16px 0 0;color:var(--muted)">Next party in</p><div class="countdown" id="cd">--:--:--</div></div>`);
@@ -547,7 +573,7 @@
       else lives--;
       if (score > best()) { store.set(K("endlessBest"), score); window.dispatchEvent(new CustomEvent("ap:endless", { detail: { game: G.id, score } })); }
       const over = lives <= 0;
-      frame(`<div class="card reveal"><div class="ptag">${esc(cur.q)}</div>${revealOpen(cur, r ? r.item.tier : 0, r ? r.label : timeout ? "⏰ Time's up · −1 ❤️" : "Passed · −1 ❤️")}
+      frame(`<div class="card reveal"><div class="ptag">${esc(cur.q)}</div>${revealOpen(cur, r ? r.item.tier : 0, r ? r.label : timeout ? "⏰ Time's up · −1 ❤️" : "Passed · −1 ❤️")}${reportBtn(cur, "endless")}
         ${over ? `${artImg("win", "intro-art")}<div class="bigscore">${score}<small> pts</small></div><p class="verdict">Out of hearts after ${count} prompts.${score >= best() && score ? " New best! 🎉" : ""}</p>` : ""}
         <button class="btn big" id="next">${over ? "Play again ▶" : "Next prompt ▶"}</button></div>`);
       const go = over ? () => { score = 0; lives = LIVES; count = 0; ask(); } : () => ask();
