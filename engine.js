@@ -408,11 +408,22 @@
         <div class="acount">${Math.min(ALIST_FIRST, shown.length)} of ${shown.length} answers</div></div>`;
   }
   // "Report a missing answer": players send an answer they think should count; it lands in the owner's review sheet
-  const reportBtn = (p, mode) => `<button type="button" class="reportbtn" data-report="${p.id}" data-mode="${mode}">🚩 Missing an answer? Report it</button>`;
+  const reportBtn = (p, mode, cls = "") => `<button type="button" class="reportbtn ${cls}" data-report="${p.id}" data-mode="${mode}">🚩 Missing an answer? Report it</button>`;
   let REP = null;
   function openReport(pid, mode) {
     REP = { p: OPEN[pid], mode }; $("#rQ").textContent = REP.p.q; $("#rA").value = ""; $("#rN").value = ""; $("#rMsg").textContent = ""; $("#rMsg").className = "rmsg";
     $("#rSend").disabled = false; $("#mReport").classList.add("open"); setTimeout(() => $("#rA").focus(), 50);
+  }
+  // Suggested score for a reported answer: if the game knows that name from another list, put it where its popularity
+  // would rank it in this prompt; if it's a name the game has never seen, it would be the rarest answer (100).
+  let NAMEIDX = null;
+  function suggestScore(p, ans) {
+    if (!p._o.e) return { pts: "", basis: "hand-made list: set the score yourself" };
+    if (!NAMEIDX) { NAMEIDX = new Map(); ENT.forEach((e, i) => e.split("/").forEach(n => { const k = norm(n); if (k && !NAMEIDX.has(k)) NAMEIDX.set(k, i); })); }
+    const ids = unpack(p._o.e), id = NAMEIDX.get(norm(ans));
+    if (id === undefined) return { pts: TIERS[5].pts, basis: "name not in our data yet: rarest tier" };
+    const r = ids.filter(x => x < id).length, t = tierOf(r, ids.length + 1);
+    return { pts: TIERS[t].pts, basis: `${ENT[id].split("/")[0]} would rank ${r + 1} of ${ids.length + 1} (${TIERS[t].name})` };
   }
   async function sendReport() {
     if (!REP) return;
@@ -422,7 +433,7 @@
     if (m.kind === "ok") { msg.textContent = `Good news: “${ans}” already counts, as ${m.label || m.item.name}.`; msg.className = "rmsg ok"; return; }
     btn.disabled = true; msg.textContent = "Sending…"; msg.className = "rmsg";
     const closest = m.item ? m.item.name : (m.options ? m.options.join(" / ") : "");
-    const ok = window.AP_ACCOUNT && window.AP_ACCOUNT.report ? await window.AP_ACCOUNT.report({ game: G.id, mode: REP.mode, prompt: REP.p.q, prompt_index: REP.p.id, answer: ans, note: $("#rN").value.trim() || null, closest: closest || null }) : false;
+    const ok = window.AP_ACCOUNT && window.AP_ACCOUNT.report ? await window.AP_ACCOUNT.report({ game: G.id, mode: REP.mode, prompt: REP.p.q, prompt_index: REP.p.id, answer: ans, note: $("#rN").value.trim() || null, closest: closest || null, ...(s => ({ suggested_pts: s.pts === "" ? null : s.pts, suggested_basis: s.basis }))(suggestScore(REP.p, ans)) }) : false;
     if (ok) { msg.textContent = "Thanks! It's on the review list."; msg.className = "rmsg ok"; setTimeout(() => $("#mReport").classList.remove("open"), 1400); }
     else { msg.textContent = "Couldn't send it right now. Please try again in a bit."; btn.disabled = false; }
   }
@@ -493,8 +504,8 @@
         <div class="bigscore">${tot}</div>
         <div class="emrow">${S.results.map(r => r.tier ? TIERS[r.tier].emoji : "⬛").join("")}</div><p class="x2line">✨ Prompt ${S.double + 1} counted double</p>
         <p class="verdict">${verdict(tot / (S.order.length + 1))}</p>
-        <div class="srows">${S.results.map((r, i) => { const t = r.tier ? TIERS[r.tier] : null; const p = OPEN[r.pid]; return `<details class="srow-d"><summary class="srow"><span class="tdot" style="background:${t ? t.color : "#3a3a3a"}"></span><span class="sq">${esc(p.q)}</span><span class="sa">${t ? esc(r.answer) : "—"}</span><b>${r.pts || 0}${i === S.double ? " ✨" : ""}</b></summary>
-          ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}<p class="mine">${t ? `You said “${esc(r.answer)}” · ${t.emoji} ${t.name}` : "You didn't get this one. Here is everything that counted:"}</p>${answerBox(p)}${reportBtn(p, "daily")}</details>`; }).join("")}</div>
+        <div class="srows">${S.results.map((r, i) => { const t = r.tier ? TIERS[r.tier] : null; const p = OPEN[r.pid]; return `<div class="srow-w"><button type="button" class="reptab" data-report="${p.id}" data-mode="daily" title="Report a missing answer" aria-label="Report a missing answer for: ${esc(p.q)}">🚩<span>Report</span></button><details class="srow-d"><summary class="srow"><span class="tdot" style="background:${t ? t.color : "#3a3a3a"}"></span><span class="sq">${esc(p.q)}</span><span class="sa">${t ? esc(r.answer) : "—"}</span><b>${r.pts || 0}${i === S.double ? " ✨" : ""}</b></summary>
+          ${p.note ? `<p class="note">💡 ${esc(p.note)}</p>` : ""}<p class="mine">${t ? `You said “${esc(r.answer)}” · ${t.emoji} ${t.name}` : "You didn't get this one. Here is everything that counted:"}</p>${answerBox(p)}${reportBtn(p, "daily", "phone-only")}</details></div>`; }).join("")}</div>
         <div id="friendsToday"></div>
         <div class="btnrow"><button class="btn" id="share">📋 Share result</button><a class="btn ghost" href="#endless">♾️ Play Endless</a><a class="btn ghost" href="#party">🎉 Party Mode</a></div>
         <p style="margin:16px 0 0;color:var(--muted)">Next party in</p><div class="countdown" id="cd">--:--:--</div></div>`);

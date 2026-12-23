@@ -540,3 +540,13 @@ body[data-theme="onepiece"] .alsoplay a:not(.coffee){color:#fff}
 .card.report label{display:block;font-size:13px;font-weight:800;margin:10px 0 4px}.card.report .opt{font-weight:400;color:var(--muted)}
 .card.report input{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:16px}
 .rmsg{min-height:20px;font-size:14px;color:var(--muted);margin:10px 0}.rmsg.ok{color:var(--good,#22c55e);font-weight:800}
+
+/* report tag: a small flag sticking out of the card's right edge next to each result row (wide screens) */
+.srow-w{position:relative}
+.reptab{position:absolute;top:18px;transform:translateY(-50%);left:calc(100% + 18px + var(--bw));z-index:2;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 8px;
+  border:var(--bw) solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:var(--panel);color:var(--text);font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.12);white-space:nowrap}
+.reptab span{max-width:0;overflow:hidden;font-size:12px;transition:max-width .18s ease}
+.reptab:hover span,.reptab:focus-visible span{max-width:60px}
+.reptab:hover{background:var(--accent);color:var(--onaccent,#fff)}
+.reportbtn.phone-only{display:none}
+@media (max-width:820px){.reptab{display:none}.reportbtn.phone-only{display:block}}
