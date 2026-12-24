@@ -11,10 +11,15 @@ owner_of = {}
 from collections import Counter
 import re
 K = lambda s: re.sub(r"\b(the|a|an)\b|[^a-z0-9]", "", s.lower())
-def tidy(o):   # one entry per name; an alias shared by two answers (or equal to another answer) is dropped
+BASE = lambda s: K(re.sub(r"\s*\([^)]*\)", "", s))
+def tidy(o):
+    # "Goku (Dragon Ball Evolution)" next to "Goku": the matcher reads both as Goku, so keep the plain one only
+    bases = {BASE(x) for x in o["all"] if "(" not in x}
+    o["all"] = [x for x in o["all"] if "(" not in x or BASE(x) not in bases]   # one entry per name; an alias shared by two answers (or equal to another answer) is dropped
     seen, alln = set(), []
     for x in o["all"]:
         if K(x) not in seen: seen.add(K(x)); alln.append(x)
+    seen |= {BASE(x) for x in alln}
     cnt = Counter(K(a) for x in alln for a in {K(y) for y in o.get("aliases", {}).get(x, [])})
     o["all"] = alln
     o["aliases"] = {x: [a for a in o.get("aliases", {}).get(x, []) if cnt[K(a)] == 1 and K(a) not in seen] for x in alln}
