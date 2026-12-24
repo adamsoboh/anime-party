@@ -99,3 +99,34 @@ for fam, p, note, cat, ex in CATS:
 json.dump(OUT, open("/tmp/op7.json", "w"), ensure_ascii=False)
 print(len(OUT), "candidates")
 for o in OUT: print(f"{o['n']:5}  {o['p']} | ex {o['ex']} | {o['all'][:5]} … {o['all'][-3:]}")
+
+# ---- round 7b: bigger lists (more than 30 answers)
+I = json.load(open(os.path.join(os.path.dirname(__file__), "..", "raw", "onepiece", "infobox.json")))
+CANON_NAMES = {b.ENT[j].split("/")[0] for j in CANON_IDS}
+def top_bounty(v):
+    m = re.search(r"\{\{B\}\}\s*([\d,]{5,})", v.get("bounty") or "")   # the first, current bounty (old ones are struck out)
+    return int(m.group(1).replace(",", "")) if m else 0
+add("Bounties", "Name a One Piece character with a bounty of 100 million or more", "Current bounty of at least 100,000,000 berries.",
+    [t for t, v in I.items() if top_bounty(v) >= 100_000_000], "One Piece Wiki infobox bounties", ex="Roronoa Zoro")
+def debut(v):
+    m = re.search(r"Chapter (\d+)", v.get("first") or ""); return int(m.group(1)) if m else None
+add("Debut era", "Name a One Piece character who first appeared after the timeskip", "Debuted in chapter 598 or later: Fish-Man Island onward.", [t for t, v in I.items() if (debut(v) or 0) >= 598], "One Piece Wiki debut chapters", ex="Kaidou")
+add("Debut era", "Name a One Piece character who first appeared before the timeskip", "Debuted before chapter 598: Romance Dawn through Marineford.", [t for t, v in I.items() if debut(v) and debut(v) < 598], "One Piece Wiki debut chapters", ex="Nami")
+def lives(*places):
+    out = []
+    for t, v in I.items():
+        r = v.get("residence") or ""
+        if any(re.search(r"\[\[" + re.escape(p) + r"(?:[#|\]])", r) for p in places): out.append(t)
+    return out
+add("Lives there", "Name a One Piece character who lives on Fish-Man Island", "The Ryugu Kingdom: Fish-Man District, Coral Hill, Mermaid Cove, Ryugu Palace and the rest.",
+    lives("Fish-Man Island", "Fish-Man District", "Ryugu Kingdom", "Ryugu Palace", "Coral Hill", "Mermaid Cove", "Gyoverly Hills", "Fishman Island") + [n for n in members("Fish-Man Island Residents") if canon(n)], "One Piece Wiki residence fields + residents category", ex="Shirahoshi")
+add("Lives there", "Name a One Piece character who lives in Dressrosa or Green Bit", "Dressrosa's people, its toys and gladiators, and the Tontatta dwarves of Green Bit.",
+    lives("Dressrosa", "Green Bit", "Tontatta Kingdom", "Acacia", "Corrida Colosseum", "Toy House", "Primula", "Sebio") + [n for n in members("Dressrosa Residents") if canon(n)], "One Piece Wiki residence fields + residents category", ex="Rebecca")
+add("Lives there", "Name a One Piece character who lives in Totto Land", "Big Mom's territory: Whole Cake Island and all the islands around it.",
+    lives("Totto Land", "Whole Cake Island", "Cacao Island", "Nuts Island", "Komugi Island", "Biscuits Island", "Jam Island", "Sweet City", "Whole Cake Chateau", "Cheese Island", "Chocolat Town", "Cake Island") + [n for n in members("Whole Cake Island Residents") if canon(n)], "One Piece Wiki residence fields + residents category", ex="Charlotte Linlin")
+for who, pg, ex in [("Nico Robin", "Hana Hana no Mi", "Cien Fleur"), ("Portgas D. Ace", "Mera Mera no Mi", "Hiken")]:
+    ns, al = techs(pg)
+    add("Attacks by a Straw Hat" if who == "Nico Robin" else "Attacks by a famous pirate", f"Name an attack used by {who}", f"Any named attack {who} has used, from the wiki's technique pages.", ns, "One Piece Wiki technique pages", ex=ex, aliases=al)
+json.dump(OUT, open("/tmp/op7.json", "w"), ensure_ascii=False)
+print("7b:", len(OUT))
+for o in OUT[-8:]: print(f"{o['n']:5}  {o['p']} | ex {o['ex']} | {o['all'][:4]}")
