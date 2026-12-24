@@ -583,3 +583,27 @@ body[data-theme="naruto"] .climb{background:linear-gradient(color-mix(in srgb,va
 @keyframes cleaf{0%{opacity:0;transform:rotate(var(--a)) translate(0)}8%{opacity:1;transform:rotate(var(--a)) translate(0) rotate(0)}100%{opacity:0;transform:rotate(var(--a)) translate(120px) rotate(300deg)}}
 @keyframes cglow{0%{box-shadow:0 0 0 0 var(--tc)}40%{box-shadow:0 0 0 4px var(--tc),0 0 34px var(--tc)}}
 @media (prefers-reduced-motion:reduce){.climb *{animation:none!important}.climb li.on{opacity:1}}
+
+/* per-game scenes for the rarity climb */
+.climb.g-onepiece{background:linear-gradient(#bfe7ff,#7cc8f2 55%,#2f8fd0)}
+.climb.g-onepiece .cliff path{fill:#1f6fae}.climb.g-onepiece .cliff .cr{stroke:#cfeeff;stroke-width:2.5}
+.climb.g-onepiece .gauge b{background:linear-gradient(#ffd54a,#e8492f)}
+.climb.g-onepiece .lvs i{width:12px;height:12px;border-radius:50%;background:#ffd54a;box-shadow:inset -2px -2px 0 #d7a21a,0 0 0 1px rgba(0,0,0,.2)}
+.climb.g-onepiece.t5 .lvs i:nth-child(odd){background:#fff2a8}
+.climb.g-pokemon{background:linear-gradient(#cdeeff,#eefaff 60%)}
+.climb.g-pokemon .cliff path{fill:#7cc36a}.climb.g-pokemon .cliff .cr{stroke:#4f9a43;stroke-width:2}
+.climb.g-pokemon .gauge b{background:linear-gradient(#ffcb05,#ee1515)}
+.climb.g-pokemon .lvs i{width:12px;height:12px;border-radius:2px;background:#ffcb05;transform:rotate(45deg);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.climb.g-pokemon.t5 .lvs i:nth-child(odd){background:#fff}
+.climb.g-lol{background:linear-gradient(#0b1626,#1b2c48 70%)}
+.climb.g-lol .cliff path{fill:#22344f}.climb.g-lol .cliff .cr{stroke:#c8aa6e;stroke-width:1.5;opacity:.7}
+.climb.g-lol .gauge{background:rgba(255,255,255,.12)}.climb.g-lol .gauge b{background:linear-gradient(#f0e6d2,#c8aa6e 40%,#0ac8b9)}
+.climb.g-lol .lvs i{width:3px;height:16px;border-radius:2px;background:#f0e6d2;box-shadow:0 0 6px #c8aa6e}
+.climb.g-lol.t5 .lvs i:nth-child(odd){background:#0ac8b9;box-shadow:0 0 6px #0ac8b9}
+.climb.g-anime{background:linear-gradient(#2a1b4a,#5b2f7a 55%,#ff8fb1)}
+.climb.g-anime .cliff path{fill:#1d1430}.climb.g-anime .cliff .cr{stroke:#ffe27a;stroke-width:3;stroke-linecap:butt}
+.climb.g-anime .gauge{background:rgba(255,255,255,.15)}.climb.g-anime .gauge b{background:linear-gradient(#fff,#ff5fa2 40%,#7a5cff)}
+.climb.g-anime .lvs i{width:9px;height:9px;border-radius:2px;background:#ff5fa2}
+.climb.g-anime .lvs i:nth-child(3n+1){background:#7a5cff}.climb.g-anime .lvs i:nth-child(3n+2){background:#ffe27a}
+.climb:is(.g-lol,.g-anime) li:not(.on){color:#f3eefc;background:rgba(255,255,255,.14)}
+.climb.g-lol .cliff path{fill:#2c4468}

@@ -456,14 +456,22 @@
   }
   // Rarity animation (Naruto first): a chakra gauge climbs a carved rock face, one ledge per tier; the rarer the answer,
   // the higher it climbs. Pure CSS from --lvl; reduced-motion users see the end state.
-  const CLIMB_GAMES = new Set(["naruto"]);
+  // One frame for every game; each has its own scene (SVG ground), climber and burst.
+  const CLIMB = {
+    naruto:   { m: "🍃", d: "M0 150 L0 34 Q14 18 30 30 Q44 10 62 26 Q78 6 98 24 Q116 4 136 24 Q154 8 170 28 Q186 16 200 30 L200 150 Z", c: "M40 60 l10 18 M120 50 l-8 22 M80 96 l14 10 M150 92 l-6 20 M24 110 l12 6" },
+    onepiece: { m: "⛵", d: "M0 150 L0 112 Q12 104 25 112 T50 112 T75 112 T100 112 T125 112 T150 112 T175 112 T200 112 L200 150 Z", c: "M0 128 Q12 120 25 128 T50 128 T75 128 T100 128 T125 128 T150 128 T175 128 T200 128" },
+    pokemon:  { m: "⭐", d: "M0 150 L0 96 Q30 70 62 92 Q96 62 132 90 Q166 70 200 88 L200 150 Z", c: "M20 120 l4 -8 l4 8 M70 112 l4 -8 l4 8 M150 118 l4 -8 l4 8 M110 132 l4 -8 l4 8" },
+    lol:      { m: "⚔️", d: "M0 150 L0 70 L16 40 L30 76 L48 22 L64 80 L84 30 L100 84 L118 14 L136 78 L154 36 L170 82 L186 46 L200 74 L200 150 Z", c: "M48 22 L52 44 M118 14 L121 40 M84 30 L87 52 M154 36 L157 56" },
+    anime:    { m: "💫", d: "M0 150 L0 92 L18 92 L18 70 L34 70 L34 100 L52 100 L52 54 L70 54 L70 84 L88 84 L88 40 L108 40 L108 76 L126 76 L126 60 L146 60 L146 96 L164 96 L164 66 L182 66 L182 88 L200 88 L200 150 Z", c: "M58 64 h6 M58 76 h6 M94 50 h6 M94 62 h6 M132 70 h6 M170 76 h6" },
+  };
   function climb(tier) {
-    if (!CLIMB_GAMES.has(G.id) || !tier) return "";
+    const cf = CLIMB[G.id];
+    if (!cf || !tier) return "";
     const rungs = [1, 2, 3, 4, 5].map(k => `<li class="${k <= tier ? "on" : ""} ${k === tier ? "here" : ""}" style="--k:${k}"><span>${TIERS[k].emoji}</span><em>${esc(TIERS[k].name)}</em></li>`).join("");
     const leaves = tier >= 4 ? Array.from({ length: tier === 5 ? 18 : 9 }, (_, i) => `<i style="--a:${Math.round(i * 360 / (tier === 5 ? 18 : 9))}deg;--d:${(i % 3) * 40}ms"></i>`).join("") : "";
-    return `<div class="climb t${tier}" style="--lvl:${tier};--tc:${TIERS[tier].color}" aria-hidden="true">
-      <svg class="cliff" viewBox="0 0 200 150" preserveAspectRatio="none"><path d="M0 150 L0 34 Q14 18 30 30 Q44 10 62 26 Q78 6 98 24 Q116 4 136 24 Q154 8 170 28 Q186 16 200 30 L200 150 Z"/><path class="cr" d="M40 60 l10 18 M120 50 l-8 22 M80 96 l14 10 M150 92 l-6 20 M24 110 l12 6"/></svg>
-      <div class="gauge"><b></b></div><div class="mark">🍃</div><ol>${rungs}</ol><div class="lvs">${leaves}</div></div>`;
+    return `<div class="climb g-${G.id} t${tier}" style="--lvl:${tier};--tc:${TIERS[tier].color}" aria-hidden="true">
+      <svg class="cliff" viewBox="0 0 200 150" preserveAspectRatio="none"><path d="${cf.d}"/><path class="cr" d="${cf.c}"/></svg>
+      <div class="gauge"><b></b></div><div class="mark">${cf.m}</div><ol>${rungs}</ol><div class="lvs">${leaves}</div></div>`;
   }
   window.AP_CLIMB = climb;   // lets the test page draw each tier
   function revealOpen(p, tier, answerName, mult) {
