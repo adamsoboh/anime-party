@@ -48,12 +48,12 @@ def pick(ns, jutsu_list):
     if not jutsu_list: return next((n for n in ns[:12] if n != "Naruto Uzumaki"), ns[0])
     top = [n for n in ns[:15] if n not in GENERIC] or ns
     return min(top, key=lambda n: (NJU.get(n, 1) > 3, top.index(n)))
-def add(fam, p, note, names, src, ex=None, min_n=20, jutsu_list=False):
+def add(fam, p, note, names, src, ex=None, min_n=20, jutsu_list=False, aliases=None):
     if p in LIVE: return
     ns = rank(names)
     if len(ns) < min_n: return
     new = [n for n in ns if n.lower() not in b.by]
-    OUT.append({"fam": fam, "p": p, "note": note, "src": src, "n": len(ns), "all": ns, "ex": ex or pick(ns, jutsu_list), "new": len(new)})
+    OUT.append({"fam": fam, "p": p, "note": note, "src": src, "n": len(ns), "all": ns, "ex": ex or pick(ns, jutsu_list), "new": len(new), "aliases": {k: v for k, v in (aliases or {}).items() if v}})
 
 # ---- 1. jutsu used by one character (everyone with 20+ jutsu who isn't already asked about)
 SKIP = {"Lars Alexandersson", "Mecha-Naruto"}
@@ -150,16 +150,32 @@ for s, ms in SEASON.items():
         [t for t in I if canon(t) and ((I[t].get("birthdate") or "").split(" ")[0] in ms)], "Narutopedia birthdate field (databooks)")
 
 # ---- 6. titles and nicknames (answer is the title)
-BAD = re.compile(r"^(Boss|Fukai|Naruto Uzumaki|Boruto|Grass|Ken|Hiro|Bunta|Lord|Big Brother|Old Man|Granny|Sir)$", re.I)
-titles = []
+BAD = re.compile(r"^(Boss|Fukai|Naruto Uzumaki|Boruto|Grass|Ken|Hiro|Bunta|Lord|Big Brother|Old Man|Granny|Sir|Demon|Tomato)$", re.I)
+titles, TAL, TOWN = [], {}, {}
+def clean_t(x): return re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", x).replace(chr(39) * 3, "").strip()
 for t, v in I.items():
     if not canon(t): continue
-    for m in re.finditer(r"\{\{translation\|([^|}]+)", v.get("other") or "", re.I):
-        x = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", m.group(1)).replace(chr(39) * 3, "").strip()
-        own = set(re.findall(r"\w+", TAG.sub("", t)))
-        plain_name = not re.search(r"\b[a-z]", x) and own & set(re.findall(r"\w+", x)) and not re.search(r"\b(Hokage|Kage|Raikage|Mizukage|Kazekage|Tsuchikage|Sage|Head|Boss)\b", x)
-        if len(x) > 3 and not BAD.match(x) and " " in x and not plain_name: titles.append(x)
-add("Titles", "Name a nickname or title of a Naruto character", "Like the Yellow Flash, the Copy Ninja, the God of Shinobi or Fifth Kazekage.", titles, "Narutopedia infobox 'other names'")
+    own = set(re.findall(r"\w+", TAG.sub("", t)))
+    for m in re.finditer(r"\{\{translation\|([^{}]+?)(?:\}\}|$)", v.get("other") or "", re.I):
+        parts = m.group(1).split("|"); x = clean_t(parts[0])
+        words = x.split()
+        if "<nowiki>" in x:
+            x, extra = "Number One Unpredictable Ninja", ["The Show-Off", "Noisy Ninja", "Knucklehead Ninja", "Number One Hyperactive Knucklehead Ninja", "Number One Hyperactive, Knucklehead Ninja"]
+            titles.append(x); TAL[x] = extra; TOWN[x] = "Naruto Uzumaki"; continue
+        if len(x) <= 3 or BAD.match(x) or len(words) < 2 or x.startswith('"'): continue
+        if len(words) <= 2 and set(words) & own and not re.search(r"\b[a-z]", x) and not re.search(r"kage|Sage|Hokage", x): continue   # another personal name (Sakura Uchiha), not a title
+        alts = [clean_t(q.split("=", 1)[1]) for q in parts[1:] if re.match(r"\s*(engtv|viz)\s*=", q)]
+        short = " ".join(w for w in words if w not in own)          # "Copy Ninja Kakashi" also accepts "Copy Ninja"
+        if short != x and len(short.split()) >= 2: alts.append(short)
+        if x.startswith("The "): alts.append(x[4:])
+        for pre in ("Konoha's ", "Leaf's ", "Hidden Leaf's "):
+            if x.startswith(pre): alts.append(x[len(pre):]); alts.append(" ".join(w for w in x[len(pre):].split() if w not in own))
+        titles.append(x); TAL.setdefault(x, []); TOWN.setdefault(x, TAG.sub("", t))
+        TAL[x] += [a for a in alts if a and a != x and a not in TAL[x]]
+for x, al in [("Legendary Sannin", ["Sannin", "The Legendary Sannin", "Three Legendary Ninja"])]:
+    titles.append(x); TAL[x] = al; TOWN[x] = "Jiraiya"
+add("Titles", "Name a nickname or title of a Naruto character", "Like the Yellow Flash, the Copy Ninja, the God of Shinobi or Fifth Kazekage.", titles, "Narutopedia infobox 'other names'", aliases=TAL)
+OUT[-1]["owners"] = TOWN
 
 # ---- 7. Boruto arcs, swords
 bor_arcs = [t for t in P["Arcs"] if re.search(r" Arc$", t) and t not in ("Ao Arc",)] + ["Ao Arc"]
