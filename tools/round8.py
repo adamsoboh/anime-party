@@ -99,3 +99,36 @@ senju = [t for t, e in C.items() if "Senju Clan" in e.get("Clan", []) and canon(
 add("Jutsu used by a group", "Name a jutsu used by a member of the Senju clan", "Any jutsu the wiki lists for a Senju: Hashirama, Tobirama, Tsunade, Nawaki and the rest.", sorted({j for p in senju for j in USES.get(p, ())}), "Narutopedia jutsu users + clan", ex="Wood Release: Deep Forest Emergence")
 json.dump(OUT, open("/tmp/r8_naruto.json", "w"), ensure_ascii=False)
 print("naruto", len(OUT)); [print(f"  {o['n']:4} {o['p']} | {o['all'][:4]}") for o in OUT]
+
+# ---------------- round 8b
+# League: Q, W, E abilities (R and passive are already asked), from the champion data module
+t = open(f"{RAW}/lol/champdata.lua").read()
+blocks = re.split(r'\n  \["([^"]+)"\]\s*=\s*\{', t)
+SK = {"q": [], "w": [], "e": []}
+for i in range(1, len(blocks), 2):
+    body = blocks[i + 1]
+    for k in SK:
+        m = re.search(r'\["skill_' + k + r'"\]\s*=\s*\{([^}]*)\}', body)
+        if m:
+            first = re.findall(r'"([^"]+)"', m.group(1))
+            if first: SK[k].append(re.sub(r"\s+\d$", "", first[0]))
+b, add, OUT = mk("lol")
+for k, ex in [("q", "Orb of Deception"), ("w", "Fox-Fire"), ("e", "Charm")]:
+    add("Champion abilities", f"Name a champion's {k.upper()} ability", f"The ability on each champion's {k.upper()} key.", SK[k], "LoL wiki champion data (skill slots)", ex=ex)
+prev = json.load(open("/tmp/r8_lol.json")); json.dump(prev + OUT, open("/tmp/r8_lol.json", "w"), ensure_ascii=False)
+print("lol 8b"); [print(f"  {o['n']:4} {o['p']} | {o['all'][:4]}") for o in OUT]
+# Naruto: died in the Fourth Great Ninja War (both lists the game already has)
+b, add, OUT = mk("naruto")
+L = {r["p"]: set(unpack(r["e"])) for _, r in b.live() if r.get("e")}
+ids = L["Name a Naruto character who died"] & L["Name a Naruto character who fought in the Fourth Great Ninja War"]
+add("Characters", "Name a Naruto character who died in or before the Fourth Great Ninja War and fought in it", "x", [b.ENT[i].split("/")[0] for i in ids], "game lists", ex="Neji Hyūga")
+print("naruto died+war", len(ids))
+# One Piece: any Emperor's crew (Whitebeard, Big Mom, Beasts, Red Hair, Blackbeard, Cross Guild, Straw Hats excluded)
+b, add, OUT = mk("onepiece")
+L = {r["p"]: set(unpack(r["e"])) for _, r in b.live() if r.get("e")}
+crew = set()
+for p in ["Name a member of the Whitebeard Pirates", "Name a member of the Big Mom Pirates", "Name a member of the Beasts Pirates"]: crew |= L[p]
+extra = [t for t, v in I.items() if re.search(r"\[\[(Red Hair Pirates|Blackbeard Pirates)", v.get("affiliation") or "")]
+add("Crews", "Name a member of a Yonko (Emperor) crew", "Whitebeard, Big Mom, Kaidou's Beasts, Shanks' Red Hair Pirates or Blackbeard's crew, past or present.", [b.ENT[i].split("/")[0] for i in crew] + extra, "One Piece Wiki affiliations + the game's crew lists", ex="Marco")
+json.dump(OUT, open("/tmp/r8b_onepiece.json", "w"), ensure_ascii=False)
+[print(f"  {o['n']:4} {o['p']} | {o['all'][:4]}") for o in OUT]
