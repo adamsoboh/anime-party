@@ -78,6 +78,8 @@
     const { data } = await sb.auth.getSession(); if (!data || !data.session) { a.classList.remove("in"); a.querySelector(".ai").textContent = "👤"; a.querySelector(".an").textContent = "Sign in"; return; }
     const { data: p } = await sb.from("profiles").select("username, display_name, avatar_kind, avatar_value, avatar_bg").eq("id", data.session.user.id).maybeSingle();
     if (p) paint(p);
+    const { data: r } = await sb.rpc("dolled_friend_requests");
+    if (r && (r.incoming || []).length) { a.classList.add("new"); a.title = "You have a friend request"; a.href = "account/#friends"; }
   };
   document.head.appendChild(s);
 })();

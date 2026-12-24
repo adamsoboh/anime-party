@@ -60,7 +60,7 @@
       sb.auth.onAuthStateChange((ev, s) => {
         const was = user && user.id; user = s ? s.user : null;
         if (user && user.id !== was) setTimeout(afterSignIn, 0);
-        if (!user) { profile = null; remote = null; remoteEndless = {}; friends = null; lbCache = {}; adminTags = null; adminHits = null; render(); }
+        if (!user) { asks = { incoming: [], outgoing: [] }; asksKey = ""; profile = null; remote = null; remoteEndless = {}; friends = null; lbCache = {}; adminTags = null; adminHits = null; render(); }
       });
       const { data } = await sb.auth.getSession();
       if (!data || !data.session) render();
@@ -91,12 +91,40 @@
     syncedAt = new Date(); lbCache = {}; friends = null;
   }
   const errText = e => (e && (e.message || e.error_description)) || "Something went wrong";
+  /* friends: adding someone sends a request they accept or decline (the same requests on all the Party sites) */
+  let asks = { incoming: [], outgoing: [] }, asksKey = "";
+  async function loadAsks() {
+    const { data, error } = await sb.rpc("dolled_friend_requests");
+    if (!error && data) asks = data;
+    asksKey = JSON.stringify(asks);
+  }
+  const sentText = r => r.status === "friends" ? `You and ${r.name} are now friends 🎉` : r.status === "already" ? `You're already friends with ${r.name}` : `Request sent to ${r.name}. You're friends once they accept 💌`;
   async function addFriend(who) {
     if (!user) { LS.set("ap:pendingAdd", who); toast("Sign in to add friends"); return false; }
-    const { data, error } = await sb.rpc("add_friend", { who });
-    toast(error ? errText(error) : `Added @${data} as a friend 🎉`);
-    if (!error) { lbCache = {}; friends = null; render(); }
+    const { data, error } = await sb.rpc("dolled_friend_request", { who });
+    toast(error ? errText(error) : sentText(data));
+    if (!error) { const i = $("[data-form=add] input"); if (i) i.value = ""; lbCache = {}; friends = null; await refreshFriends(); }
     return !error;
+  }
+  // redraw only the friends panel, so the page doesn't jump and a half-typed name stays
+  async function refreshFriends() {
+    if (!user || viewing || !$("#friends")) return;
+    const typed = ($("[data-form=add] input") || {}).value;
+    const h = await friendsHTML(), el = $("#friends");
+    if (!el || !h) return;
+    el.outerHTML = h;
+    const i = $("[data-form=add] input"); if (i && typed) i.value = typed;
+  }
+  setInterval(async () => {
+    if (!sb || !user || viewing || document.visibilityState !== "visible" || (document.activeElement && document.activeElement.matches("[data-form=add] input"))) return;
+    const was = asksKey; await loadAsks();
+    if (asksKey !== was) { lbCache = {}; friends = null; refreshFriends(); }
+  }, 45000);
+  const askRow = (p, buttons) => `<li class="askrow">${mini(p)}<span class="pn"><b>${esc(nameOf(p) || "A player")}</b>${p.display_name && p.username ? `<small>@${esc(p.username)}</small>` : ""}</span><span class="askbtns">${buttons}</span></li>`;
+  function asksHTML() {
+    const inc = asks.incoming || [], out = asks.outgoing || [];
+    return (inc.length ? `<h3 class="sec">Friend requests (${inc.length})</h3><ul class="list">${inc.map(p => askRow(p, `<button class="btn sm mint" data-reqyes="${+p.id}">Accept</button><button class="btn sm ghost" data-reqno="${+p.id}">Decline</button>`)).join("")}</ul>` : "")
+      + (out.length ? `<h3 class="sec">Waiting for an answer</h3><ul class="list">${out.map(p => askRow(p, `<button class="linkbtn" data-reqcancel="${+p.id}">Cancel request</button>`)).join("")}</ul>` : "");
   }
   async function leaderboard(g) {
     if (lbCache[g]) return lbCache[g];
@@ -196,13 +224,14 @@
   async function friendsHTML() {
     if (!user) return `<section class="panel" id="friends"><span class="tag">Friends</span><h2>Play with friends</h2><div class="signin"><p>Sign in to add friends by code, invite link or username, and see who scored highest on today's Daily.</p>${CFG ? `<div class="gsi"></div>` : ""}</div></section>`;
     if (!profile || !profile.username) return "";
-    const [lb, fl] = await Promise.all([leaderboard(gsel), friendList()]);
+    const [lb, fl] = await Promise.all([leaderboard(gsel), friendList(), loadAsks()]);
     const pend = LS.get("ap:pendingAdd", null);
     return `<section class="panel" id="friends"><span class="tag">Friends</span><h2>Friend leaderboard</h2><p class="lead">Today's ${esc(G(gsel).name)} Daily. Tap a friend to see their profile.</p>
+      ${asksHTML()}
       ${chips()}
-      ${lb.length > 1 ? lbHTML(lb) : `<p class="muted">No friends yet. Add one below and you'll both show up here.</p>`}
+      ${lb.length > 1 ? lbHTML(lb) : `<p class="muted">No friends yet. Send a request below; once they accept, you'll both show up here.</p>`}
       <h3 class="sec">Add a friend</h3>
-      <form data-form="add" class="field"><input name="who" autocomplete="off" placeholder="Friend code or @username" value="${esc(pend || "")}"><button class="btn mint">Add friend</button></form><div class="sugg" id="sugg"></div>
+      <form data-form="add" class="field"><input name="who" autocomplete="off" placeholder="Friend code or @username" value="${esc(pend || "")}"><button class="btn mint">Send request</button></form><div class="sugg" id="sugg"></div><p class="muted small">They choose whether to accept.</p>
       <div class="row" style="margin-top:14px"><button class="btn sm sun" data-act="copylink">Copy invite link</button><button class="btn sm ghost" data-act="copycode">Copy code ${esc(profile.friend_code)}</button></div>
       <h3 class="sec">Your friends (${fl.length})</h3>${fl.length ? `<ul class="list">${fl.map(f => `<li>${viewLink(f, `${mini(f)}<span class="pn"><b>${esc(nameOf(f))}</b>${f.display_name ? `<small>@${esc(f.username)}</small>` : ""}</span>`)}<button class="linkbtn" data-rm="${esc(f.username || f.friend_code)}">Remove</button></li>`).join("")}</ul>` : `<p class="muted">Share your invite link to get started.</p>`}
     </section>`;
@@ -390,6 +419,15 @@
     if (t.dataset.close !== undefined) return closePick();
     if (t.dataset.view) return go(t.dataset.view);
     if (t.dataset.g) { gsel = t.dataset.g; LS.set("ap:lastGame", gsel); return render(); }
+    if (t.dataset.reqyes || t.dataset.reqno) {
+      t.disabled = true; const yes = !!t.dataset.reqyes;
+      const { error } = await sb.rpc("dolled_friend_answer", { request: +(t.dataset.reqyes || t.dataset.reqno), accept: yes });
+      toast(error ? errText(error) : yes ? "You're friends now 🎉" : "Request declined"); lbCache = {}; friends = null; return refreshFriends();
+    }
+    if (t.dataset.reqcancel) {
+      t.disabled = true; const { error } = await sb.rpc("dolled_friend_cancel", { request: +t.dataset.reqcancel });
+      toast(error ? errText(error) : "Request cancelled"); return refreshFriends();
+    }
     if (t.dataset.rm) { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = "Tap again to remove"; return; } await sb.rpc("remove_friend", { who: t.dataset.rm }); lbCache = {}; friends = null; return render(); }
     if (t.dataset.pick) { const i = $("[data-form=add] input"); i.value = t.dataset.pick; $("#sugg").innerHTML = ""; return; }
     // picture picker
