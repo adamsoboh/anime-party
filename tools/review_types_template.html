@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="A quick review board of trivia question types for a rare-answer anime guessing game. Each card is one type of question with its questions, answer counts and sample answers inside, and Keep or Cut buttons for the whole type. Choices are copied out as text at the end.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fc,#0f141b);--card:light-dark(#fff,#18202b);--ink:light-dark(#141a22,#eef3f9);--mute:light-dark(#5d6b7a,#a3b0bf);--line:light-dark(#d9e2ec,#2b3746);--ac:#e8492f;--keep:#1f9d55;--cut:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.5px;margin:0}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ac);color:#fff;padding:26px 16px 20px}
+header .w{max-width:980px;margin:auto;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+header h1{font-size:44px;line-height:1.02}
+header p{margin:6px 0 0;max-width:620px;font-weight:600}
+.tally span{display:inline-block;background:#141a22;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;margin:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar .w{max-width:980px;margin:auto;padding:10px 16px;display:flex;gap:8px;justify-content:flex-end}
+.cp{background:#141a22;color:#fff;border:0;border-radius:10px;padding:0 18px;min-height:44px;font-weight:800}
+:root[data-theme=dark] .cp{background:var(--ac)}
+</style>
+<header><div class="w"><div><h1>{{TITLE}}</h1><p>One card per question type. Tap Keep or Cut for the whole type; open a card to see every question in it or flip a single question. Then copy your choices and paste them to me.</p></div><div class="tally" id="tally"></div></div></header>
+<div class="bar"><div class="w"><button class="cp" id="copy">Copy my choices</button></div></div>
+<style>
+main{max-width:980px;margin:auto;padding:14px 16px 60px;display:grid;gap:12px}
+.t{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.t.keep{border-color:var(--keep)}.t.cut{border-color:var(--cut)}.t.cut .sample{opacity:.55}
+.t .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.t h2{font-size:26px;color:var(--ac);margin-right:auto}
+.t .hd span{color:var(--mute);font-weight:700;font-size:14px}
+.sample{margin:8px 0 4px;display:grid;gap:6px}
+.sample div{font-size:15px}.sample b{font-weight:800}.sample i{font-style:normal;color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts button{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font-weight:800}
+.acts button[aria-pressed=true][data-v=keep]{background:var(--keep);border-color:var(--keep);color:#fff}
+.acts button[aria-pressed=true][data-v=cut]{background:var(--cut);border-color:var(--cut);color:#fff}
+.acts input{flex:1 1 220px;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+details{margin-top:8px}details summary{cursor:pointer;color:var(--ac);font-weight:800}
+.q{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.q h3{margin:0;font-size:16px}.q p{margin:0;color:var(--mute);font-size:14px;grid-column:1/-1}
+.q .one{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font-weight:800;font-size:14px}
+.q .one.cut{border-color:var(--cut);color:var(--cut)}.q .one.keep{border-color:var(--keep);color:var(--keep)}
+.q.off h3{text-decoration:line-through;opacity:.6}
+#out{display:none;width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141a22;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+</style>
+<main id="list"></main>
+<div style="max-width:980px;margin:auto;padding:0 16px 40px"><textarea id="out" readonly aria-label="Your choices"></textarea></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const T = /*DATA*/[];
+const K = "types-" + document.title;
+let S = {};
+try { S = JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} tally(); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = i => document.getElementById(i);
+const qv = (t, q) => (S.q || {})[q.id] || (S.t || {})[t.t] || "";
+function tally() {
+  let k = 0, c = 0, o = 0;
+  T.forEach(t => t.qs.forEach(q => { const v = qv(t, q); if (v === "keep") k++; else if (v === "cut") c++; else o++; }));
+  $("tally").innerHTML = `<span>${T.length} types</span><span>${k} questions kept</span><span>${c} cut</span><span>${o} left</span>`;
+}
+function render() {
+  $("list").innerHTML = T.map((t, ti) => {
+    const v = (S.t || {})[t.t] || "";
+    const sample = t.qs.slice(0, 3).map(q => `<div><b>${esc(q.p)}</b> <i>· ${q.n} answers · e.g. ${esc(q.ex)}, ${q.top.filter(x => x !== q.ex).slice(0, 3).map(esc).join(", ")} … rarest: ${q.last.slice(-2).map(esc).join(", ")}</i></div>`).join("");
+    const qs = t.qs.map(q => { const qq = qv(t, q); return `<div class="q ${qq === "cut" ? "off" : ""}"><h3>${esc(q.p)}</h3><button class="one ${qq}" data-q="${q.id}" data-ti="${ti}">${qq === "cut" ? "Cut" : qq === "keep" ? "Kept" : "Undecided"}</button><p>${q.n} answers · ${esc(q.note)}<br>${q.all.map(esc).join(" · ")}${q.more ? ` … and ${q.more} more` : ""}<br>Source: ${esc(q.src)}</p></div>`; }).join("");
+    return `<section class="t ${v}"><div class="hd"><h2>${esc(t.t)}</h2><span>${t.qs.length} question${t.qs.length > 1 ? "s" : ""}</span></div><div class="sample">${sample}${t.qs.length > 3 ? `<div><i>+ ${t.qs.length - 3} more like these</i></div>` : ""}</div>
+      <div class="acts"><button data-v="keep" data-ti="${ti}" aria-pressed="${v === "keep"}">✓ Keep type</button><button data-v="cut" data-ti="${ti}" aria-pressed="${v === "cut"}">✕ Cut type</button><input id="n-${ti}" placeholder="Note (optional)" value="${esc((S.n || {})[t.t] || "")}" aria-label="Note for ${esc(t.t)}"></div>
+      <details><summary>See all ${t.qs.length} question${t.qs.length > 1 ? "s" : ""} and answers</summary>${qs}</details></section>`;
+  }).join("");
+  tally();
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const t = T[+b.dataset.ti];
+  if (b.dataset.v) { S.t = S.t || {}; S.t[t.t] = S.t[t.t] === b.dataset.v ? "" : b.dataset.v; t.qs.forEach(q => { if (S.q) delete S.q[q.id]; }); save(); render(); return; }
+  if (b.dataset.q) { S.q = S.q || {}; const cur = qv(t, t.qs.find(q => q.id === b.dataset.q)); S.q[b.dataset.q] = cur === "cut" ? "keep" : "cut"; save(); const open = b.closest("details").open; render(); document.querySelectorAll("details")[+b.dataset.ti].open = open; }
+});
+$("list").addEventListener("input", e => { if (!e.target.id.startsWith("n-")) return; S.n = S.n || {}; S.n[T[+e.target.id.slice(2)].t] = e.target.value; save(); });
+$("copy").addEventListener("click", async () => {
+  const lines = [];
+  T.forEach(t => { const v = (S.t || {})[t.t]; const n = (S.n || {})[t.t]; lines.push(`${t.t}: ${v ? v.toUpperCase() : "OPEN"}${n ? " — " + n : ""}`);
+    t.qs.forEach(q => { const o = (S.q || {})[q.id]; if (o && o !== v) lines.push(`  ${q.id} ${o.toUpperCase()} (${q.p})`); }); });
+  const txt = `${document.title}\n` + lines.join("\n"); const out = $("out"); out.value = txt; let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { out.style.display = "block"; out.select(); }
+  const t = $("toast"); t.textContent = ok ? "Copied. Paste it to Claude." : "Select the text below and copy it."; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 2200);
+});
+const hot = window.claude?.hot; hot?.snapshot?.(() => S);
+const start = d => { if (d && Object.keys(d).length && !Object.keys(S).length) S = d; render(); };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
