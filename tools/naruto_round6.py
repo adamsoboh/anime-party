@@ -166,7 +166,7 @@ for t, v in I.items():
         if len(words) <= 2 and set(words) & own and not re.search(r"\b[a-z]", x) and not re.search(r"kage|Sage|Hokage", x): continue   # another personal name (Sakura Uchiha), not a title
         alts = [clean_t(q.split("=", 1)[1]) for q in parts[1:] if re.match(r"\s*(engtv|viz)\s*=", q)]
         short = " ".join(w for w in words if w not in own)          # "Copy Ninja Kakashi" also accepts "Copy Ninja"
-        if short != x and len(short.split()) >= 2: alts.append(short)
+        if short != x and len(short.split()) >= 2 and short[0].isupper(): alts.append(short)
         if x.startswith("The "): alts.append(x[4:])
         for pre in ("Konoha's ", "Leaf's ", "Hidden Leaf's "):
             if x.startswith(pre): alts.append(x[len(pre):]); alts.append(" ".join(w for w in x[len(pre):].split() if w not in own))
