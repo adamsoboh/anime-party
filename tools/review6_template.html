@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naruto trial questions</title>
+<meta name="claude:search" content="A review board of trial trivia questions for a Naruto rare-answer guessing game. Each question shows how many answers it accepts, an example answer and the rarest answers, with Keep, Cut and Reword buttons and a note box. Choices are copied out as text at the end. Orange and charcoal, grouped by question family.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#16120e);--card:light-dark(#ffffff,#231d17);--ink:light-dark(#1d1712,#f6ece0);--mute:light-dark(#6d6257,#b9aa98);--line:light-dark(#ead9c4,#3a3027);--or:#f26b1d;--keep:#1f9d55;--cut:#d64545;--rew:#c88a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bangers,Impact,sans-serif;letter-spacing:.5px;font-weight:400;margin:0}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--or);color:#1d1712;padding:28px 16px 22px}
+header .w{max-width:1040px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+header h1{font-size:48px;line-height:1.02}
+header p{margin:6px 0 0;max-width:640px;font-weight:600}
+.tally{display:flex;gap:8px;flex-wrap:wrap}
+.tally span{background:#1d1712;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar .w{max-width:1040px;margin:auto;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar select,.bar input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.bar input{flex:1 1 180px}
+.cp{background:#1d1712;color:#fff;border:0;border-radius:10px;padding:0 16px;min-height:44px;font-weight:800}
+:root[data-theme=dark] .cp{background:var(--or);color:#1d1712}
+</style>
+<header><div class="w"><div><h1>Naruto trial questions</h1><p>Every list comes from Narutopedia data. Tap Keep, Cut or Reword on each one, or use the family buttons to decide a whole group. When you're done, copy your choices and paste them to me.</p></div><div class="tally" id="tally"></div></div></header>
+<div class="bar"><div class="w"><select id="fam" aria-label="Family"></select><select id="show" aria-label="Show"><option value="all">All questions</option><option value="open">Not decided yet</option><option value="keep">Kept</option><option value="cut">Cut</option><option value="reword">Reword</option></select><input id="q" type="search" placeholder="Search questions or answers" aria-label="Search"><button class="cp" id="copy">Copy my choices</button></div></div>
+<style>
+main{max-width:1040px;margin:auto;padding:12px 16px 80px}
+.fam{margin:26px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fam h2{font-size:30px;color:var(--or);margin-right:auto}
+.fam button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.q.keep{border-color:var(--keep)}.q.cut{border-color:var(--cut);opacity:.62}.q.reword{border-color:var(--rew)}
+.q h3{margin:0;font-size:19px;line-height:1.25}
+.q .n{font-weight:800;color:var(--or);white-space:nowrap}
+.q .meta{grid-column:1/-1;color:var(--mute);font-size:14px}
+.q .ans{grid-column:1/-1;font-size:14px;display:grid;gap:3px}
+.q .ans b{font-weight:800}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts button{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;padding:0 14px;font-weight:800}
+.acts button[aria-pressed=true][data-v=keep]{background:var(--keep);border-color:var(--keep);color:#fff}
+.acts button[aria-pressed=true][data-v=cut]{background:var(--cut);border-color:var(--cut);color:#fff}
+.acts button[aria-pressed=true][data-v=reword]{background:var(--rew);border-color:var(--rew);color:#1d1712}
+.acts input{flex:1 1 220px;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+details{grid-column:1/-1;font-size:14px}
+details summary{cursor:pointer;color:var(--or);font-weight:700}
+details p{margin:6px 0 0;color:var(--mute);line-height:1.6}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1712;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+#out{display:none;width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+@media(max-width:600px){header h1{font-size:38px}header .w{grid-template-columns:1fr}}
+</style>
+<main id="list"></main>
+<div class="w" style="max-width:1040px;margin:auto;padding:0 16px 40px"><textarea id="out" readonly aria-label="Your choices"></textarea></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const D = /*DATA*/[];
+const K = "naruto-r6";
+let S = {};
+try { S = JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} paintTally(); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fams = [...new Set(D.map(d => d.fam))];
+const $ = i => document.getElementById(i);
+$("fam").innerHTML = `<option value="">All families (${D.length})</option>` + fams.map(f => `<option>${esc(f)}</option>`).join("");
+function paintTally() {
+  const c = { keep: 0, cut: 0, reword: 0 };
+  D.forEach(d => { const v = S[d.id]?.v; if (v) c[v]++; });
+  $("tally").innerHTML = `<span>${c.keep} kept</span><span>${c.cut} cut</span><span>${c.reword} reword</span><span>${D.length - c.keep - c.cut - c.reword} left</span>`;
+}
+function card(d) {
+  const s = S[d.id] || {};
+  const btn = (v, t) => `<button data-v="${v}" aria-pressed="${s.v === v}">${t}</button>`;
+  return `<article class="q ${s.v || ""}" data-id="${d.id}">
+    <h3>${esc(d.p)}</h3><div class="n">${d.n} answers</div>
+    <div class="meta">${esc(d.note)}</div>
+    <div class="ans"><div><b>Example (10 pts):</b> ${esc(d.ex)}</div><div><b>Best known:</b> ${d.top.map(esc).join(" · ")}</div>${d.mid.length ? `<div><b>Middle:</b> ${d.mid.map(esc).join(" · ")}</div>` : ""}<div><b>Rarest:</b> ${d.last.map(esc).join(" · ")}</div></div>
+    <details><summary>See all answers</summary><p>${d.all.map(esc).join(" · ")}${d.more ? ` … and ${d.more} more` : ""}</p><p>Source: ${esc(d.src)}</p></details>
+    <div class="acts">${btn("keep", "✓ Keep")}${btn("cut", "✕ Cut")}${btn("reword", "✎ Reword")}<input id="note-${d.id}" placeholder="Note (optional): new wording, answers to add…" value="${esc(s.note || "")}" aria-label="Note for ${esc(d.p)}"></div>
+  </article>`;
+}
+function render() {
+  const f = $("fam").value, sh = $("show").value, q = $("q").value.trim().toLowerCase();
+  let html = "";
+  for (const fam of fams) {
+    if (f && f !== fam) continue;
+    const items = D.filter(d => d.fam === fam).filter(d => {
+      const v = S[d.id]?.v;
+      if (sh === "open" && v) return false;
+      if (sh !== "all" && sh !== "open" && v !== sh) return false;
+      return !q || d.p.toLowerCase().includes(q) || d.all.some(a => a.toLowerCase().includes(q));
+    });
+    if (!items.length) continue;
+    html += `<div class="fam"><h2>${esc(fam)} (${items.length})</h2><button data-fam="${esc(fam)}" data-fv="keep">Keep all shown</button><button data-fam="${esc(fam)}" data-fv="cut">Cut all shown</button></div>` + items.map(card).join("");
+  }
+  $("list").innerHTML = html || `<p>No questions match.</p>`;
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fv) {
+    const ids = [...document.querySelectorAll(`.q`)].filter(x => D.find(d => d.id === x.dataset.id).fam === b.dataset.fam).map(x => x.dataset.id);
+    ids.forEach(id => S[id] = { ...(S[id] || {}), v: b.dataset.fv }); save(); render(); return;
+  }
+  const art = b.closest(".q"); if (!art || !b.dataset.v) return;
+  const id = art.dataset.id, cur = S[id]?.v;
+  S[id] = { ...(S[id] || {}), v: cur === b.dataset.v ? undefined : b.dataset.v };
+  art.className = "q " + (S[id].v || "");
+  art.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === S[id].v));
+  save();
+});
+$("list").addEventListener("input", e => {
+  if (!e.target.id.startsWith("note-")) return;
+  const id = e.target.id.slice(5); S[id] = { ...(S[id] || {}), note: e.target.value }; save();
+});
+["fam", "show", "q"].forEach(i => $(i).addEventListener("input", render));
+$("copy").addEventListener("click", async () => {
+  const lines = D.map(d => { const s = S[d.id] || {}; return s.v || s.note ? `${d.id} ${s.v ? s.v.toUpperCase() : "OPEN"}${s.note ? " — " + s.note : ""}` : null; }).filter(Boolean);
+  const open = D.filter(d => !S[d.id]?.v).length;
+  const txt = `Naruto round 6 (${D.length} questions, ${open} undecided)\n` + lines.join("\n");
+  const out = $("out"); out.value = txt;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { out.style.display = "block"; out.select(); }
+  const t = $("toast"); t.textContent = ok ? "Copied. Paste it to Claude." : "Select the text below and copy it."; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 2200);
+});
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+const start = d => { if (d && Object.keys(d).length && !Object.keys(S).length) S = d; paintTally(); render(); };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

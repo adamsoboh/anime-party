@@ -454,11 +454,23 @@
     const x = /^May spoil/i.test(p.note || "") ? "" : ("x" in p._o ? p._o.x : ((p.answers.find(a => a.tier === 1 && !a.adult) || {}).name || ""));
     return `<div class="hint">${p.note ? `<p>💡 ${esc(p.note)}</p>` : ""}${x ? `<p class="ex">Example (10 pts): <b>${esc(x)}</b></p>` : ""}</div>`;
   }
+  // Rarity animation (Naruto first): a chakra gauge climbs a carved rock face, one ledge per tier; the rarer the answer,
+  // the higher it climbs. Pure CSS from --lvl; reduced-motion users see the end state.
+  const CLIMB_GAMES = new Set(["naruto"]);
+  function climb(tier) {
+    if (!CLIMB_GAMES.has(G.id) || !tier) return "";
+    const rungs = [1, 2, 3, 4, 5].map(k => `<li class="${k <= tier ? "on" : ""} ${k === tier ? "here" : ""}" style="--k:${k}"><span>${TIERS[k].emoji}</span><em>${esc(TIERS[k].name)}</em></li>`).join("");
+    const leaves = tier >= 4 ? Array.from({ length: tier === 5 ? 18 : 9 }, (_, i) => `<i style="--a:${Math.round(i * 360 / (tier === 5 ? 18 : 9))}deg;--d:${(i % 3) * 40}ms"></i>`).join("") : "";
+    return `<div class="climb t${tier}" style="--lvl:${tier};--tc:${TIERS[tier].color}" aria-hidden="true">
+      <svg class="cliff" viewBox="0 0 200 150" preserveAspectRatio="none"><path d="M0 150 L0 34 Q14 18 30 30 Q44 10 62 26 Q78 6 98 24 Q116 4 136 24 Q154 8 170 28 Q186 16 200 30 L200 150 Z"/><path class="cr" d="M40 60 l10 18 M120 50 l-8 22 M80 96 l14 10 M150 92 l-6 20 M24 110 l12 6"/></svg>
+      <div class="gauge"><b></b></div><div class="mark">🍃</div><ol>${rungs}</ol><div class="lvs">${leaves}</div></div>`;
+  }
+  window.AP_CLIMB = climb;   // lets the test page draw each tier
   function revealOpen(p, tier, answerName, mult) {
     const t = tier ? TIERS[tier] : null;
     const shown = p.answers.filter(a => !a.adult);   // adult titles are accepted but never listed
     const groups = [5, 4, 3, 2, 1].map(k => ({ k, list: shown.filter(a => a.tier === k) })).filter(g => g.list.length);
-    return `${t ? `<div class="tierbadge" style="--tc:${t.color}">${t.emoji} ${t.name}</div><div class="got">“${esc(answerName)}” <b style="color:${t.color}">+${t.pts * (mult || 1)}</b>${mult > 1 ? ` <span class="x2">✨ 2×</span>` : ""}</div>`
+    return `${t ? `${climb(tier)}<div class="tierbadge" style="--tc:${t.color}">${t.emoji} ${t.name}</div><div class="got">“${esc(answerName)}” <b style="color:${t.color}">+${t.pts * (mult || 1)}</b>${mult > 1 ? ` <span class="x2">✨ 2×</span>` : ""}</div>`
                 : `<div class="tierbadge miss">${esc(answerName)}</div>`}
       `;
   }
