@@ -62,7 +62,7 @@
     sb.auth.onAuthStateChange((ev, session) => {
       const was = user && user.id; user = session ? session.user : null;
       if (user && user.id !== was) setTimeout(onSignedIn, 0);
-      if (!user) { profile = null; remoteRows = null; remoteEndless = {}; }
+      if (!user) { asking = 0; profile = null; remoteRows = null; remoteEndless = {}; }
       paintButton(); if (panelOpen()) paint();
     });
   }
@@ -73,7 +73,7 @@
     if (pend && profile && profile.username) { LS.del("ap:pendingAdd"); addFriend(pend, true); }
 
     paintButton(); if (panelOpen()) paint();
-    fillFriendsToday();
+    fillFriendsToday(); loadAsks();
   }
   async function loadProfile() {
     const { data } = await sb.from("profiles").select("id, username, friend_code, display_name, avatar_kind, avatar_value, avatar_bg").eq("id", user.id).maybeSingle();
@@ -116,11 +116,19 @@
   const errText = e => (e && (e.message || e.error_description)) || "Something went wrong";
   async function addFriend(who, quiet) {
     if (!sb || !user) { LS.set("ap:pendingAdd", who); return open("friends"); }
-    const { data, error } = await sb.rpc("add_friend", { who });
-    toast(error ? errText(error) : `Added ${data} as a friend 🎉`);
+    const { data, error } = await sb.rpc("dolled_friend_request", { who });
+    toast(error ? errText(error) : data.status === "friends" ? `You and ${data.name} are now friends 🎉` : data.status === "already" ? `You're already friends with ${data.name}` : `Friend request sent to ${data.name} 💌`);
     if (!error) { leaderCache = {}; if (panelOpen()) paint(); fillFriendsToday(); }
     return !error;
   }
+  // a dot on the account button when someone is waiting for an answer
+  let asking = 0;
+  async function loadAsks() {
+    if (!sb || !user) return;
+    const { data, error } = await sb.rpc("dolled_friend_requests");
+    if (!error && data) { asking = (data.incoming || []).length; paintButton(); }
+  }
+  setInterval(() => { if (document.visibilityState === "visible") loadAsks(); }, 60000);
   let leaderCache = {};
   async function leaderboard(g) {
     if (leaderCache[g]) return leaderCache[g];
@@ -153,7 +161,8 @@
     const b = $("#btnAcct"); if (!b) return;
     const pic = user && user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture);
     b.innerHTML = profile && window.AP_AVATARS ? `<span class="hav">${window.AP_AVATARS.html(profile)}</span>` : pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">` : "👤";
-    b.title = user ? "Your stats and friends" : "Your stats (sign in to sync and add friends)";
+    b.title = asking ? "You have a friend request" : user ? "Your stats and friends" : "Your stats (sign in to sync and add friends)";
+    b.classList.toggle("new", asking > 0);
   }
   function rowsFor() {
     const map = {};
@@ -269,7 +278,7 @@
   window.addEventListener("ap:summary", fillFriendsToday);
   document.addEventListener("click", e => {
     const o = e.target.closest("[data-open-acct]"); if (o) { e.preventDefault(); open(o.dataset.openAcct); }
-    if (e.target.closest("#btnAcct")) open();
+    if (e.target.closest("#btnAcct")) open(asking ? "friends" : "");
   });
 
   // invite link: ?add=CODE

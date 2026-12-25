@@ -255,3 +255,8 @@ body{
 .qtags p{flex-basis:100%;margin:2px 0 0}
 .qtags .tagtoggle[disabled]{opacity:.3}
 @media (max-width:560px){.qtags{margin-left:0}}
+
+/* friend requests */
+.askbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.list li.askrow{flex-wrap:wrap}
+.askrow .pn{flex:1 1 150px;overflow-wrap:anywhere}

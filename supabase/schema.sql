@@ -105,16 +105,14 @@ create policy "own list" on public.friendships for select using (user_id = auth.
 -- friends are added and removed only through the functions below
 
 -- ---------------------------------------------------------------- functions the app calls
--- add a friend by friend code or username (both people see each other)
+-- Old entry point, kept for pages still open from before friend requests. It now only sends a request.
+-- The request functions (dolled_friend_request, _answer, _cancel, _requests) come from the Dolled & Done script.
 create or replace function public.add_friend(who text) returns text language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid(); other public.profiles;
+declare r jsonb;
 begin
-  if me is null then raise exception 'Sign in first'; end if;
-  select * into other from public.profiles where friend_code = upper(trim(who)) or username = lower(trim(both '@' from trim(who))) limit 1;
-  if other.id is null then raise exception 'No player with that code or username'; end if;
-  if other.id = me then raise exception 'That''s you!'; end if;
-  insert into public.friendships values (me, other.id, now()), (other.id, me, now()) on conflict do nothing;
-  return coalesce(other.username, other.friend_code);
+  r := public.dolled_friend_request(who);   -- sends a request (or accepts theirs); never forces a friendship
+  if r->>'status' = 'sent' then return (r->>'name') || ' (request sent)'; end if;
+  return r->>'name';
 end $$;
 
 create or replace function public.remove_friend(who text) returns void language plpgsql security definer set search_path = public as $$

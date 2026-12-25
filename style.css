@@ -607,3 +607,8 @@ body[data-theme="naruto"] .climb{background:linear-gradient(color-mix(in srgb,va
 .climb.g-anime .lvs i:nth-child(3n+1){background:#7a5cff}.climb.g-anime .lvs i:nth-child(3n+2){background:#ffe27a}
 .climb:is(.g-lol,.g-anime) li:not(.on){color:#f3eefc;background:rgba(255,255,255,.14)}
 .climb.g-lol .cliff path{fill:#2c4468}
+
+/* someone is waiting for an answer to a friend request */
+#btnAcct{position:relative}
+#btnAcct.new::after,.acctlink.new::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e02f5b;border:2px solid #fff}
+.acctlink{position:relative}
