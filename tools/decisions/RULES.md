@@ -21,3 +21,6 @@ that is in a game's live list, its retired list, or tools/decisions/<game>.json 
 11. Membership must be clear-cut. Fuzzy groupings (e.g. "space-themed skins", "Halloween skins") are out.
 12. One Piece round 7: kept epithets, anime-only characters, Straw Hat attacks, jobs, Gifters; liked "lives in X" but only with 31+ answers;
     cut places and things (too few answers).
+13. No duplicates: a new question whose answer list overlaps an existing one by 85% or more (by answer name) is rejected.
+    (Dec 25 sweep retired 11: e.g. "immune to Normal" = Ghost types, "weak to Dragon" = Dragon types, reworded combos.)
+14. Daily: 5 prompts a day from a fixed schedule (sched-<game>.js); a prompt that has been in a Daily never returns.
