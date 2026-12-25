@@ -19,7 +19,7 @@ for g in anime naruto onepiece lol pokemon; do
   esac
   mkdir -p public/$g
   sed -e "s/__GAME__/$g/g" -e "s|__FONT__|$f|" page.html > public/$g/index.html
-  cp data-$g.js public/data/$g.js
+  if [ -f sched-$g.js ]; then cat data-$g.js sched-$g.js > public/data/$g.js; else cp data-$g.js public/data/$g.js; fi
 done
 if [ -d images ]; then cp -r images/. public/images/; fi
 echo "Built Anime Party into public/"

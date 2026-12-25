@@ -253,8 +253,24 @@
     }
     return out;
   }
+  // From Dec 26, 2026 the Daily is a fixed schedule (window.SCHED, tools/schedule.py): 5 prompts a day, and a prompt that has
+  // been in a Daily never comes back. Past the scheduled days it keeps taking never-used prompts in a fixed order.
+  const SCHED = window.SCHED && window.SCHED.days ? window.SCHED : null;
+  const dailyLen = dn => (SCHED && (dn == null ? dayNum() : dn) >= SCHED.start ? 5 : ROUND);
   function dailyPlan(dn) {
-    const dnum = dn == null ? dayNum() : dn, day = Math.max(0, dnum - 1), sd = hash(G.id + ":v4");
+    const dnum0 = dn == null ? dayNum() : dn;
+    if (SCHED && dnum0 >= SCHED.start) {
+      const k = dnum0 - SCHED.start;
+      if (k < SCHED.days.length && SCHED.days[k].length) return { order: SCHED.days[k].slice(), double: SCHED.dbl[k] % SCHED.days[k].length };
+      const usedSet = new Set((SCHED.used || []).concat(...SCHED.days));
+      const pool = OPEN.filter(p => !p.thin && !p.off && !(p.af && dnum0 < p.af) && !usedSet.has(p.id)).sort((a, b) => hash(G.id + ":f:" + a.id) - hash(G.id + ":f:" + b.id));
+      if (pool.length) {
+        const n = 5, from = ((k - SCHED.days.length) * n) % pool.length, order = [];
+        for (let j = 0; j < Math.min(n, pool.length); j++) order.push(pool[(from + j) % pool.length].id);
+        return { order, double: hash(G.id + ":dbl:" + dnum0) % order.length };
+      }
+    }
+    const dnum = dnum0, day = Math.max(0, dnum - 1), sd = hash(G.id + ":v4");
     // retired prompts leave the Daily from their day (rf, or RETIRED_FROM) and added ones join on theirs (af), so a Daily already
     // under way keeps the same prompts for everyone; Endless and Party use the current set at once
     const DAILY = OPEN.filter(p => !p.thin && !(p.off && dnum >= (p.rf || RETIRED_FROM)) && !(p.af && dnum < p.af));   // rf/af: day a change starts
@@ -330,7 +346,7 @@
   }
   function helpHTML() {
     return `<h3>How to play</h3>
-      <p><b>📅 Daily Party:</b> ${ROUND} “Name a ___” prompts, one minute each, the same for everyone today. Any correct answer counts, but <b>rarer answers score more</b>:</p>
+      <p><b>📅 Daily Party:</b> ${dailyLen()} “Name a ___” prompts, one minute each, the same for everyone today. Any correct answer counts, but <b>rarer answers score more</b>:</p>
       <div class="tierlist">${TIERS.slice(1).map(t => `<div><span class="tsym" style="--c:${t.color}">${t.emoji}</span><b style="color:${t.color}">${t.name}</b><span>${t.pts} pts</span><small>${t.blurb}</small></div>`).join("")}</div>
       <p>✨ One prompt each day is worth <b>double points</b>.</p>
       <p><b>♾️ Endless:</b> nonstop prompts. Wrong guesses are free; passing or timing out costs one of your three hearts.</p>
@@ -689,7 +705,7 @@
     P.turn = nt; P.phase = "turn"; P.askedAt = Date.now(); partyRender();
   }
 
-  window.__ap = { checkOpen, OPEN, dailyPlan, dayKey, dayNum };   // used by tests
+  window.__ap = { checkOpen, OPEN, dailyPlan, dayKey, dayNum, SCHED };   // used by tests
   // the account script (account.js) restores a Daily finished on another device and asks for a redraw
   window.AP_DKEY = day => K("dp5:" + day);
   window.addEventListener("ap:sync", () => route());
