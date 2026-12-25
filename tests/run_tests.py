@@ -45,17 +45,18 @@ with sync_playwright() as pw:
         tomorrow = pg.evaluate("() => { const rf = Math.max(0, ...__ap.OPEN.filter(p => p.off).map(p => p.rf || 0)), d = Math.max(__ap.dayNum() + 1, rf), o = __ap.dailyPlan(d).order; return o.filter(i => __ap.OPEN[i].off).length + '/' + o.length; }")
         check(tomorrow.startswith("0/"), f"{t}: the Daily on the day the changes start has retired prompts {tomorrow}")
         res = pg.evaluate(INTEGRITY); check(not res["out"], f"{t}: integrity failures {len(res['out'])} of {res['n']}: {res['out'][:6]}")
-        sched = pg.evaluate("""() => { const n = __ap.OPEN.filter(p => !p.off).length, days = Math.min(100, Math.floor(n / 7 * 0.7)), seen = new Map(), bad = []; let famDup = 0, charBad = 0;
+        sched = pg.evaluate("""() => { const n = __ap.OPEN.filter(p => !p.off).length, S = __ap.SCHED, d0 = S ? S.start : 1, days = S ? S.days.length : Math.min(100, Math.floor(n / 7 * 0.7)), per = S ? 5 : 7, seen = new Map(), bad = []; let famDup = 0, charBad = 0;
+          if (S) for (const i of S.used || []) seen.set(i, 'before ' + S.start);
           const nch = __ap.OPEN.filter(p => p.char).length, quota = nch >= 150 && n - nch >= 500 && nch / n <= 0.35;
-          for (let d = 1; d <= days; d++) { const pl = __ap.dailyPlan(d), ps = pl.order.map(i => __ap.OPEN[i]);
-            if (new Set(pl.order).size !== pl.order.length || pl.order.length !== 7) bad.push('day ' + d + ' has ' + pl.order.length);
-            const fc = {}; ps.forEach(p => fc[p.g] = (fc[p.g] || 0) + 1); if (Math.max(...Object.values(fc)) > 2) famDup++;
+          for (let d = d0; d < d0 + days; d++) { const pl = __ap.dailyPlan(d), ps = pl.order.map(i => __ap.OPEN[i]);
+            if (new Set(pl.order).size !== pl.order.length || pl.order.length !== per) bad.push('day ' + d + ' has ' + pl.order.length);
+            const fc = {}; ps.forEach(p => fc[p.g] = (fc[p.g] || 0) + 1); if (Math.max(...Object.values(fc)) > (S ? 1 : 2) && (!S || d < __ap.dayNum() + 30)) famDup++;
             const nc = ps.filter(p => p.char).length; if (quota && (nc < 1 || nc > 2)) charBad++;
             for (const i of pl.order) { if (seen.has(i)) bad.push('repeat of ' + __ap.OPEN[i].q + ' on day ' + d + ' (first ' + seen.get(i) + ')'); seen.set(i, d); } }
           return {bad: bad.slice(0, 5), famDup, charBad, days, n}; }""")
         print(f"   daily schedule: {sched['days']} days without a repeat, {sched['famDup']} days with a repeated family")
         check(not sched["bad"], f"{t}: daily schedule {sched['bad']}"); check(sched["charBad"] == 0, f"{t}: {sched['charBad']} days without 1-2 character prompts")
-        check(len({p.get("g") for p in []}) == 0 and (sched["famDup"] <= sched["days"] * 0.1 or t == "onepiece"), f"{t}: {sched['famDup']} days with a repeated question family")
+        check(len({p.get("g") for p in []}) == 0 and (sched["famDup"] <= min(sched["days"], 30) * 0.1 or t == "onepiece"), f"{t}: {sched['famDup']} days with a repeated question family")
         for b in pg.evaluate(RULES): check(False, f"{t}: rule: {b}")
         for r in json.load(open(os.path.join(HERE, "regressions.json"))):
             if r["topic"] != t: continue

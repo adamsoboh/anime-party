@@ -61,7 +61,7 @@ for g in GAMES:
             if not cands: cands = [(f, v) for f, v in fams.items() if v and f not in used_f]
             if not cands: cands = [(f, v) for f, v in fams.items() if v]
             if not cands: return None
-            w = [len(v) for _, v in cands]; f, v = rng.choices(cands, weights=w)[0]
+            top = max(len(v) for _, v in cands); f, v = rng.choice([c for c in cands if len(c[1]) >= top * 0.8])   # biggest families first: fewest forced pairs later
             i = v.pop(0); out.append(i); pool.remove(i); used_f.add(f); used_k.add(kind(i)); shape += bool(SHAPE.search(f))
             if R[i]["c"]: want_char -= 1
         return out
