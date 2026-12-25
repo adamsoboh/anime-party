@@ -116,11 +116,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 /* footer */
 .others{margin:36px auto 10px;max-width:940px}
-.others h4{text-align:center;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:12px}
-.minis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.mini{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text)!important;background:var(--panel);border:var(--bw) solid var(--line);padding:8px 12px;border-radius:12px;font-weight:800}
+.others h4{text-align:center;color:var(--muted);font-size:22px;font-weight:800;margin:0 0 16px}
+.minis{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.mini{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text)!important;background:var(--panel);border:4px solid var(--line);padding:12px 28px;border-radius:999px;font-weight:900;font-size:20px;box-shadow:0 5px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.mini:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
 .mini small{color:var(--muted);font-weight:500}
-.mini:hover{border-color:var(--accent)}
+.mini:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--line)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 16px 40px;line-height:1.6}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:800;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none}
 .toast.show{opacity:1}
@@ -527,14 +528,17 @@ body[data-theme="hub"] .gcard.feature .body{justify-content:center}
 @media (max-width:520px){.reset{flex-wrap:wrap;justify-content:center;gap:4px 8px;font-size:13px;border-radius:16px;text-align:center}}
 
 /* "Also try" line under the game links: Petri Party and Buy Me a Coffee */
-.alsoplay{display:flex;flex-direction:column;align-items:center;gap:14px;margin:26px auto 30px;max-width:720px;text-align:center}
-.also-lab{color:var(--muted);font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.also-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.also-links a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px;border:3px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);text-decoration:none;line-height:1.3;transition:transform .15s}
-.also-links a:hover{transform:translateY(-2px)}
-.also-links b{font-size:16px;font-weight:800}
-.also-links small{font-size:13px;font-weight:700;color:var(--muted)}
-.alsoplay a.coffee{display:inline-flex;align-items:center;gap:6px;background:#ffdd00;color:#1b1b1b;padding:8px 18px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;margin-top:2px}
+.alsoplay{display:flex;flex-direction:column;align-items:center;gap:20px;margin:40px auto 44px;max-width:860px;text-align:center}
+.also-lab{color:var(--muted);font-size:20px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.also-links{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.also-links a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 40px;border:4px solid var(--line);border-radius:26px;background:var(--panel);color:var(--text)!important;text-decoration:none;line-height:1.25;box-shadow:0 5px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.also-links a:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--line)}
+.also-links a:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.also-links b{font-size:24px;font-weight:900}
+.also-links small{font-size:18px;font-weight:700;color:var(--muted)}
+.alsoplay a.coffee{display:inline-flex;align-items:center;gap:10px;background:#ffdd00;color:#1b1b1b!important;padding:16px 44px;border-radius:999px;font-weight:900;font-size:22px;text-decoration:none;margin-top:4px;box-shadow:0 4px 0 #c9a800;transition:transform .12s}
+.alsoplay a.coffee:hover{transform:translateY(-2px)}
+@media (max-width:640px){.also-links{gap:14px}.also-links a{padding:14px 24px}.also-links b{font-size:19px}.also-links small{font-size:15px}.alsoplay a.coffee{font-size:19px;padding:13px 32px}}
 body[data-theme="onepiece"] .alsoplay .also-lab{color:#cfe3f5}
 
 
